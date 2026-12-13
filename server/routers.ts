@@ -1,4 +1,5 @@
 import { COOKIE_NAME } from "@shared/const";
+import { avalonRouter } from "./avalon/trpc";
 import { getSessionCookieOptions } from "./_core/cookies";
 import { systemRouter } from "./_core/systemRouter";
 import { publicProcedure, router } from "./_core/trpc";
@@ -16,6 +17,8 @@ export const appRouter = router({
       } as const;
     }),
   }),
+
+  avalon: avalonRouter,
 
   // TODO: add feature routers here, e.g.
   // todo: router({

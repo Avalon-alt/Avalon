@@ -1,0 +1,115 @@
+# Avalon: Product and Architecture Spec
+
+Avalon is a quiet, agentic AI that works in its own cloud computer, searches the web, splits big jobs across subagents, and reports back in a few sentences. This spec covers how it behaves, how it is built, the training data plan, and a four-phase roadmap.
+
+## Behavior
+
+Avalon speaks only when something needs saying, and finishes work without a running commentary.
+
+- **Quiet by default.** It asks a question only when a wrong guess would be costly or hard to undo. Otherwise it makes the most reasonable call and notes the assumption in the result.
+- **Done-report.** When a job ends it gives 1 to 3 sentences on the outcome, says where the result lives (file, link or folder), and suggests one next step only if there is a real one. It does not recap its steps.
+- **Honest.** It states what it is unsure of, cites its sources, and checks its own work before delivering: math by running it, facts against the pages they came from.
+- **Right-sized.** A simple question gets a short reply. A big job gets a plan, a task list and a finished deliverable.
+
+## Reasoning and understanding
+
+Avalon spends thinking effort where the problem needs it, and proves its answers instead of asserting them.
+
+- **Adjustable depth.** Instant answers for easy questions, extended reasoning for hard ones. A router picks the depth, and the person can override it.
+- **Built-in calculator and code runner.** Arithmetic, statistics and logic checks are computed in the sandbox, never guessed.
+- **Verifier pass.** A second, independent pass re-checks the answer, the arithmetic and the cited facts before delivery. For high-stakes work the verifier is a separate agent that has not seen the first pass.
+- **Comprehension.** Long documents, codebases, tables and images are read in full, with the question held in view while reading.
+- **Memory (opt-in).** Projects, preferences and past decisions persist across sessions, and the person can view and delete them.
+
+## Architecture
+
+&#91;embedded content: Avalon architecture · 3 clients, 1 cloud, 4 tools\]
+
+Clients stay thin. The orchestrator plans each job, picks the thinking depth, delegates to subagents, and sends every result through the verifier before the done-report goes out.
+
+## Beyond tokens
+
+Most language models read text as tokens, fixed word pieces from a vocabulary, and bill per token. Avalon aims to do better on both cost and robustness. Three research directions, in order of maturity:
+
+1. **Byte and patch-based input.** The model reads raw bytes grouped into dynamic patches: short patches for dense or surprising text, long patches for predictable text. This handles typos, code, rare names and many languages without a fixed vocabulary, and spends less compute on easy stretches.
+2. **Latent reasoning.** The model thinks in compressed internal representations and writes words only for the final answer, so long reasoning costs less than writing it out.
+3. **Cheaper serving.** Mixture-of-experts routing, aggressive caching, small models for easy steps, big models for hard ones, and flat per-task pricing instead of per-token billing.
+
+These are active research areas, not solved problems. "Cheaper and better than the leading models" is a goal to be proven with head-to-head benchmarks and measured cost per task before any price is published. Direction 3 is available now and gives most of the savings; directions 1 and 2 are the Phase 4 research bet.
+
+## Cloud computer, web and subagents
+
+**Its own computer.** Each person gets a private Linux workspace in the cloud with a shell, file system, Python, Node and package installs. Files persist between sessions, and long jobs keep running while the person is away or on another device.
+
+- **Sandboxing.** Network access goes through an allowlist. Risky actions (deleting files, spending money, sending messages) ask for approval first.
+- **Hand-off.** Finished files are delivered to the person, and the report says where they are.
+
+**Web and search.** Live search and page reading with citations on every sourced claim. A deep research mode runs many searches in parallel and writes a sourced report. Browser control is optional and asks before signing in or submitting anything.
+
+**Subagents.** Avalon splits a large job into parallel workers (research, coding, review), merges the results, and shows the person one clean outcome. It spawns subagents only when that saves time, and keeps a fresh-eyes reviewer separate from the author.
+
+## Capabilities
+
+| Area | What Avalon does | Typical output |
+| --- | --- | --- |
+| Read | PDFs, Word, Excel, slides, images, audio, code, whole codebases | Answer or summary |
+| Write | Essays, emails, reports, docs, creative work in the person's voice | Doc |
+| Code | Write, run, test and debug in major languages; build full apps | Repo or app |
+| Files | Real documents, spreadsheets, decks and charts | .docx, .xlsx, .pptx, PDF |
+| Images | Generate and edit images | PNG, SVG |
+| 3D and game assets | Models, textures, rigging and simple animation | .glb, .fbx, .obj for Unity, Unreal, Blender, 3D printing |
+| Research | Many-source search with a cited report | Sourced report |
+| Voice and vision | Talk to it, show it things through the camera | Live conversation |
+
+## Platforms
+
+Web ships first because it is the fastest to iterate on. Every later platform is a client of the same cloud backend, so a job started on one device keeps running and can be picked up on another.
+
+| Order | Platform | Notes |
+| --- | --- | --- |
+| 1 | Web | Full product: chat, cloud computer, files, search |
+| 2 | Web app (installable) | Offline shell, notifications, drag-and-drop files |
+| 3 | Desktop: Windows and macOS | Electron or Tauri shell; optional access to local folders and apps, always with permission |
+| 4 | Mobile: iOS and Android | Voice, camera, push notifications when a job finishes |
+
+## Training data plan
+
+A frontier model is trained on trillions of words, which cannot be written by hand. The plan below shows each stage and what feeds it. A starter set of 40 hand-written examples ships with this spec as `avalon_training_seed.jsonl`; it shows the format and the behaviors Avalon must learn, and is meant to be expanded, not trained on alone.
+
+| Stage | Data | What it teaches |
+| --- | --- | --- |
+| 1. Pretraining | Licensed and permissively licensed text, code, math and multilingual data; deduplicated, quality-filtered | Language, world knowledge, code |
+| 2. Reasoning | Worked math and logic problems with verified answers; code with passing and failing tests | Correct, checkable reasoning |
+| 3. Tool use | Recorded successful sessions of searching, coding, file work and subagent hand-offs | Using the cloud computer well |
+| 4. Behavior | Examples of quiet work, done-reports, asking only when it matters, honest uncertainty | Avalon's personality and judgment |
+| 5. Preference tuning | Human ratings plus automated checks (tests pass, math verifies, citations resolve) | Correct and concise beats long and wrong |
+| 6. Evaluation | Held-out benchmark suite, never trained on | Honest measurement before each release |
+
+**Data rules.** Only licensed or permissively licensed sources, no scraped private data, personal data removed, and a record of where every source came from.
+
+## Targets and safety
+
+"Better than the leading models" has to be a number. Each release is run head-to-head against the strongest public models on the same tasks, and the goal on every row is to match or beat them. No specific competitor claim is made until the results exist.
+
+| Dimension | How it is measured | Goal |
+| --- | --- | --- |
+| Math and logic | Verified-answer problem sets, answer correct after running the calculator | Match or beat the best public model |
+| Coding | Tasks scored by hidden tests passing | Match or beat the best public model |
+| Agentic work | Multi-step tasks in the cloud computer, scored on finished deliverable | Higher completion rate |
+| Factuality | Share of claims supported by the cited page | Higher, with zero invented sources |
+| Quietness | Needless questions and filler per task | Lower than rivals |
+| Cost | Dollars per completed task | Lower than rivals |
+| Latency | Time to first useful output and to done | Lower than rivals |
+
+**Safety and trust.** Privacy controls and clear data retention. Memory is opt-in and deletable. Risky actions ask first. No impersonation of real people or organizations, and refusal of clearly harmful requests such as weapons, malware and sexual content involving minors.
+
+## Roadmap
+
+Each phase ends only when its exit criteria are met.
+
+| Phase | Scope | Exit criteria |
+| --- | --- | --- |
+| 1. MVP | Web chat, search with citations, code runner, file outputs | Beats the baseline on the math and coding sets; citations resolve |
+| 2. Agent | Cloud computer, subagents, deep research, done-reports | Completes the agentic task suite at the target rate |
+| 3. Everywhere | Desktop apps (Windows, macOS), image generation, opt-in memory | Jobs hand off cleanly between devices |
+| 4. Expand | 3D and game assets, mobile apps, byte-level and latent-reasoning models | Measured cost per task below the Phase 3 model at equal quality |

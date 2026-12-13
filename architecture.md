@@ -1,0 +1,174 @@
+# Avalon — Architecture
+
+Avalon is a quiet, agentic AI product. This repository implements the Phase 1 MVP from the
+Avalon spec: web chat, live web search with citations, a Python code runner, downloadable file
+outputs, an adjustable thinking depth, and an independent verifier pass before every answer.
+The product speaks in done-reports, not running commentary.
+
+## Stack
+
+| Layer | Choice |
+| --- | --- |
+| Frontend | React 19, Vite, Tailwind CSS v4, wouter, tRPC client, Streamdown for streaming Markdown |
+| Backend | Express 4, tRPC 11, SSE endpoint for agent runs |
+| Database | Managed MySQL (Drizzle ORM), shared by development and the published app |
+| LLM | Manus managed LLM proxy (`MANUS_API_URL`), OpenAI-compatible chat completions, SSE streaming |
+| Files | Text deliverables (md, txt, csv, json) stored in MySQL, streamed by an authenticated download route |
+| Search | Keyless multi-source search: Wikipedia, Google News RSS, MDN and GitHub, with opportunistic DuckDuckGo |
+
+No external provider keys are needed. The app never calls the LLM from the browser; the server
+holds the platform credential.
+
+## Design — Soft Terminal (confirmed blueprint)
+
+- **Design movement**: terminal modernism, softened — the calm of a well-kept operator console,
+  not hacker chrome.
+- **Core principles**: graphite chrome against pale sage paper; monospace for structure and
+  status, a humanist sans for prose; hairline rules instead of boxes; exactly one accent lamp.
+- **Color philosophy**: muted graphite `#22272B` is the machine's voice; paper `#F7F9F6` and
+  sage `#E7EDE8` keep long reading easy; deep pine `#2F4A3C` marks actions; gentle lamps —
+  green `#7FB59A` (working/done), amber `#C9A46A` (verifying), clay `#A9615A` (error) — carry
+  state without alarm. Signature color: lamp green `#7FB59A`.
+- **Layout paradigm**: a pale sage sidebar rail (268 px) with a hairline edge; a dotted-paper
+  main column capped at 768 px; the composer docks at the bottom as a graphite-edged card;
+  activity reads as an indented ledger, not a chat log.
+- **Signature elements**: the status lamp (a breathing 6 px dot), the numbered activity ledger
+  (monospace sequence numbers, hairline rows), and citation chips (`[1]`) as tiny monospace
+  superscripts that scroll to their source card.
+- **Interaction philosophy**: quiet surfaces; affordances appear on hover; no spinners — a lamp
+  and a verb say what is happening; toggles are segmented monospace.
+- **Animation**: 280 ms ease-out; message rise of 4 px; lamp breathing at 1.8 s; caret blink at
+  1.2 s steps; nothing bounces.
+- **Typography**: JetBrains Mono (wordmark, labels, status, code, metadata) + Inter (prose,
+  15.5 px/1.72). Micro labels are uppercase with wide tracking; the wordmark is lowercase with
+  wide tracking.
+- **Brand essence**: "A quiet AI that works in its own computer." Considered, calm, exact.
+- **Brand voice**: understated and factual. "Ready when you are." / "Avalon is reading."
+- **Wordmark & mark**: lowercase `avalon` in JetBrains Mono Medium with a blinking block caret;
+  the mark is a rounded graphite tile holding a pale "A" whose crossbar is a lit lamp, with one
+  green status dot.
+
+## Data model
+
+| Table | Purpose |
+| --- | --- |
+| `conversations` | id, sessionKey, title, timestamps. Scoped to an anonymous browser session key. |
+| `messages` | user/assistant turns, content, status, resolved depth, verifier outcome, duration, model |
+| `toolEvents` | the activity ledger: tool name, argument/result summaries, status, duration |
+| `sources` | numbered citations per assistant message: title, URL, domain, snippet, cited flag, reachability |
+| `files` | text deliverables per assistant message: filename, mime, size, content |
+
+Deletes cascade in application code. Conversation and message ids are 21-char nanoids.
+
+## Request flow
+
+1. `POST /api/chat/stream` (SSE) receives `{sessionKey, conversationId?, text, depth, verifier}`.
+2. The server creates or loads the conversation, stores the user message, creates a running
+   assistant message, and opens an SSE stream.
+3. **Router**: when depth is `auto`, a small fast model classifies the request as `instant` or
+   `extended` (JSON schema), with a deterministic heuristic fallback. A manual choice bypasses
+   the router.
+4. **Agent loop**: the agent model streams a completion with tools. Tool calls are executed,
+   logged as `toolEvents`, and fed back; content produced alongside tool calls is treated as a
+   draft preamble and discarded. When the model answers without tools, the text becomes the draft.
+5. **Verifier**: an independent pass (different model family by default) re-checks arithmetic,
+   claims against the evidence, and citations; cited URLs are also checked with live HTTP
+   requests. A revision replaces the draft.
+6. Sources and files are persisted, the assistant message is marked done, and the client
+   receives `message_done` plus the final message payload.
+
+SSE events: `message_start`, `route`, `status`, `tool`, `delta`, `draft_reset`, `replace`,
+`sources`, `files`, `verification`, `title`, `message_done`, `error`.
+
+## Frontend
+
+The client is a two-route SPA (`/` and `/c/:id`) built from small Avalon components:
+
+- `AppShell` owns the sidebar, the conversation list query, deletion and the mobile drawer.
+- `ChatShell` composes the message list, empty state, error banner and composer; it owns one
+  `useChat` run at a time.
+- `useChat` keeps base messages, an optimistic user message and a `LiveAssistant` draft, applies
+  SSE events, handles stop/abort, and hands the persisted message back to the page.
+- `MessageList` sticks to the bottom while streaming; `AssistantMessage` renders Streamdown
+  Markdown, the activity ledger, file chips, the sources panel and the verifier badge.
+- `Composer` offers Auto/Instant/Extended depth, a Verify toggle, Enter to send, Shift+Enter for
+  a newline, and a stop button while running.
+
+The anonymous session key lives in `localStorage` (`avalon.session.v1`) and is sent as
+`x-avalon-session` on tRPC calls and in the chat request body; downloads append it as `?sk=`.
+Depth and verifier preferences persist under `avalon.depth.v1` and `avalon.verifier.v1`.
+`/` stays on its route while a new run streams; once the run finishes the page navigates to
+`/c/:id` so the saved thread is the source of truth.
+
+Streaming Markdown is linkified client-side with the shared `linkifyCitations` helper, so `[n]`
+becomes an in-page anchor to `#source-n`; the assistant body intercepts those clicks and scrolls
+to the matching card. Large source sets (more than four) collapse behind a `Sources` summary.
+
+## Agent tools
+
+| Tool | Behavior |
+| --- | --- |
+| `web_search` | Keyless multi-source search, 1–8 ranked results per call, registered as numbered sources |
+| `read_url` | Fetches a public page, extracts readable text (≤ 12k chars), registers it as a source; blocks private/localhost hosts |
+| `run_python` | Runs stdlib Python 3 in a temp directory with a 20 s wall clock and memory limit; returns stdout/stderr/exit code |
+| `write_file` | Saves a text deliverable (md/txt/csv/json) to the message and returns a content preview for verification; the UI offers a download |
+
+Source numbering is global per assistant message and stable across tool calls, so `[3]` in the
+answer always points at the same page in the sources panel.
+
+## Models
+
+All model ids resolve against the live `/v1/models` catalog at startup, with env overrides and
+family-aware request shapes (`max_completion_tokens` + `reasoning.effort` for GPT, `max_tokens`
+for Claude/Gemini). Defaults:
+
+| Role | Default | Reasoning |
+| --- | --- | --- |
+| Agent | `gpt-5.5` | `low` for instant, `medium` for extended |
+| Router | `gpt-5-mini` | `low` |
+| Verifier | `claude-sonnet-4-6` | independent family from the agent |
+| Title | `gemini-3.5-flash-lite` | none |
+
+Overrides: `AVALON_MODEL_AGENT`, `AVALON_MODEL_ROUTER`, `AVALON_MODEL_VERIFIER`,
+`AVALON_MODEL_TITLE`.
+
+## Failure handling
+
+- LLM/tool errors are surfaced as an SSE `error` event; the assistant message is marked `error`
+  with a readable line, and the user message is preserved.
+- Search runs its providers in parallel and ranks the merged results. If every provider fails,
+  the tool tells the model the search was unavailable so it can answer honestly. Provider
+  observations are in `docs/search-providers.md`.
+- Page fetches reject non-public hosts, non-text content types, oversized bodies and timeouts.
+- One run per conversation at a time; a second concurrent request is rejected with 409.
+- Runs have a six-minute ceiling and step budgets (4 instant / 16 extended), after which the
+  model is asked to answer with what it has.
+
+## Security
+
+- Anonymous session keys scope conversations; file downloads require the matching session key.
+- The agent has four tools only (search, page read, Python, file write) and cannot call arbitrary
+  URLs except through `read_url`. Python runs as the sandbox user with wall-clock and
+  address-space limits; it is not a security boundary of its own, so the server must stay in the
+  platform's isolated container and must not hold unrelated secrets.
+- `read_url` refuses localhost/private networks (SSRF guard).
+- Uploaded content is rendered as Markdown through Streamdown's hardened renderer.
+- No secrets reach the browser bundle.
+
+## Testing
+
+- Unit tests (vitest, 42 passing): news/Wikipedia query simplification, Python runner execution
+  and formatting, citation numbering/linkification, source registry dedupe and domains, router
+  heuristics, verifier JSON recovery, filename sanitization and file writing.
+- Live checks during the build: instant arithmetic through `run_python`, a cited research run
+  with Google News sources and verifier revision, a CSV deliverable downloaded and inspected,
+  tRPC conversation scoping, and responsive screenshots. Test conversations are removed from
+  the managed database after validation.
+- `pnpm check`, `pnpm test` and `pnpm build` are the required pre-checkpoint gates.
+
+## Scope boundaries (Phase 1)
+
+Included: chat, search with citations, code runner, text files, depth control, verifier,
+activity ledger, conversation history. Deferred per the spec roadmap: cloud computer shell,
+subagents, deep research mode, memory, image/3D generation, installable web app, desktop and
+mobile clients, and byte-level/latent-reasoning model research.
