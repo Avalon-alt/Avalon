@@ -5,6 +5,8 @@
 # Build outputs
 dist/
 build/
+public/
+*.dist
 *.dist
 
 # Environment variables

@@ -11,13 +11,12 @@ The product speaks in done-reports, not running commentary.
 | --- | --- |
 | Frontend | React 19, Vite, Tailwind CSS v4, wouter, tRPC client, Streamdown for streaming Markdown |
 | Backend | Express 4, tRPC 11, SSE endpoint for agent runs |
-| Database | Managed MySQL (Drizzle ORM), shared by development and the published app |
+| Database | Supabase PostgreSQL with anonymous Supabase Auth and owner-scoped RLS |
 | LLM | Manus managed LLM proxy (`MANUS_API_URL`), OpenAI-compatible chat completions, SSE streaming |
-| Files | Text deliverables (md, txt, csv, json) stored in MySQL, streamed by an authenticated download route |
+| Files | Text deliverables (md, txt, csv, json) stored in PostgreSQL, streamed by a bearer-authenticated download route |
 | Search | Keyless multi-source search: Wikipedia, Google News RSS, MDN and GitHub, with opportunistic DuckDuckGo |
 
-No external provider keys are needed. The app never calls the LLM from the browser; the server
-holds the platform credential.
+The current LLM integration uses the Manus-hosted model proxy (`MANUS_API_URL`/`MANUS_API_KEY`). Provider-free, self-hosted AI is a separate unfinished milestone; this backend migration does not implement it. Supabase publishable/anon credentials are configured via environment, and no service-role key is used.
 
 ## Design — Soft Terminal (confirmed blueprint)
 
@@ -52,17 +51,17 @@ holds the platform credential.
 
 | Table | Purpose |
 | --- | --- |
-| `conversations` | id, sessionKey, title, timestamps. Scoped to an anonymous browser session key. |
-| `messages` | user/assistant turns, content, status, resolved depth, verifier outcome, duration, model |
-| `toolEvents` | the activity ledger: tool name, argument/result summaries, status, duration |
-| `sources` | numbered citations per assistant message: title, URL, domain, snippet, cited flag, reachability |
-| `files` | text deliverables per assistant message: filename, mime, size, content |
+| `avalon_conversations` | id, owner_id, title, timestamps. PostgreSQL RLS limits access to `auth.uid()`. |
+| `avalon_messages` | user/assistant turns, content, status, resolved depth, verifier outcome, duration, model |
+| `avalon_tool_events` | the activity ledger: tool name, argument/result summaries, status, duration |
+| `avalon_sources` | numbered citations per assistant message: title, URL, domain, snippet, cited flag, reachability |
+| `avalon_files` | text deliverables per assistant message: filename, mime, size, content |
 
-Deletes cascade in application code. Conversation and message ids are 21-char nanoids.
+Foreign keys cascade deletion; child-table RLS resolves ownership through the parent conversation. Conversation and message ids are 21-char nanoids.
 
 ## Request flow
 
-1. `POST /api/chat/stream` (SSE) receives `{sessionKey, conversationId?, text, depth, verifier}`.
+1. Supabase Auth establishes an anonymous user. `POST /api/chat/stream` (SSE) receives a bearer access token and `{conversationId?, text, depth, verifier}`.
 2. The server creates or loads the conversation, stores the user message, creates a running
    assistant message, and opens an SSE stream.
 3. **Router**: when depth is `auto`, a small fast model classifies the request as `instant` or
@@ -94,8 +93,7 @@ The client is a two-route SPA (`/` and `/c/:id`) built from small Avalon compone
 - `Composer` offers Auto/Instant/Extended depth, a Verify toggle, Enter to send, Shift+Enter for
   a newline, and a stop button while running.
 
-The anonymous session key lives in `localStorage` (`avalon.session.v1`) and is sent as
-`x-avalon-session` on tRPC calls and in the chat request body; downloads append it as `?sk=`.
+Supabase Auth persists and refreshes the anonymous session. tRPC, SSE and downloads attach its bearer token. The server validates it with `auth.getUser(token)` and uses the same user-scoped client; no browser-controlled session key authorizes data access.
 Depth and verifier preferences persist under `avalon.depth.v1` and `avalon.verifier.v1`.
 `/` stays on its route while a new run streams; once the run finishes the page navigates to
 `/c/:id` so the saved thread is the source of truth.
@@ -146,7 +144,7 @@ Overrides: `AVALON_MODEL_AGENT`, `AVALON_MODEL_ROUTER`, `AVALON_MODEL_VERIFIER`,
 
 ## Security
 
-- Anonymous session keys scope conversations; file downloads require the matching session key.
+- Supabase bearer tokens are verified via Auth. All persistence uses a publishable/anon key plus the user JWT, never `service_role`; RLS restricts parent rows to `owner_id = auth.uid()` and children through parent ownership.
 - The agent has four tools only (search, page read, Python, file write) and cannot call arbitrary
   URLs except through `read_url`. Python runs as the sandbox user with wall-clock and
   address-space limits; it is not a security boundary of its own, so the server must stay in the
@@ -172,3 +170,13 @@ Included: chat, search with citations, code runner, text files, depth control, v
 activity ledger, conversation history. Deferred per the spec roadmap: cloud computer shell,
 subagents, deep research mode, memory, image/3D generation, installable web app, desktop and
 mobile clients, and byte-level/latent-reasoning model research.
+
+## Supabase deployment prerequisites
+
+Apply `supabase/migrations/20261213000100_avalon_conversations.sql` to the target project's
+PostgreSQL database before serving traffic. Enable **Anonymous Sign-ins** in Supabase Auth. Configure
+`SUPABASE_URL` and `SUPABASE_ANON_KEY` (or `SUPABASE_PUBLISHABLE_KEY`) in the server environment,
+and `VITE_SUPABASE_URL` plus `VITE_SUPABASE_ANON_KEY` in the frontend build environment. The
+publishable/anon key is public configuration; do not configure or expose a service-role key. The
+server and frontend need the same project URL/key. Existing MySQL conversation data is not migrated
+by this additive migration; prior local browser session keys do not transfer into Supabase Auth.

@@ -1,6 +1,6 @@
 import { Download, FileCode2, FileText, Table2 } from "lucide-react";
 import type { FileView } from "@shared/avalon";
-import { fileDownloadUrl } from "@/lib/api";
+import { downloadFile } from "@/lib/api";
 import { formatBytes } from "@/lib/format";
 
 type FileListProps = {
@@ -25,11 +25,11 @@ export function FileList({ files }: FileListProps) {
       <h3 className="eyebrow mb-2">Files</h3>
       <div className="flex flex-wrap gap-2">
         {files.map(file => (
-          <a
+          <button
             key={file.id}
-            href={fileDownloadUrl(file.id)}
+            type="button"
+            onClick={() => void downloadFile(file.id, file.filename)}
             className="group flex items-center gap-2.5 rounded-lg border border-line bg-card/90 px-3 py-2 transition-colors hover:border-pine/30 hover:bg-card"
-            download={file.filename}
           >
             <span className="flex h-7 w-7 items-center justify-center rounded-md bg-sage text-pine">
               <FileIcon mime={file.mime} filename={file.filename} />
@@ -46,7 +46,7 @@ export function FileList({ files }: FileListProps) {
               className="ml-1 h-3.5 w-3.5 shrink-0 text-muted-foreground/50 transition-colors group-hover:text-pine"
               strokeWidth={1.6}
             />
-          </a>
+          </button>
         ))}
       </div>
     </section>

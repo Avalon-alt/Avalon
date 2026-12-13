@@ -1,5 +1,5 @@
 import type { DepthPreference, RunEvent } from "@shared/avalon";
-import { getSessionKey } from "./session";
+import { getAccessToken } from "./supabase";
 
 export type StreamChatInput = {
   conversationId: string | null;
@@ -34,14 +34,14 @@ async function readError(response: Response): Promise<string> {
 
 /** POST a chat turn and dispatch each server-sent event as it arrives. */
 export async function streamChat(input: StreamChatInput): Promise<void> {
+  const token = await getAccessToken();
   const response = await fetch("/api/chat/stream", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      "x-avalon-session": getSessionKey(),
+      Authorization: `Bearer ${token}`,
     },
     body: JSON.stringify({
-      sessionKey: getSessionKey(),
       conversationId: input.conversationId,
       text: input.text,
       depth: input.depth,
@@ -89,6 +89,9 @@ export async function streamChat(input: StreamChatInput): Promise<void> {
   if (buffer.trim()) dispatch(buffer);
 }
 
-export function fileDownloadUrl(fileId: string): string {
-  return `/api/files/${encodeURIComponent(fileId)}?sk=${encodeURIComponent(getSessionKey())}`;
+export async function downloadFile(fileId: string, filename: string): Promise<void> {
+  const token = await getAccessToken();
+  const response = await fetch(`/api/files/${encodeURIComponent(fileId)}`, { headers: { Authorization: `Bearer ${token}` } });
+  if (!response.ok) throw new Error("The file could not be downloaded.");
+  const url = URL.createObjectURL(await response.blob()); const link = document.createElement("a"); link.href=url; link.download=filename; link.click(); URL.revokeObjectURL(url);
 }

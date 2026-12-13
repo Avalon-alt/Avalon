@@ -9,9 +9,9 @@ import {
   touchConversation,
 } from "./store";
 import { fallbackTitle } from "./title";
+import { authenticateSupabaseToken, withSupabaseRequest } from "./supabase";
 
 const requestSchema = z.object({
-  sessionKey: z.string().min(8).max(64),
   conversationId: z.string().min(6).max(24).nullish(),
   text: z.string().trim().min(1).max(8000),
   depth: z.enum(["auto", "instant", "extended"]).default("auto"),
@@ -36,6 +36,9 @@ function overRateLimit(sessionKey: string): boolean {
 
 export function registerAvalonRoutes(app: Express): void {
   app.post("/api/chat/stream", async (req, res) => {
+    const auth = await authenticateSupabaseToken(typeof req.headers.authorization === "string" && req.headers.authorization.startsWith("Bearer ") ? req.headers.authorization.slice(7) : "");
+    if (!auth) { res.status(401).json({ error: "A valid anonymous session is required." }); return; }
+    await withSupabaseRequest(auth, async () => {
     const parsed = requestSchema.safeParse(req.body);
     if (!parsed.success) {
       res.status(400).json({
@@ -43,7 +46,8 @@ export function registerAvalonRoutes(app: Express): void {
       });
       return;
     }
-    const { sessionKey, text, depth, verifier } = parsed.data;
+    const { text, depth, verifier } = parsed.data;
+    const sessionKey = auth.user.id;
 
     try {
       let conversationId = parsed.data.conversationId ?? null;
@@ -138,12 +142,16 @@ export function registerAvalonRoutes(app: Express): void {
       console.error("[Avalon] Chat request failed:", error);
       if (!res.headersSent) res.status(500).json({ error: "Avalon couldn't start this run." });
     }
+    });
   });
 
   app.get("/api/files/:id", async (req, res) => {
-    const sessionKey = typeof req.query.sk === "string" ? req.query.sk : "";
+    const auth = await authenticateSupabaseToken(typeof req.headers.authorization === "string" && req.headers.authorization.startsWith("Bearer ") ? req.headers.authorization.slice(7) : "");
+    if (!auth) { res.status(404).json({ error: "File not found." }); return; }
+    await withSupabaseRequest(auth, async () => {
+    const sessionKey = auth.user.id;
     const fileId = req.params.id ?? "";
-    if (!/^[A-Za-z0-9_-]{6,40}$/.test(fileId) || sessionKey.length < 8) {
+    if (!/^[A-Za-z0-9_-]{6,40}$/.test(fileId)) {
       res.status(404).json({ error: "File not found." });
       return;
     }
@@ -165,5 +173,6 @@ export function registerAvalonRoutes(app: Express): void {
       console.error("[Avalon] File download failed:", error);
       res.status(500).json({ error: "The file could not be read." });
     }
+    });
   });
 }
