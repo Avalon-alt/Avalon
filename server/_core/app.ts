@@ -1,4 +1,4 @@
-import express from "express";
+import express, { type Express } from "express";
 import { createExpressMiddleware } from "@trpc/server/adapters/express";
 import { appRouter } from "../routers";
 import { registerAvalonRoutes } from "../avalon/http";
@@ -6,8 +6,7 @@ import { createContext } from "./context";
 import { registerOAuthRoutes } from "./oauth";
 import { publicPlatformScript } from "./publicConfig";
 
-export function createApp() {
-  const app = express();
+export function createApp(app: Express = express()) {
 
   // Configure body parser with larger size limit for file uploads.
   app.use(express.json({ limit: "50mb" }));
