@@ -12,11 +12,11 @@ The product speaks in done-reports, not running commentary.
 | Frontend | React 19, Vite, Tailwind CSS v4, wouter, tRPC client, Streamdown for streaming Markdown |
 | Backend | Express 4, tRPC 11, SSE endpoint for agent runs |
 | Database | Supabase PostgreSQL with anonymous Supabase Auth and owner-scoped RLS |
-| Model | Ava 0.4 beta: in-repository TF-IDF retrieval over checked-in examples; deterministic local routing and streaming |
-| Files | Text deliverables (md, txt, csv, json) stored in PostgreSQL, streamed by a bearer-authenticated download route |
+| Model | Ava 0.4 beta: in-repository TF-IDF retrieval over the seed and imported Q&A shard; deterministic local routing and streaming |
+| Files | Text deliverables (md, txt, csv, json, html) stored in PostgreSQL, streamed by a bearer-authenticated download route |
 | Search | Keyless multi-source search: Wikipedia, Google News RSS, MDN and GitHub, with opportunistic DuckDuckGo |
 
-Ava inference is local and makes no external model/API calls. `pnpm train:ava` builds the compact TF-IDF retrieval artifact from the checked-in synthetic training seed. This is not a general-purpose generative LLM: unsupported prompts fall back transparently. Live web search and Supabase persistence remain separate, non-inference integrations. Supabase publishable/anon credentials are configured via environment, and no service-role key is used.
+Ava inference is local and makes no external model/API calls. `pnpm train:ava` builds the compact TF-IDF retrieval artifact from the checked-in seed and imported 5,000-record Q&A shard; normalized duplicate pairs collapse to one example, and conflicting answers for one normalized prompt fail training. The artifact currently indexes 2,621 distinct examples. The shard keeps questions, answers, category, level, and source-record number but omits its unrelated Age field. Its source provenance and answer correctness have not been independently established. Ava is not a general-purpose generative LLM: unsupported prompts fall back transparently. Live web search and Supabase persistence remain separate, non-inference integrations. Supabase publishable/anon credentials are configured via environment, and no service-role key is used.
 
 ## Design — Soft Terminal (confirmed blueprint)
 
@@ -64,12 +64,12 @@ Foreign keys cascade deletion; child-table RLS resolves ownership through the pa
 1. Supabase Auth establishes an anonymous user. `POST /api/chat/stream` (SSE) receives a bearer access token and `{conversationId?, text, depth, verifier}`.
 2. The server creates or loads the conversation, stores the user message, creates a running
    assistant message, and opens an SSE stream.
-3. **Router**: when depth is `auto`, a small fast model classifies the request as `instant` or
-   `extended` (JSON schema), with a deterministic heuristic fallback. A manual choice bypasses
-   the router.
-4. **Agent loop**: the agent model streams a completion with tools. Tool calls are executed,
-   logged as `toolEvents`, and fed back; content produced alongside tool calls is treated as a
-   draft preamble and discarded. When the model answers without tools, the text becomes the draft.
+3. **Router**: when depth is `auto`, Ava applies local deterministic request patterns to select
+   `instant` or `extended`, with a separate heuristic fallback. A manual choice bypasses routing.
+4. **Ava/tool loop**: Ava handles known deterministic behaviors and retrieves a sufficiently
+   overlapping checked-in example; it can also select a supported project tool. Tool calls are
+   executed, logged as `toolEvents`, and fed back to Ava for a deterministic result summary. There
+   is no remote generative agent model; unsupported questions receive a transparent fallback.
 5. **Source check**: when verification is enabled, cited URLs are checked for reachability. No independent model validates claim truth or arithmetic, and the UI reports this limitation.
 6. Sources and files are persisted, the assistant message is marked done, and the client
    receives `message_done` plus the final message payload.
@@ -106,15 +106,15 @@ to the matching card. Large source sets (more than four) collapse behind a `Sour
 | --- | --- |
 | `web_search` | Keyless multi-source search, 1–8 ranked results per call, registered as numbered sources |
 | `read_url` | Fetches a public page, extracts readable text (≤ 12k chars), registers it as a source; blocks private/localhost hosts |
-| `run_python` | Runs stdlib Python 3 in a temp directory with a 20 s wall clock and memory limit; returns stdout/stderr/exit code |
-| `write_file` | Saves a text deliverable (md/txt/csv/json) to the message and returns a content preview for verification; the UI offers a download |
+| `run_python` | Best-effort stdlib Python execution in a temp directory with a 20 s wall clock and memory limit; returns stdout/stderr/exit code, or a clear unavailable/error result |
+| `write_file` | Saves a text deliverable (md/txt/csv/json/html) to the message and returns a content preview for verification; the UI offers a download |
 
 Source numbering is global per assistant message and stable across tool calls, so `[3]` in the
 answer always points at the same page in the sources panel.
 
 ## Ava 0.4 beta
 
-Ava is a local TF-IDF retrieval model trained from 33 reviewed examples (226 terms) generated from the checked-in synthetic seed. The same local model ID supplies answer retrieval, deterministic routing and titles; there is no remote model catalog, provider inference, or independent language-model verifier. Tool routing for simple arithmetic uses the project’s local Python runner. Unsupported questions receive a transparent fallback. The adapter streams deterministic response chunks; streaming is a transport behavior, not generative inference.
+Ava 0.4 beta is a local TF-IDF retrieval model trained from 2,621 indexed examples: 33 eligible seed entries and 2,588 deduplicated entries from the user-provided shard, with 1,589 vocabulary terms. The artifact stores each example's question, answer, category and normalized term weights plus corpus inverse-document-frequency values. Runtime tokenization is Unicode-aware, case-folded and stop-word filtered. Training uses logarithmic term frequency, smoothed inverse document frequency `ln((N+1)/(df+1))+1`, and L2-normalized example vectors; queries are weighted and normalized similarly, then ranked with a vector dot product (cosine-style similarity). An answer is returned only at score ≥ 0.28, with at least two shared query terms and at least 60% distinct query-term overlap. This score is a retrieval heuristic, not a calibrated probability. Ava falls back transparently when the gates fail. Simple arithmetic uses a deterministic in-process evaluator; Python is optional best-effort tooling, not part of the model. Current-information requests may invoke live search outside model inference. There is no remote model catalog, provider inference, or independent language-model verifier. The adapter streams deterministic response chunks; streaming is transport, not generative inference.
 
 ## Failure handling
 
@@ -141,13 +141,12 @@ Ava is a local TF-IDF retrieval model trained from 33 reviewed examples (226 ter
 
 ## Testing
 
-- Unit tests (vitest, 42 passing): news/Wikipedia query simplification, Python runner execution
-  and formatting, citation numbering/linkification, source registry dedupe and domains, router
-  heuristics, source reachability status, filename sanitization and file writing.
-- Live checks during the build: instant arithmetic through `run_python`, a cited research run
-  with Google News sources and explicit verification limits, a CSV deliverable downloaded and inspected,
-  tRPC conversation scoping, and responsive screenshots. Test conversations are removed from
-  the managed database after validation.
+- Unit tests (vitest, 63 passing across 9 files): local retrieval including imported-shard and
+  numeric near-match regressions, deterministic arithmetic/date/routing, Python and file-tool
+  result handling, citations, search, Supabase scoping, and source/file handling.
+- Production smoke checks should exercise `/`, `/api/health`, and `/api/platform/config.js` on
+  both the direct deployment URL and production alias. These do not verify authenticated chat;
+  that requires a valid session and correctly configured authentication secrets.
 - `pnpm check`, `pnpm test` and `pnpm build` are the required pre-checkpoint gates.
 
 ## Scope boundaries (Phase 1)

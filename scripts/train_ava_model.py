@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Train Ava 0.4 beta's local TF-IDF retrieval index from the checked-in Avalon seed corpus.
+"""Train Ava 0.4 beta's local TF-IDF retrieval index from checked-in Avalon corpora.
 
 This is a small retrieval model, not a generative transformer. It has no network calls.
 """
@@ -12,7 +12,10 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = ROOT / "data/training/avalon_training_seed.jsonl"
+SOURCES = [
+    ROOT / "data/training/avalon_training_seed.jsonl",
+    ROOT / "data/training/avalon_training_shard_0.jsonl",
+]
 OUTPUT = ROOT / "data/models/ava-0.4-beta.model.json"
 TOKEN_RE = re.compile(r"[\w']+", re.UNICODE)
 EXCLUDE_NOTE_TERMS = ("invented", "placeholder", "test output")
@@ -24,22 +27,39 @@ def tokens(text: str) -> list[str]:
 
 def main() -> None:
     examples = []
-    for line_no, line in enumerate(SOURCE.read_text(encoding="utf-8").splitlines(), 1):
-        if not line.strip():
-            continue
-        row = json.loads(line)
-        note = str(row.get("note", "")).casefold()
-        if any(term in note for term in EXCLUDE_NOTE_TERMS):
-            continue
-        messages = row.get("messages", [])
-        user = next((m.get("content", "") for m in messages if m.get("role") == "user" and isinstance(m.get("content"), str)), "")
-        answers = [m.get("content", "") for m in messages if m.get("role") == "assistant" and isinstance(m.get("content"), str) and m.get("content", "").strip()]
-        if not user.strip() or not answers:
-            continue
-        term_counts = Counter(tokens(user))
-        if not term_counts:
-            continue
-        examples.append({"id": row.get("id", f"line-{line_no}"), "category": row.get("category", "general"), "query": user.strip(), "answer": answers[-1].strip(), "counts": term_counts})
+    seen_pairs: set[tuple[str, str]] = set()
+    answers_by_query: dict[str, str] = {}
+    for source in SOURCES:
+        if not source.exists():
+            raise SystemExit(f"Missing training source: {source.relative_to(ROOT)}")
+        for line_no, line in enumerate(source.read_text(encoding="utf-8").splitlines(), 1):
+            if not line.strip():
+                continue
+            row = json.loads(line)
+            note = str(row.get("note", "")).casefold()
+            if any(term in note for term in EXCLUDE_NOTE_TERMS):
+                continue
+            messages = row.get("messages", [])
+            user = next((m.get("content", "") for m in messages if m.get("role") == "user" and isinstance(m.get("content"), str)), "")
+            answers = [m.get("content", "") for m in messages if m.get("role") == "assistant" and isinstance(m.get("content"), str) and m.get("content", "").strip()]
+            if not user.strip() or not answers:
+                continue
+            query = user.strip()
+            answer = answers[-1].strip()
+            query_key = " ".join(query.casefold().split())
+            answer_key = " ".join(answer.casefold().split())
+            previous_answer = answers_by_query.get(query_key)
+            if previous_answer is not None and previous_answer != answer_key:
+                raise SystemExit(f"Conflicting answers for repeated prompt in {source.relative_to(ROOT)}:{line_no}: {query[:120]!r}")
+            answers_by_query[query_key] = answer_key
+            pair_key = (query_key, answer_key)
+            if pair_key in seen_pairs:
+                continue
+            term_counts = Counter(tokens(query))
+            if not term_counts:
+                continue
+            seen_pairs.add(pair_key)
+            examples.append({"id": row.get("id", f"{source.stem}-{line_no}"), "category": row.get("category", "general"), "query": query, "answer": answer, "counts": term_counts})
 
     if not examples:
         raise SystemExit("Training corpus produced no usable examples")
@@ -67,7 +87,7 @@ def main() -> None:
         "modelId": "ava-0.4-beta",
         "architecture": "local-tfidf-retriever-v1",
         "trainedAt": "reproducible-build-time",
-        "trainingSource": "data/training/avalon_training_seed.jsonl",
+        "trainingSources": [source.relative_to(ROOT).as_posix() for source in SOURCES],
         "trainingExamples": n,
         "excludedPlaceholderExamples": True,
         "idf": {term: round(value, 8) for term, value in sorted(idf.items())},

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { AVA_MODEL_ID, AVA_MODEL_NAME, chat, streamChat } from "./llm.js";
+import { AVA_MODEL_ID, AVA_MODEL_NAME, AVA_TRAINING_EXAMPLES, chat, streamChat } from "./llm.js";
 
 const options = (text: string, system = "You are Avalon.") => ({
   model: AVA_MODEL_ID,
@@ -17,6 +17,18 @@ describe("Ava 0.4 beta local inference", () => {
   it("loads the checked-in retrieval artifact", () => {
     expect(AVA_MODEL_ID).toBe("ava-0.4-beta");
     expect(AVA_MODEL_NAME).toContain("Ava 0.4 beta");
+    expect(AVA_TRAINING_EXAMPLES).toBe(2621);
+  });
+  it("retrieves an answer contributed by the uploaded training shard", async () => {
+    const result = await chat(options("What does this Python program print?\n\n```python\nfor i in range(6):\n    print(i * 2)\n```"));
+    expect(result.content).toContain("0\n2\n4\n6\n8\n10");
+    expect(result.toolCalls).toEqual([]);
+  });
+  it("does not reuse a median answer for a different numeric template", async () => {
+    const result = await chat(options("Find the median of: 24681357, 97531864, 13579246, 86420975, 11235813."));
+    expect(result.content).toContain("don’t have enough matching training data");
+    expect(result.content).not.toBe("19");
+    expect(result.toolCalls).toEqual([]);
   });
   it("retrieves a supported behavior example", async () => {
     const result = await chat(options("Explain the task you are best at."));

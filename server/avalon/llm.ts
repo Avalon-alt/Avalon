@@ -57,6 +57,7 @@ type AvaArtifact = {
 const artifact = modelData as unknown as AvaArtifact;
 export const AVA_MODEL_NAME = artifact.name;
 export const AVA_MODEL_ID = artifact.modelId;
+export const AVA_TRAINING_EXAMPLES = artifact.trainingExamples;
 
 export class LLMError extends Error {
   status?: number;
@@ -77,7 +78,7 @@ function tokens(text: string): string[] {
 }
 
 function retrieve(query: string): { example: AvaExample; score: number } | null {
-  const terms = tokens(query);
+  const terms = [...new Set(tokens(query))];
   if (terms.length < 2) return null;
   const counts = new Map<string, number>();
   for (const token of terms) counts.set(token, (counts.get(token) ?? 0) + 1);
@@ -98,7 +99,9 @@ function retrieve(query: string): { example: AvaExample; score: number } | null 
     const overlap = terms.reduce((count, term) => count + (exampleTerms.has(term) ? 1 : 0), 0);
     if (!best || score > best.score) best = { example, score, overlap };
   }
-  return best && best.overlap >= 2 ? { example: best.example, score: best.score } : null;
+  return best && best.overlap >= 2 && best.overlap / terms.length >= 0.6
+    ? { example: best.example, score: best.score }
+    : null;
 }
 
 function lastUser(messages: ChatMessage[]): string {
@@ -413,7 +416,7 @@ function complete(options: RequestOptions): ChatResult {
   const match = retrieve(userText);
   if (match && match.score >= 0.28) return { content: match.example.answer, toolCalls: [] };
   return {
-    content: "I’m Ava 0.4 beta, an early local retrieval model trained on Avalon’s 33 reviewed behavior examples. I don’t have enough matching training data to answer that reliably yet. I can calculate with the local Python tool or look up current information when you ask for a search.",
+    content: `I’m Ava 0.4 beta, an early local retrieval model trained on Avalon’s ${artifact.trainingExamples.toLocaleString()} distinct question-and-answer examples. I don’t have enough matching training data to answer that reliably yet. I can handle common arithmetic directly or look up current information when you ask for a search.`,
     toolCalls: [],
   };
 }
