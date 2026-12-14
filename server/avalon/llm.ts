@@ -1,4 +1,5 @@
 import modelData from "../../data/models/ava-0.4-beta.model.json" with { type: "json" };
+import { SNAKE_GAME_HTML } from "./game-templates.js";
 
 export type ToolCall = {
   id: string;
@@ -258,6 +259,10 @@ function isCalculatorBuildRequest(text: string): boolean {
   return /\b(?:build|create|make|generate)\b.*\bcalculator\b|\bcalculator\b.*\b(?:build|create|make|generate)\b/i.test(text);
 }
 
+function isSnakeGameBuildRequest(text: string): boolean {
+  return /\b(?:build|create|make|generate)\b.*\bsnake\b.*\bgame\b|\bsnake\s+game\b.*\b(?:build|create|make|generate)\b/i.test(text);
+}
+
 const CALCULATOR_HTML = `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Avalon Calculator</title>
 <style>
@@ -314,6 +319,9 @@ function summarizeToolResult(userText: string, result: Extract<ChatMessage, { ro
   }
   if (result.name === "write_file") {
     const filename = raw.match(/^Saved\s+([^\s]+)\s+\(/i)?.[1];
+    if (filename && isSnakeGameBuildRequest(userText) && filename.toLowerCase() === "snake-game.html") {
+      return `I created ${filename} and attached it below. It is a self-contained Snake game that works offline with keyboard and touch controls.`;
+    }
     if (filename && isCalculatorBuildRequest(userText) && filename.toLowerCase().endsWith(".html")) {
       return `I created ${filename} and attached it below. It is a self-contained four-function calculator that works offline in a browser.`;
     }
@@ -393,6 +401,13 @@ function complete(options: RequestOptions): ChatResult {
       if (firstUrl) return { content: "", toolCalls: [callTool("read_url", { url: firstUrl })] };
     }
     return { content: summarizeToolResult(userText, toolReply), toolCalls: [] };
+  }
+
+  if (isSnakeGameBuildRequest(userText)) {
+    if (allowedTool(options, "write_file")) {
+      return { content: "", toolCalls: [callTool("write_file", { filename: "snake-game.html", content: SNAKE_GAME_HTML })] };
+    }
+    return { content: "I can make the Snake game, but file creation isn't available in this run, so I couldn't attach it.", toolCalls: [] };
   }
 
   if (isCalculatorBuildRequest(userText)) {

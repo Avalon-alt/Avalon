@@ -97,6 +97,29 @@ describe("Ava 0.4 beta local inference", () => {
     expect(args.content).toContain("Avalon Calculator");
     expect(args.content).toContain("works offline");
   });
+  it("builds Snake as a playable offline HTML attachment", async () => {
+    const opts = options("make me a snake game");
+    const result = await chat(opts);
+    expect(result.toolCalls[0]?.function.name).toBe("write_file");
+    const args = JSON.parse(result.toolCalls[0]!.function.arguments);
+    expect(args.filename).toBe("snake-game.html");
+    expect(args.content).toContain("<canvas id=\"board\"");
+    expect(args.content).toContain("touchstart");
+    expect(args.content).toContain("arrowup");
+    expect(args.content).not.toMatch(/<script[^>]+src=/i);
+
+    const saved = await chat({
+      ...opts,
+      messages: [...opts.messages, {
+        role: "tool" as const,
+        name: "write_file",
+        tool_call_id: "snake-file-1",
+        content: "Saved snake-game.html (4.2 KB)",
+      }],
+    });
+    expect(saved.content).toContain("self-contained Snake game");
+    expect(saved.content).toContain("keyboard and touch controls");
+  });
   it("only reports file creation when the file tool confirms it succeeded", async () => {
     const opts = options("build me a calculator");
     const failed = await chat({
