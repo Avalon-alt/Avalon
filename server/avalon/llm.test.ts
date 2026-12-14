@@ -40,6 +40,10 @@ describe("Ava 0.4 beta local inference", () => {
     expect(result.content).toMatch(/^Today is .+ \(UTC\)\.$/);
     expect(result.toolCalls).toEqual([]);
   });
+  it("routes today-date questions as Instant", async () => {
+    const result = await chat(options("whats today date", "You route requests for Avalon."));
+    expect(JSON.parse(result.content)).toEqual({ depth: "instant" });
+  });
   it("responds naturally to a short greeting", async () => {
     const result = await chat(options("yo"));
     expect(result.content).toBe("Hey — what can I help you with?");

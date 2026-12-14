@@ -203,6 +203,7 @@ function titleFor(text: string): string {
 }
 
 function depthFor(text: string): "instant" | "extended" {
+  if (isDateQuestion(text)) return "instant";
   return /\b(build|create|make|generate|research|compare|analy[sz]e|write|draft|report|spreadsheet|budget|summari[sz]e|plan|find|look up|search|collect|review|fix|debug|code|chart|file|download|current|today|news|price|cite|sources)\b/i.test(text) || text.length > 320
     ? "extended"
     : "instant";
