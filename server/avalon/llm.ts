@@ -1,4 +1,4 @@
-import modelData from "../../data/models/ava-0.4-beta.model.json";
+import modelData from "../../data/models/ava-0.4-beta.model.json" with { type: "json" };
 
 export type ToolCall = {
   id: string;
