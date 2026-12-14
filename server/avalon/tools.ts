@@ -71,7 +71,7 @@ export const TOOL_DEFS: ToolDef[] = [
     function: {
       name: "run_python",
       description:
-        "Execute Python 3 (standard library only, no network, 20 second limit) and return stdout, stderr and the exit code. Use it for every calculation.",
+        "Best-effort Python 3 execution (standard library only, no network, 20 second limit). Python may not be installed in every deployment. Returns stdout, stderr and exit code; report failures honestly and never invent a result.",
       parameters: {
         type: "object",
         properties: {
@@ -86,7 +86,7 @@ export const TOOL_DEFS: ToolDef[] = [
     function: {
       name: "write_file",
       description:
-        "Save a text deliverable the person can download. Allowed formats: .md, .txt, .csv, .json.",
+        "Save a downloadable deliverable as .md, .txt, .csv, .json, or self-contained .html (for example, an offline browser calculator).",
       parameters: {
         type: "object",
         properties: {
@@ -104,6 +104,7 @@ const MIME_BY_EXTENSION: Record<string, string> = {
   txt: "text/plain",
   csv: "text/csv",
   json: "application/json",
+  html: "text/html",
 };
 
 export function sanitizeFilename(input: string): string {
@@ -229,7 +230,7 @@ export async function executeTool(
         if (!mime) {
           return {
             ok: false,
-            content: "Error: write_file supports .md, .txt, .csv and .json files only.",
+            content: "Error: write_file supports .md, .txt, .csv, .json and .html files only.",
             summary: "Unsupported file type",
             detail: filename,
           };

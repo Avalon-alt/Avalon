@@ -4,7 +4,7 @@ import { AVA_MODEL_ID, AVA_MODEL_NAME, chat, streamChat } from "./llm.js";
 const options = (text: string, system = "You are Avalon.") => ({
   model: AVA_MODEL_ID,
   messages: [{ role: "system" as const, content: system }, { role: "user" as const, content: text }],
-  tools: ["web_search", "read_url", "run_python"].map(name => ({
+  tools: ["web_search", "read_url", "run_python", "write_file"].map(name => ({
     type: "function" as const,
     function: { name, description: name, parameters: { type: "object" } },
   })),
@@ -27,10 +27,77 @@ describe("Ava 0.4 beta local inference", () => {
     const result = await chat(options("Explain quasar nucleosynthesis in a Neutrino star"));
     expect(result.content).toContain("don’t have enough matching training data");
   });
-  it("routes arithmetic to the local Python tool", async () => {
+  it("answers common arithmetic locally without requiring Python", async () => {
+    const result = await chat(options("whats 2+2"));
+    expect(result.content).toBe("2+2 = 4.");
+    expect(result.toolCalls).toEqual([]);
+  });
+  it("answers percentage arithmetic locally", async () => {
     const result = await chat(options("What is 17% of 2,340?"));
-    expect(result.toolCalls[0]?.function.name).toBe("run_python");
-    expect(JSON.parse(result.toolCalls[0]!.function.arguments).code).toContain("17 / 100 * 2340");
+    expect(result.content).toBe("17% of 2,340 = 397.8.");
+    expect(result.toolCalls).toEqual([]);
+  });
+  it("does not claim a failed Python calculation succeeded", async () => {
+    const opts = options("calculate this");
+    const result = await chat({
+      ...opts,
+      messages: [...opts.messages, {
+        role: "tool" as const,
+        name: "run_python",
+        tool_call_id: "python-1",
+        content: "Exit code: 127\n\nstderr: bash: line 1: exec: python3: not found",
+      }],
+    });
+    expect(result.content).toContain("Python isn't installed");
+    expect(result.content).toContain("No result was produced");
+    expect(result.content).not.toContain("Calculated locally");
+  });
+  it("does not claim success after a Python timeout or empty output", async () => {
+    const opts = options("calculate this");
+    for (const content of [
+      "Timed out after 20 seconds.\n\nExit code: 137",
+      "Exit code: 0\n\n(no output)",
+    ]) {
+      const result = await chat({
+        ...opts,
+        messages: [...opts.messages, {
+          role: "tool" as const,
+          name: "run_python",
+          tool_call_id: "python-empty",
+          content,
+        }],
+      });
+      expect(result.content).not.toContain("Python completed successfully");
+      expect(result.content).toMatch(/timed out|without printing a result/i);
+    }
+  });
+  it("does not answer age questions with unrelated retrieved examples", async () => {
+    const result = await chat(options("how old am i"));
+    expect(result.content).toContain("I don't know your age");
+    expect(result.content).not.toContain("log");
+    expect(result.toolCalls).toEqual([]);
+  });
+  it("routes calculator creation to a self-contained HTML attachment", async () => {
+    const result = await chat(options("build me a calculator"));
+    expect(result.toolCalls[0]?.function.name).toBe("write_file");
+    const args = JSON.parse(result.toolCalls[0]!.function.arguments);
+    expect(args.filename).toBe("calculator.html");
+    expect(args.content).toContain("Avalon Calculator");
+    expect(args.content).toContain("works offline");
+  });
+  it("only reports file creation when the file tool confirms it succeeded", async () => {
+    const opts = options("build me a calculator");
+    const failed = await chat({
+      ...opts,
+      messages: [...opts.messages, {
+        role: "tool" as const,
+        name: "write_file",
+        tool_call_id: "file-1",
+        content: "Error: the file is too large.",
+      }],
+    });
+    expect(failed.content).toContain("couldn't create the file");
+    expect(failed.content).not.toContain("I created");
   });
   it("routes current information to live search without external model inference", async () => {
     const result = await chat(options("Search the web for today's weather"));

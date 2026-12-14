@@ -27,6 +27,7 @@ describe("mimeFor", () => {
   it("accepts the supported deliverable types only", () => {
     expect(mimeFor("plan.csv")).toBe("text/csv");
     expect(mimeFor("data.json")).toBe("application/json");
+    expect(mimeFor("calculator.html")).toBe("text/html");
     expect(mimeFor("run.exe")).toBeNull();
   });
 });
@@ -58,7 +59,19 @@ describe("write_file", () => {
 
     expect(result.ok).toBe(false);
     expect(ctx.files).toHaveLength(0);
-    expect(result.content).toContain(".md, .txt, .csv and .json");
+    expect(result.content).toContain(".md, .txt, .csv, .json and .html");
+  });
+
+  it("stores a downloadable HTML calculator with the correct MIME type", async () => {
+    const ctx = context();
+    const result = await executeTool(
+      "write_file",
+      JSON.stringify({ filename: "calculator.html", content: "<!doctype html><title>Calculator</title>" }),
+      ctx,
+    );
+    expect(result.ok).toBe(true);
+    expect(ctx.files[0]?.filename).toBe("calculator.html");
+    expect(ctx.files[0]?.mime).toBe("text/html");
   });
 
   it("rejects empty files", async () => {

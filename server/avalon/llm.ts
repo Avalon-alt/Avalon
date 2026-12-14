@@ -78,7 +78,7 @@ function tokens(text: string): string[] {
 
 function retrieve(query: string): { example: AvaExample; score: number } | null {
   const terms = tokens(query);
-  if (terms.length === 0) return null;
+  if (terms.length < 2) return null;
   const counts = new Map<string, number>();
   for (const token of terms) counts.set(token, (counts.get(token) ?? 0) + 1);
   const vector = new Map<string, number>();
@@ -90,13 +90,15 @@ function retrieve(query: string): { example: AvaExample; score: number } | null 
   if (!norm) return null;
   for (const [token, value] of vector) vector.set(token, value / norm);
 
-  let best: { example: AvaExample; score: number } | null = null;
+  let best: { example: AvaExample; score: number; overlap: number } | null = null;
   for (const example of artifact.examples) {
     let score = 0;
     for (const [token, weight] of vector) score += weight * (example.weights[token] ?? 0);
-    if (!best || score > best.score) best = { example, score };
+    const exampleTerms = new Set(tokens(example.query));
+    const overlap = terms.reduce((count, term) => count + (exampleTerms.has(term) ? 1 : 0), 0);
+    if (!best || score > best.score) best = { example, score, overlap };
   }
-  return best;
+  return best && best.overlap >= 2 ? { example: best.example, score: best.score } : null;
 }
 
 function lastUser(messages: ChatMessage[]): string {
@@ -114,6 +116,90 @@ function callTool(name: string, args: Record<string, string>): ToolCall {
     type: "function",
     function: { name, arguments: JSON.stringify(args) },
   };
+}
+
+function simpleMathAnswer(text: string): string | null {
+  const percent = text.match(/(-?\d+(?:\.\d+)?)\s*%\s+of\s+(-?\d+(?:,\d{3})*(?:\.\d+)?)/i);
+  if (percent) {
+    const value = Number(percent[1]) / 100 * Number(percent[2].replaceAll(",", ""));
+    return Number.isFinite(value) ? `${percent[1]}% of ${percent[2]} = ${Number(value.toPrecision(12))}.` : null;
+  }
+  const conversion = text.match(/(-?\d+(?:\.\d+)?)\s*(km|kilometers?)\s+(?:to|in)\s+(miles?)\b/i);
+  if (conversion) {
+    const miles = Number(conversion[1]) * 0.621371;
+    return `${conversion[1]} km is about ${miles.toFixed(2)} miles.`;
+  }
+
+  const source = text.trim()
+    .replace(/^(?:what(?:'s|s|\s+is)?|whats|calculate|compute|evaluate|solve|sum of)\s*/i, "")
+    .replace(/[$,]/g, "")
+    .replace(/[×]/g, "*")
+    .replace(/[÷]/g, "/")
+    .replace(/[?=]+\s*$/, "")
+    .trim();
+  if (!/^[\d\s.+\-*/^()]+$/.test(source) || !/[+\-*/^]/.test(source)) return null;
+
+  let cursor = 0;
+  const skipSpace = () => { while (/\s/.test(source[cursor] ?? "")) cursor++; };
+  const primary = (): number => {
+    skipSpace();
+    if (source[cursor] === "(") {
+      cursor++;
+      const value = expression();
+      skipSpace();
+      if (source[cursor++] !== ")") throw new Error("Missing closing parenthesis");
+      return value;
+    }
+    const number = source.slice(cursor).match(/^(?:\d+(?:\.\d*)?|\.\d+)/)?.[0];
+    if (!number) throw new Error("Expected a number");
+    cursor += number.length;
+    return Number(number);
+  };
+  const power = (): number => {
+    const base = primary();
+    skipSpace();
+    return source[cursor] === "^" ? (cursor++, base ** unary()) : base;
+  };
+  const unary = (): number => {
+    skipSpace();
+    if (source[cursor] === "+") { cursor++; return unary(); }
+    if (source[cursor] === "-") { cursor++; return -unary(); }
+    return power();
+  };
+  const term = (): number => {
+    let value = unary();
+    while (true) {
+      skipSpace();
+      const operator = source[cursor];
+      if (operator !== "*" && operator !== "/") break;
+      cursor++;
+      const right = unary();
+      if (operator === "/" && right === 0) throw new Error("Division by zero");
+      value = operator === "*" ? value * right : value / right;
+    }
+    return value;
+  };
+  function expression(): number {
+    let value = term();
+    while (true) {
+      skipSpace();
+      const operator = source[cursor];
+      if (operator !== "+" && operator !== "-") break;
+      cursor++;
+      const right = term();
+      value = operator === "+" ? value + right : value - right;
+    }
+    return value;
+  }
+  try {
+    const value = expression();
+    skipSpace();
+    if (cursor !== source.length || !Number.isFinite(value)) return null;
+    const display = source.replace(/\s+/g, " ").trim();
+    return `${display} = ${Number(value.toPrecision(12))}.`;
+  } catch {
+    return null;
+  }
 }
 
 function mathTool(text: string): ToolCall | null {
@@ -152,9 +238,36 @@ function greetingReply(text: string): string | null {
   if (/^(?:hi|hello|hey|yo|sup|hiya|good morning|good afternoon|good evening)(?: avalon)?$/.test(query)) {
     return "Hey — what can I help you with?";
   }
+  if (/^(?:thanks|thank you|thx)$/.test(query)) return "You're welcome.";
   if (/^how are you(?: doing)?$/.test(query)) return "I’m here and ready to help. What would you like to work on?";
   return null;
 }
+
+function ageQuestionReply(text: string): string | null {
+  const query = text.toLocaleLowerCase().replace(/[’]/g, "'").replace(/[^\p{L}\p{N}\s']/gu, " ").replace(/\s+/g, " ").trim();
+  if (/^(?:how old am i|do you know how old i am|what(?:'s| is) my age)$/.test(query)) {
+    return "I don't know your age because you haven't shared your birth date. If you give it to me, I can calculate it.";
+  }
+  return null;
+}
+
+function isCalculatorBuildRequest(text: string): boolean {
+  return /\b(?:build|create|make|generate)\b.*\bcalculator\b|\bcalculator\b.*\b(?:build|create|make|generate)\b/i.test(text);
+}
+
+const CALCULATOR_HTML = `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Avalon Calculator</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f2f4f7;color:#14202b;font:16px system-ui,sans-serif}.calc{width:min(100% - 32px,360px);padding:22px;border-radius:24px;background:#fff;box-shadow:0 16px 48px #14202b1a}.label{margin:0 0 12px;color:#617080;font-size:13px}.display{min-height:76px;padding:20px 14px;margin-bottom:14px;border-radius:14px;background:#f5f7fa;text-align:right;overflow-wrap:anywhere;font-size:32px;font-variant-numeric:tabular-nums}.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}button{min-height:58px;border:0;border-radius:14px;background:#edf1f5;color:#14202b;font:600 20px system-ui,sans-serif;cursor:pointer}button:hover{filter:brightness(.96)}button:focus-visible{outline:3px solid #3a78f2;outline-offset:2px}.op{background:#e7efff;color:#174da8}.equal{background:#2463eb;color:white}.clear{background:#fee9e6;color:#972d20}
+</style></head><body><main class="calc" aria-label="Calculator"><p class="label">Avalon Calculator · works offline</p><output class="display" id="display" aria-live="polite">0</output><div class="keys">
+<button class="clear" data-action="clear">AC</button><button data-action="sign">±</button><button data-action="percent">%</button><button class="op" data-op="/">÷</button>
+<button data-digit="7">7</button><button data-digit="8">8</button><button data-digit="9">9</button><button class="op" data-op="*">×</button>
+<button data-digit="4">4</button><button data-digit="5">5</button><button data-digit="6">6</button><button class="op" data-op="-">−</button>
+<button data-digit="1">1</button><button data-digit="2">2</button><button data-digit="3">3</button><button class="op" data-op="+">+</button>
+<button data-action="clear-entry">CE</button><button data-digit="0">0</button><button data-digit=".">.</button><button class="equal" data-action="equals">=</button></div></main>
+<script>
+(()=>{const display=document.getElementById('display');let value='0',stored=null,operator=null,replace=true;const show=()=>display.textContent=value;const compute=(a,b,op)=>op==='+'?a+b:op==='-'?a-b:op==='*'?a*b: b===0?NaN:a/b;function press(button){const digit=button.dataset.digit,op=button.dataset.op,action=button.dataset.action;if(digit!==undefined){if(replace){value=digit==='.'?'0.':digit;replace=false}else if(digit!=='.'||!value.includes('.'))value=value==='0'&&digit!=='.'?digit:value+digit;show();return}if(action==='clear'){value='0';stored=null;operator=null;replace=true}else if(action==='clear-entry'){value='0';replace=true}else if(action==='sign'){if(value!=='0')value=String(-Number(value))}else if(action==='percent'){value=String(Number(value)/100)}else if(action==='equals'&&operator){const result=compute(stored,Number(value),operator);value=Number.isFinite(result)?String(Number(result.toPrecision(12))):'Error';stored=null;operator=null;replace=true}else if(op){if(operator&&!replace){const result=compute(stored,Number(value),operator);value=Number.isFinite(result)?String(Number(result.toPrecision(12))):'Error'}stored=Number(value);operator=op;replace=true}show()}document.querySelector('.keys').addEventListener('click',e=>{const b=e.target.closest('button');if(b)press(b)});document.addEventListener('keydown',e=>{if(/^\d$/.test(e.key)||e.key==='.')press({dataset:{digit:e.key}});else if(['+','-','*','/'].includes(e.key))press({dataset:{op:e.key}});else if(e.key==='Enter'||e.key==='=')press({dataset:{action:'equals'}});else if(e.key==='Escape')press({dataset:{action:'clear'}});else if(e.key==='Backspace')press({dataset:{action:'clear-entry'}})});})();
+</script></body></html>`;
 
 function searchQuery(text: string): string {
   return text.replace(/\s+/g, " ").trim().slice(0, 500);
@@ -181,9 +294,28 @@ function summarizePage(userText: string, raw: string): string {
 function summarizeToolResult(userText: string, result: Extract<ChatMessage, { role: "tool" }>): string {
   const raw = result.content.trim();
   if (result.name === "run_python") {
+    const exitCode = raw.match(/^Exit code:\s*(-?\d+)/mi)?.[1];
     const stdout = raw.match(/stdout:\s*([\s\S]*?)(?:\n(?:stderr|exit code):|$)/i)?.[1]?.trim();
-    const value = stdout || raw;
-    return value ? `${value}\n\nCalculated locally with Ava 0.4 beta's Python tool.` : `The calculation did not produce a result. ${raw}`;
+    const stderr = raw.match(/stderr:\s*([\s\S]*)$/i)?.[1]?.trim();
+    if (/Timed out after/i.test(raw)) return "The Python calculation timed out. No result was produced.";
+    if (/^Error:/i.test(raw)) return `The Python tool failed: ${raw.replace(/^Error:\s*/i, "").slice(0, 240)} No result was produced.`;
+    if (exitCode !== undefined && Number(exitCode) !== 0) {
+      if (/python3?: not found|exec: python3?: not found|ENOENT/i.test(stderr ?? raw)) {
+        return "I couldn't run that calculation because Python isn't installed in this deployment. No result was produced.";
+      }
+      return `The Python run failed with exit code ${exitCode}. No result was produced${stderr ? `; error: ${stderr.slice(0, 240)}` : ""}.`;
+    }
+    if (exitCode === undefined || Number(exitCode) !== 0) return "I couldn't confirm that Python completed successfully, so I don't have a result to report.";
+    if (!stdout) return "Python finished without printing a result, so I don't have a value to report.";
+    return `${stdout}\n\nPython completed successfully.`;
+  }
+  if (result.name === "write_file") {
+    const filename = raw.match(/^Saved\s+([^\s]+)\s+\(/i)?.[1];
+    if (filename && isCalculatorBuildRequest(userText) && filename.toLowerCase().endsWith(".html")) {
+      return `I created ${filename} and attached it below. It is a self-contained four-function calculator that works offline in a browser.`;
+    }
+    if (filename) return `I created ${filename} and attached it below.`;
+    return `I couldn't create the file${raw ? `: ${raw.replace(/^Error:\s*/i, "")}` : "."}`;
   }
   if (result.name === "read_url") {
     if (raw.startsWith("Error:")) return `I couldn’t read the page: ${raw.slice(6).trim()} The source card below has the search result.`;
@@ -230,6 +362,9 @@ function complete(options: RequestOptions): ChatResult {
   const greeting = greetingReply(userText);
   if (greeting) return { content: greeting, toolCalls: [] };
 
+  const ageReply = ageQuestionReply(userText);
+  if (ageReply) return { content: ageReply, toolCalls: [] };
+
   if (isDateQuestion(userText)) {
     let timeZone = "UTC";
     if (options.timeZone) {
@@ -256,6 +391,16 @@ function complete(options: RequestOptions): ChatResult {
     }
     return { content: summarizeToolResult(userText, toolReply), toolCalls: [] };
   }
+
+  if (isCalculatorBuildRequest(userText)) {
+    if (allowedTool(options, "write_file")) {
+      return { content: "", toolCalls: [callTool("write_file", { filename: "calculator.html", content: CALCULATOR_HTML })] };
+    }
+    return { content: "I can do arithmetic, but file creation isn't available in this run, so I couldn't build a downloadable calculator.", toolCalls: [] };
+  }
+
+  const simpleMath = simpleMathAnswer(userText);
+  if (simpleMath) return { content: simpleMath, toolCalls: [] };
 
   if (options.toolChoice !== "none") {
     const calculation = allowedTool(options, "run_python") ? mathTool(userText) : null;
