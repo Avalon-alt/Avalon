@@ -35,6 +35,7 @@ type RequestOptions = {
   effort?: string;
   responseFormat?: Record<string, unknown>;
   signal?: AbortSignal;
+  timeZone?: string;
 };
 
 type AvaExample = {
@@ -230,10 +231,21 @@ function complete(options: RequestOptions): ChatResult {
   if (greeting) return { content: greeting, toolCalls: [] };
 
   if (isDateQuestion(userText)) {
+    let timeZone = "UTC";
+    if (options.timeZone) {
+      try {
+        new Intl.DateTimeFormat("en-US", { timeZone: options.timeZone }).format(new Date());
+        timeZone = options.timeZone;
+      } catch {
+        // Ignore invalid client-supplied zones and keep the explicit UTC fallback.
+      }
+    }
     const date = new Intl.DateTimeFormat("en-US", {
-      weekday: "long", month: "long", day: "numeric", year: "numeric", timeZone: "UTC",
+      weekday: "long", month: "long", day: "numeric", year: "numeric", timeZone,
     }).format(new Date());
-    return { content: `Today is ${date} (UTC).`, toolCalls: [] };
+    const zoneLabel = new Intl.DateTimeFormat("en-US", { timeZone, timeZoneName: "short" })
+      .formatToParts(new Date()).find(part => part.type === "timeZoneName")?.value ?? timeZone;
+    return { content: `Today is ${date} (${zoneLabel}).`, toolCalls: [] };
   }
 
   const toolReply = lastTool(options.messages);

@@ -33,6 +33,7 @@ export type RunInput = {
   userText: string;
   depthPreference: DepthPreference;
   verifierEnabled: boolean;
+  timeZone?: string;
   emit: (event: RunEvent) => void;
   signal: AbortSignal;
 };
@@ -194,6 +195,7 @@ export async function runAvalon(input: RunInput): Promise<RunResult> {
           toolChoice: "auto",
           maxTokens: LIMITS.agentMaxTokens,
           effort: depth === "instant" ? "low" : "medium",
+          timeZone: input.timeZone,
           signal: input.signal,
         },
         chunk => emit({ type: "delta", text: chunk }),
@@ -234,6 +236,7 @@ export async function runAvalon(input: RunInput): Promise<RunResult> {
         messages,
         maxTokens: LIMITS.agentMaxTokens,
         effort: depth === "instant" ? "low" : "medium",
+        timeZone: input.timeZone,
         signal: input.signal,
       });
       finalText = forced.content;

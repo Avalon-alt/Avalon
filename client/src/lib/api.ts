@@ -46,6 +46,7 @@ export async function streamChat(input: StreamChatInput): Promise<void> {
       text: input.text,
       depth: input.depth,
       verifier: input.verifier,
+      timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone,
     }),
     signal: input.signal,
   });

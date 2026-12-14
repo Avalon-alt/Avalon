@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { AVA_MODEL_ID, AVA_MODEL_NAME, chat, streamChat } from "./llm.js";
 
 const options = (text: string, system = "You are Avalon.") => ({
@@ -10,6 +10,8 @@ const options = (text: string, system = "You are Avalon.") => ({
   })),
   maxTokens: 800,
 });
+
+afterEach(() => vi.useRealTimers());
 
 describe("Ava 0.4 beta local inference", () => {
   it("loads the checked-in retrieval artifact", () => {
@@ -38,6 +40,13 @@ describe("Ava 0.4 beta local inference", () => {
   it("answers today-date questions directly without searching", async () => {
     const result = await chat(options("whats today date"));
     expect(result.content).toMatch(/^Today is .+ \(UTC\)\.$/);
+    expect(result.toolCalls).toEqual([]);
+  });
+  it("uses the supplied local timezone near a UTC date boundary", async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-12-14T02:30:00.000Z"));
+    const result = await chat({ ...options("whats today date"), timeZone: "America/New_York" });
+    expect(result.content).toBe("Today is Sunday, December 13, 2026 (EST).");
     expect(result.toolCalls).toEqual([]);
   });
   it("routes today-date questions as Instant", async () => {

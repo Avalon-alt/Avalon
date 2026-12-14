@@ -16,6 +16,7 @@ const requestSchema = z.object({
   text: z.string().trim().min(1).max(8000),
   depth: z.enum(["auto", "instant", "extended"]).default("auto"),
   verifier: z.boolean().default(true),
+  timeZone: z.string().max(64).optional(),
 });
 
 const activeRuns = new Map<string, AbortController>();
@@ -46,7 +47,7 @@ export function registerAvalonRoutes(app: Express): void {
       });
       return;
     }
-    const { text, depth, verifier } = parsed.data;
+    const { text, depth, verifier, timeZone } = parsed.data;
     const sessionKey = auth.user.id;
 
     try {
@@ -121,6 +122,7 @@ export function registerAvalonRoutes(app: Express): void {
           userText: text,
           depthPreference: depth,
           verifierEnabled: verifier,
+          timeZone,
           emit: send,
           signal: controller.signal,
         });
