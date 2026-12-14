@@ -7,7 +7,7 @@ import { useState, useEffect, useRef } from "react";
 import { Streamdown } from "streamdown";
 
 /**
- * Message type matching server-side LLM Message interface
+ * Message type matching the local Avalon chat message interface
  */
 export type Message = {
   role: "system" | "user" | "assistant";
@@ -17,13 +17,13 @@ export type Message = {
 export type AIChatBoxProps = {
   /**
    * Messages array to display in the chat.
-   * Should match the format used by invokeLLM on the server.
+   * Should match the message shape accepted by the local Ava adapter.
    */
   messages: Message[];
 
   /**
    * Callback when user sends a message.
-   * Typically you'll call a tRPC mutation here to invoke the LLM.
+   * Typically this component calls the Avalon tRPC chat route.
    */
   onSendMessage: (content: string) => void;
 
@@ -60,7 +60,7 @@ export type AIChatBoxProps = {
 };
 
 /**
- * A ready-to-use AI chat box component that integrates with the LLM system.
+ * A ready-to-use AI chat box component that integrates with Avalon chat.
  *
  * Features:
  * - Matches server-side Message interface for seamless integration

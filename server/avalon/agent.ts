@@ -3,16 +3,16 @@ import type {
   DepthPreference,
   RunEvent,
   RunStatus,
-} from "@shared/avalon";
-import { TOOL_LABELS } from "@shared/avalon";
-import { LIMITS, getModels } from "./config";
-import { SourceRegistry, citedSourceIndexes } from "./citations";
-import { LLMError, chat, streamChat, type ChatMessage, type ToolCall } from "./llm";
-import { buildSystemPrompt } from "./prompt";
-import { routeDepth } from "./router";
-import { generateTitle } from "./title";
-import { TOOL_DEFS, executeTool, type DraftFile } from "./tools";
-import { verifyDraft } from "./verifier";
+} from "../../shared/avalon.js";
+import { TOOL_LABELS } from "../../shared/avalon.js";
+import { LIMITS, getModels } from "./config.js";
+import { SourceRegistry, citedSourceIndexes } from "./citations.js";
+import { LLMError, chat, streamChat, type ChatMessage, type ToolCall } from "./llm.js";
+import { buildSystemPrompt } from "./prompt.js";
+import { routeDepth } from "./router.js";
+import { generateTitle } from "./title.js";
+import { TOOL_DEFS, executeTool, type DraftFile } from "./tools.js";
+import { verifyDraft } from "./verifier.js";
 import {
   addFile,
   addSource,
@@ -25,7 +25,7 @@ import {
   newId,
   updateConversationTitle,
   updateMessage,
-} from "./store";
+} from "./store.js";
 
 export type RunInput = {
   conversationId: string;
@@ -137,7 +137,6 @@ export async function runAvalon(input: RunInput): Promise<RunResult> {
 
   const sources = new SourceRegistry(LIMITS.maxSources);
   const files: DraftFile[] = [];
-  const evidence: string[] = [];
   let nextSeq = 0;
   let finalText = "";
   let verificationStatus: "passed" | "revised" | "flagged" | "skipped" | null = null;
@@ -174,7 +173,6 @@ export async function runAvalon(input: RunInput): Promise<RunResult> {
       durationMs,
     });
 
-    evidence.push(`${name}(${detail}) → ${outcome.summary}\n${outcome.content.slice(0, 1400)}`);
     return outcome.content;
   };
 
@@ -249,12 +247,8 @@ export async function runAvalon(input: RunInput): Promise<RunResult> {
     if (input.verifierEnabled) {
       emit({ type: "status", state: "verifying", label: "Checking the work" });
       const verification = await verifyDraft({
-        request: input.userText,
         draft: finalText,
-        evidence: evidence.join("\n\n"),
         sources: sources.all(),
-        model: models.verifier,
-        signal: input.signal,
       });
       verificationStatus = verification.status;
       verificationIssues = verification.issues;

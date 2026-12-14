@@ -2,7 +2,7 @@
 
 Avalon is a quiet, agentic AI product. This repository implements the Phase 1 MVP from the
 Avalon spec: web chat, live web search with citations, a Python code runner, downloadable file
-outputs, an adjustable thinking depth, and an independent verifier pass before every answer.
+outputs, an adjustable task depth, and a source-reachability check that does not claim independent fact verification.
 The product speaks in done-reports, not running commentary.
 
 ## Stack
@@ -12,11 +12,11 @@ The product speaks in done-reports, not running commentary.
 | Frontend | React 19, Vite, Tailwind CSS v4, wouter, tRPC client, Streamdown for streaming Markdown |
 | Backend | Express 4, tRPC 11, SSE endpoint for agent runs |
 | Database | Supabase PostgreSQL with anonymous Supabase Auth and owner-scoped RLS |
-| LLM | Manus managed LLM proxy (`MANUS_API_URL`), OpenAI-compatible chat completions, SSE streaming |
+| Model | Ava 0.4 beta: in-repository TF-IDF retrieval over checked-in examples; deterministic local routing and streaming |
 | Files | Text deliverables (md, txt, csv, json) stored in PostgreSQL, streamed by a bearer-authenticated download route |
 | Search | Keyless multi-source search: Wikipedia, Google News RSS, MDN and GitHub, with opportunistic DuckDuckGo |
 
-The current LLM integration uses the Manus-hosted model proxy (`MANUS_API_URL`/`MANUS_API_KEY`). Provider-free, self-hosted AI is a separate unfinished milestone; this backend migration does not implement it. Supabase publishable/anon credentials are configured via environment, and no service-role key is used.
+Ava inference is local and makes no external model/API calls. `pnpm train:ava` builds the compact TF-IDF retrieval artifact from the checked-in synthetic training seed. This is not a general-purpose generative LLM: unsupported prompts fall back transparently. Live web search and Supabase persistence remain separate, non-inference integrations. Supabase publishable/anon credentials are configured via environment, and no service-role key is used.
 
 ## Design — Soft Terminal (confirmed blueprint)
 
@@ -70,9 +70,7 @@ Foreign keys cascade deletion; child-table RLS resolves ownership through the pa
 4. **Agent loop**: the agent model streams a completion with tools. Tool calls are executed,
    logged as `toolEvents`, and fed back; content produced alongside tool calls is treated as a
    draft preamble and discarded. When the model answers without tools, the text becomes the draft.
-5. **Verifier**: an independent pass (different model family by default) re-checks arithmetic,
-   claims against the evidence, and citations; cited URLs are also checked with live HTTP
-   requests. A revision replaces the draft.
+5. **Source check**: when verification is enabled, cited URLs are checked for reachability. No independent model validates claim truth or arithmetic, and the UI reports this limitation.
 6. Sources and files are persisted, the assistant message is marked done, and the client
    receives `message_done` plus the final message payload.
 
@@ -89,12 +87,12 @@ The client is a two-route SPA (`/` and `/c/:id`) built from small Avalon compone
 - `useChat` keeps base messages, an optimistic user message and a `LiveAssistant` draft, applies
   SSE events, handles stop/abort, and hands the persisted message back to the page.
 - `MessageList` sticks to the bottom while streaming; `AssistantMessage` renders Streamdown
-  Markdown, the activity ledger, file chips, the sources panel and the verifier badge.
+  Markdown, the activity ledger, file chips, the sources panel and the verification-status badge.
 - `Composer` offers Auto/Instant/Extended depth, a Verify toggle, Enter to send, Shift+Enter for
   a newline, and a stop button while running.
 
 Supabase Auth persists and refreshes the anonymous session. tRPC, SSE and downloads attach its bearer token. The server validates it with `auth.getUser(token)` and uses the same user-scoped client; no browser-controlled session key authorizes data access.
-Depth and verifier preferences persist under `avalon.depth.v1` and `avalon.verifier.v1`.
+Depth and source-check preferences persist under `avalon.depth.v1` and `avalon.verifier.v1`.
 `/` stays on its route while a new run streams; once the run finishes the page navigates to
 `/c/:id` so the saved thread is the source of truth.
 
@@ -114,21 +112,9 @@ to the matching card. Large source sets (more than four) collapse behind a `Sour
 Source numbering is global per assistant message and stable across tool calls, so `[3]` in the
 answer always points at the same page in the sources panel.
 
-## Models
+## Ava 0.4 beta
 
-All model ids resolve against the live `/v1/models` catalog at startup, with env overrides and
-family-aware request shapes (`max_completion_tokens` + `reasoning.effort` for GPT, `max_tokens`
-for Claude/Gemini). Defaults:
-
-| Role | Default | Reasoning |
-| --- | --- | --- |
-| Agent | `gpt-5.5` | `low` for instant, `medium` for extended |
-| Router | `gpt-5-mini` | `low` |
-| Verifier | `claude-sonnet-4-6` | independent family from the agent |
-| Title | `gemini-3.5-flash-lite` | none |
-
-Overrides: `AVALON_MODEL_AGENT`, `AVALON_MODEL_ROUTER`, `AVALON_MODEL_VERIFIER`,
-`AVALON_MODEL_TITLE`.
+Ava is a local TF-IDF retrieval model trained from 33 reviewed examples (226 terms) generated from the checked-in synthetic seed. The same local model ID supplies answer retrieval, deterministic routing and titles; there is no remote model catalog, provider inference, or independent language-model verifier. Tool routing for simple arithmetic uses the project’s local Python runner. Unsupported questions receive a transparent fallback. The adapter streams deterministic response chunks; streaming is a transport behavior, not generative inference.
 
 ## Failure handling
 
@@ -157,16 +143,16 @@ Overrides: `AVALON_MODEL_AGENT`, `AVALON_MODEL_ROUTER`, `AVALON_MODEL_VERIFIER`,
 
 - Unit tests (vitest, 42 passing): news/Wikipedia query simplification, Python runner execution
   and formatting, citation numbering/linkification, source registry dedupe and domains, router
-  heuristics, verifier JSON recovery, filename sanitization and file writing.
+  heuristics, source reachability status, filename sanitization and file writing.
 - Live checks during the build: instant arithmetic through `run_python`, a cited research run
-  with Google News sources and verifier revision, a CSV deliverable downloaded and inspected,
+  with Google News sources and explicit verification limits, a CSV deliverable downloaded and inspected,
   tRPC conversation scoping, and responsive screenshots. Test conversations are removed from
   the managed database after validation.
 - `pnpm check`, `pnpm test` and `pnpm build` are the required pre-checkpoint gates.
 
 ## Scope boundaries (Phase 1)
 
-Included: chat, search with citations, code runner, text files, depth control, verifier,
+Included: chat, search with citations, code runner, text files, depth control, source reachability checks,
 activity ledger, conversation history. Deferred per the spec roadmap: cloud computer shell,
 subagents, deep research mode, memory, image/3D generation, installable web app, desktop and
 mobile clients, and byte-level/latent-reasoning model research.

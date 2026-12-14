@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { extractCitationNumbers, linkifyCitations } from "./citations";
+import { extractCitationNumbers, linkifyCitations } from "./citations.js";
 
 describe("extractCitationNumbers", () => {
   it("finds unique markers in ascending order", () => {

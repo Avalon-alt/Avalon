@@ -1,10 +1,10 @@
 import { nanoid } from "nanoid";
-import { LIMITS } from "./config";
-import { SourceRegistry, domainOf } from "./citations";
-import { fetchPage } from "./fetchPage";
-import { formatPythonResult, runPython } from "./python";
-import { searchWeb } from "./search";
-import type { ToolDef } from "./llm";
+import { LIMITS } from "./config.js";
+import { SourceRegistry, domainOf } from "./citations.js";
+import { fetchPage } from "./fetchPage.js";
+import { formatPythonResult, runPython } from "./python.js";
+import { searchWeb } from "./search.js";
+import type { ToolDef } from "./llm.js";
 
 export type DraftFile = {
   id: string;

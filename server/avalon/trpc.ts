@@ -1,8 +1,8 @@
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
-import { router, publicProcedure } from "../_core/trpc";
-import { buildConversationView, deleteConversation, listConversations } from "./store";
-import { withSupabaseRequest } from "./supabase";
+import { router, publicProcedure } from "../_core/trpc.js";
+import { buildConversationView, deleteConversation, listConversations } from "./store.js";
+import { withSupabaseRequest } from "./supabase.js";
 
 const withSession = publicProcedure.use(({ ctx, next }) => {
   if (!ctx.supabase) throw new TRPCError({ code: "UNAUTHORIZED", message: "A valid Avalon anonymous session is required." });

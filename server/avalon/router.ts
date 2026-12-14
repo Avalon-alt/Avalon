@@ -1,6 +1,6 @@
-import { LIMITS } from "./config";
-import { chat } from "./llm";
-import { ROUTER_SYSTEM, type Depth } from "./prompt";
+import { LIMITS } from "./config.js";
+import { chat } from "./llm.js";
+import { ROUTER_SYSTEM, type Depth } from "./prompt.js";
 
 const TASK_PATTERN =
   /(build|create|make|generate|research|compare|analy[sz]e|write|draft|report|spreadsheet|budget|summar|plan|find|look up|search|collect|review|fix|debug|code|chart|file|download|organi[sz]e|calculate|compute|how much|how many|latest|current|today|news|price|who is|steps|guide|cite|sources)/i;

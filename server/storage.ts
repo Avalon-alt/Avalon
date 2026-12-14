@@ -5,7 +5,7 @@
 //   persist only the object key in DB and issue short-lived signed URLs via storageGetSignedUrl(key, 300)
 //   after authenticating & authorizing the end-user in your backend.
 
-import { ENV } from "./_core/env";
+import { ENV } from "./_core/env.js";
 
 function getForgeConfig() {
   const forgeUrl = ENV.forgeApiUrl;

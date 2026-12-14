@@ -1,8 +1,5 @@
-import type { CollectedSource } from "./citations";
-import { LIMITS } from "./config";
-import { chat } from "./llm";
-import { buildVerifierPrompt } from "./prompt";
-import type { VerificationStatus } from "@shared/avalon";
+import type { CollectedSource } from "./citations.js";
+import type { VerificationStatus } from "../../shared/avalon.js";
 
 export type VerifierOutcome = {
   status: VerificationStatus;
@@ -73,88 +70,19 @@ export function parseVerifierJson(raw: string): {
   return null;
 }
 
-/**
- * Independent check of the draft against the run's evidence. The verifier may pass the
- * draft, flag issues, or return a corrected answer; it never adds new claims.
- */
+/** Check source reachability without pretending the beta can independently verify claims. */
 export async function verifyDraft(args: {
-  request: string;
   draft: string;
-  evidence: string;
   sources: CollectedSource[];
-  model: string;
-  signal?: AbortSignal;
 }): Promise<VerifierOutcome> {
   const reachability = await checkSources(args.sources);
   const failedSources = args.sources
     .filter(source => reachability.get(source.idx) === false)
     .map(source => ({ idx: source.idx, url: source.url }));
-
-  let parsed: ReturnType<typeof parseVerifierJson> = null;
-  try {
-    const response = await chat({
-      model: args.model,
-      messages: [
-        {
-          role: "system",
-          content:
-            "You verify answers for Avalon. Be precise and quiet. Return only the JSON object requested.",
-        },
-        {
-          role: "user",
-          content: buildVerifierPrompt({
-            request: args.request,
-            draft: args.draft,
-            evidence: args.evidence.slice(0, 9000),
-            sources: args.sources.map(source => ({
-              idx: source.idx,
-              title: source.title,
-              url: source.url,
-              snippet: source.snippet,
-            })),
-            failedUrls: failedSources,
-          }),
-        },
-      ],
-      maxTokens: LIMITS.verifierMaxTokens,
-      effort: "low",
-      signal: args.signal,
-    });
-    parsed = parseVerifierJson(response.content);
-  } catch (error) {
-    console.warn("[Avalon] Verifier failed:", (error as Error).message);
-  }
-
-  if (!parsed) {
-    return {
-      status: "skipped",
-      issues: ["The independent check could not complete, so this answer is unverified."],
-      finalText: args.draft,
-      failedSources,
-    };
-  }
-
-  const issues = Array.isArray(parsed.issues)
-    ? parsed.issues
-        .map(issue => (typeof issue?.detail === "string" ? issue.detail.trim() : ""))
-        .filter(Boolean)
-        .slice(0, 6)
-    : [];
-
-  for (const source of failedSources) {
-    const line = `Source [${source.idx}] did not respond when re-checked.`;
-    if (!issues.includes(line)) issues.push(line);
-  }
-
-  if (parsed.verdict === "revise" && typeof parsed.revised_answer === "string") {
-    const revised = parsed.revised_answer.trim();
-    if (revised.length > 0) {
-      return { status: "revised", issues, finalText: revised, failedSources };
-    }
-  }
-
+  const issues = ["Ava 0.4 beta does not include an independent claim verifier; this answer was not independently checked."];
+  for (const source of failedSources) issues.push(`Source [${source.idx}] did not respond when re-checked.`);
   return {
-    status: issues.length > 0 ? "flagged" : "passed",
+    status: failedSources.length > 0 ? "flagged" : "skipped",
     issues,
     finalText: args.draft,
     failedSources,

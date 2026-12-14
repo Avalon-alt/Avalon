@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { heuristicDepth } from "./router";
-import { parseVerifierJson } from "./verifier";
+import { heuristicDepth } from "./router.js";
+import { parseVerifierJson } from "./verifier.js";
 
 describe("heuristicDepth", () => {
   it("keeps greetings instant", () => {
@@ -40,5 +40,15 @@ describe("parseVerifierJson", () => {
   it("returns null when no JSON object is present", () => {
     expect(parseVerifierJson("I cannot verify this.")).toBeNull();
     expect(parseVerifierJson('{"verdict": ')).toBeNull();
+  });
+});
+
+describe("verification honesty", () => {
+  it("does not claim an independent model checked claims", async () => {
+    const { verifyDraft } = await import("./verifier.js");
+    const outcome = await verifyDraft({ draft: "A claim.", sources: [] });
+    expect(outcome.finalText).toBe("A claim.");
+    expect(outcome.status).toBe("skipped");
+    expect(outcome.issues.join(" ")).toContain("not independently checked");
   });
 });

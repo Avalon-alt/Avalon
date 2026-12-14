@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { simplifyForNews, simplifyForWikipedia } from "./search";
+import { simplifyForNews, simplifyForWikipedia } from "./search.js";
 
 describe("simplifyForWikipedia", () => {
   it("turns a who-is question into an entity query", () => {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { SourceRegistry, citedSourceIndexes } from "./citations";
+import { SourceRegistry, citedSourceIndexes } from "./citations.js";
 
 describe("SourceRegistry", () => {
   it("numbers sources in discovery order and dedupes trailing slashes", () => {

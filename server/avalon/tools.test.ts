@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { SourceRegistry } from "./citations";
-import { executeTool, mimeFor, sanitizeFilename, type DraftFile } from "./tools";
+import { SourceRegistry } from "./citations.js";
+import { executeTool, mimeFor, sanitizeFilename, type DraftFile } from "./tools.js";
 
 function context() {
   const sources = new SourceRegistry();

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatPythonResult, runPython } from "./python";
+import { formatPythonResult, runPython } from "./python.js";
 
 describe("runPython", () => {
   it("executes stdlib Python and returns printed output", async () => {

@@ -1,6 +1,6 @@
-import { extractCitationNumbers } from "@shared/citations";
+import { extractCitationNumbers } from "../../shared/citations.js";
 
-export { extractCitationNumbers, linkifyCitations } from "@shared/citations";
+export { extractCitationNumbers, linkifyCitations } from "../../shared/citations.js";
 
 export type CollectedSource = {
   idx: number;

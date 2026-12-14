@@ -1,5 +1,5 @@
 import type { Express } from "express";
-import { ENV } from "./env";
+import { ENV } from "./env.js";
 
 function isStorageGatewayKeyAllowed(rawKey: string, modeRaw: string | undefined): boolean {
   if (!rawKey) return false;

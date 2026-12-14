@@ -1,7 +1,7 @@
 import { nanoid } from "nanoid";
-import { currentSupabase } from "./supabase";
-import type { ConversationSummary, ConversationView, FileView, MessageView, SourceView, ToolEventView, VerificationStatus } from "@shared/avalon";
-import type { Depth } from "./prompt";
+import { currentSupabase } from "./supabase.js";
+import type { ConversationSummary, ConversationView, FileView, MessageView, SourceView, ToolEventView, VerificationStatus } from "../../shared/avalon.js";
+import type { Depth } from "./prompt.js";
 
 const db = () => currentSupabase().client;
 const fail = (error: { message: string } | null) => { if (error) throw new Error(error.message); };

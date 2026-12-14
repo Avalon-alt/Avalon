@@ -1,5 +1,4 @@
-import { ENV } from "../_core/env";
-import { samplingParams, type Effort } from "./config";
+import modelData from "../../data/models/ava-0.4-beta.model.json";
 
 export type ToolCall = {
   id: string;
@@ -33,10 +32,30 @@ type RequestOptions = {
   tools?: ToolDef[];
   toolChoice?: "auto" | "none" | "required";
   maxTokens: number;
-  effort?: Effort;
+  effort?: string;
   responseFormat?: Record<string, unknown>;
   signal?: AbortSignal;
 };
+
+type AvaExample = {
+  id: string;
+  category: string;
+  query: string;
+  answer: string;
+  weights: Record<string, number>;
+};
+type AvaArtifact = {
+  name: string;
+  modelId: string;
+  architecture: string;
+  trainingExamples: number;
+  idf: Record<string, number>;
+  examples: AvaExample[];
+};
+
+const artifact = modelData as unknown as AvaArtifact;
+export const AVA_MODEL_NAME = artifact.name;
+export const AVA_MODEL_ID = artifact.modelId;
 
 export class LLMError extends Error {
   status?: number;
@@ -49,264 +68,177 @@ export class LLMError extends Error {
   }
 }
 
-const RETRYABLE_STATUS = new Set([408, 409, 429, 500, 502, 503, 504]);
-const MAX_ATTEMPTS = 3;
+const TOKEN_RE = /[\p{L}\p{N}']+/gu;
+const QUERY_STOPWORDS = new Set(["a", "an", "the", "is", "are", "was", "were", "what", "how", "can", "could", "would", "please", "me", "my", "i", "you", "to", "of", "for", "in", "on", "with", "and", "or", "it", "this", "that", "do", "does"]);
 
-function apiUrl(): string {
-  const base = ENV.forgeApiUrl.trim().replace(/\/$/, "");
-  if (!base) throw new LLMError("The AI runtime is not configured (MANUS_API_URL is missing).", { fatal: true });
-  return `${base}/v1/chat/completions`;
+function tokens(text: string): string[] {
+  return text.toLocaleLowerCase().match(TOKEN_RE)?.filter(token => token.length > 1 && !QUERY_STOPWORDS.has(token)) ?? [];
 }
 
-function assertKey(): void {
-  if (!ENV.forgeApiKey) {
-    throw new LLMError("The AI runtime is not configured (MANUS_API_KEY is missing).", { fatal: true });
+function retrieve(query: string): { example: AvaExample; score: number } | null {
+  const terms = tokens(query);
+  if (terms.length === 0) return null;
+  const counts = new Map<string, number>();
+  for (const token of terms) counts.set(token, (counts.get(token) ?? 0) + 1);
+  const vector = new Map<string, number>();
+  for (const [token, count] of counts) {
+    const idf = artifact.idf[token];
+    if (idf !== undefined) vector.set(token, (1 + Math.log(count)) * idf);
   }
+  const norm = Math.sqrt([...vector.values()].reduce((sum, value) => sum + value * value, 0));
+  if (!norm) return null;
+  for (const [token, value] of vector) vector.set(token, value / norm);
+
+  let best: { example: AvaExample; score: number } | null = null;
+  for (const example of artifact.examples) {
+    let score = 0;
+    for (const [token, weight] of vector) score += weight * (example.weights[token] ?? 0);
+    if (!best || score > best.score) best = { example, score };
+  }
+  return best;
 }
 
-function normalizeMessages(messages: ChatMessage[]) {
-  return messages.map(message => {
-    if (message.role === "assistant") {
-      return {
-        role: "assistant",
-        content: message.content ?? "",
-        ...(message.tool_calls?.length ? { tool_calls: message.tool_calls } : {}),
-      };
-    }
-    if (message.role === "tool") {
-      return {
-        role: "tool",
-        tool_call_id: message.tool_call_id,
-        ...(message.name ? { name: message.name } : {}),
-        content: message.content,
-      };
-    }
-    return { role: message.role, content: message.content };
-  });
+function lastUser(messages: ChatMessage[]): string {
+  return [...messages].reverse().find(message => message.role === "user")?.content ?? "";
 }
-
-function buildPayload(options: RequestOptions, stream: boolean): Record<string, unknown> {
-  const payload: Record<string, unknown> = {
-    model: options.model,
-    messages: normalizeMessages(options.messages),
-    stream,
-    ...samplingParams(options.model, options.maxTokens, options.effort),
+function lastTool(messages: ChatMessage[]): Extract<ChatMessage, { role: "tool" }> | undefined {
+  return [...messages].reverse().find((message): message is Extract<ChatMessage, { role: "tool" }> => message.role === "tool");
+}
+function allowedTool(options: RequestOptions, name: string): boolean {
+  return options.toolChoice !== "none" && !!options.tools?.some(tool => tool.function.name === name);
+}
+function callTool(name: string, args: Record<string, string>): ToolCall {
+  return {
+    id: `ava_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`,
+    type: "function",
+    function: { name, arguments: JSON.stringify(args) },
   };
-  if (options.tools?.length) {
-    payload.tools = options.tools;
-    payload.tool_choice = options.toolChoice ?? "auto";
+}
+
+function mathTool(text: string): ToolCall | null {
+  const percent = text.match(/(-?\d+(?:\.\d+)?)\s*%\s+of\s+(-?\d+(?:,\d{3})*(?:\.\d+)?)/i);
+  if (percent) {
+    const a = Number(percent[1]);
+    const b = Number(percent[2].replaceAll(",", ""));
+    return callTool("run_python", { code: `print(${a} / 100 * ${b})` });
   }
-  if (options.responseFormat) payload.response_format = options.responseFormat;
-  return payload;
-}
-
-function sleep(ms: number): Promise<void> {
-  return new Promise(resolve => setTimeout(resolve, ms));
-}
-
-async function readError(response: Response): Promise<string> {
-  const text = await response.text().catch(() => "");
-  try {
-    const parsed = JSON.parse(text) as { error?: { message?: string } | string };
-    if (typeof parsed.error === "string") return parsed.error;
-    if (parsed.error?.message) return parsed.error.message;
-  } catch {
-    // not JSON
+  const conversion = text.match(/(-?\d+(?:\.\d+)?)\s*(km|kilometers?)\b.*\b(miles?)\b/i);
+  if (conversion) {
+    const km = Number(conversion[1]);
+    return callTool("run_python", { code: `print(${km} * 0.621371)` });
   }
-  return text.slice(0, 400) || response.statusText;
+  const expression = text.match(/(?:what(?:'s| is)?|calculate|compute|sum of|total of)?\s*([-+]?\d[\d,.]*(?:\s*[+\-*/×÷^]\s*[-+]?\d[\d,.]*)+)/i);
+  if (!expression) return null;
+  const normalized = expression[1].replaceAll(",", "").replaceAll("×", "*").replaceAll("÷", "/").replaceAll("^", "**");
+  if (!/^[\d\s.+\-*/()]+$/.test(normalized)) return null;
+  return callTool("run_python", { code: `print(${normalized})` });
 }
 
-function describeStatus(status: number, message: string): LLMError {
-  if (status === 412) {
-    return new LLMError(
-      "The AI allowance for this project is exhausted. Check the plan's AI usage before trying again.",
-      { status, fatal: true },
-    );
+function isSearchRequest(text: string): boolean {
+  return /\b(latest|current|today|right now|news|price|weather|research|compare|look up|find sources|cite sources|search the web|who is .* (ceo|president|leader))\b/i.test(text);
+}
+function searchQuery(text: string): string {
+  return text.replace(/\s+/g, " ").trim().slice(0, 500);
+}
+
+function summarizeToolResult(userText: string, result: Extract<ChatMessage, { role: "tool" }>): string {
+  const raw = result.content.trim();
+  if (result.name === "run_python") {
+    const stdout = raw.match(/stdout:\s*([\s\S]*?)(?:\n(?:stderr|exit code):|$)/i)?.[1]?.trim();
+    const value = stdout || raw;
+    return value ? `${value}\n\nCalculated locally with Ava 0.4 beta's Python tool.` : `The calculation did not produce a result. ${raw}`;
   }
-  return new LLMError(message, { status });
+  if (result.name === "read_url") {
+    const lines = raw.split("\n").map(line => line.trim()).filter(Boolean);
+    return lines.slice(0, 6).join("\n") + `\n\nRead from a page opened for this request. Verify details in the source panel.`;
+  }
+  if (result.name === "web_search") {
+    const sourceLines = raw.split("\n").filter(line => /^\[\d+\]\s/.test(line) || /^\s{4}\S/.test(line));
+    if (sourceLines.length) return `The live search returned these leads for “${userText.slice(0, 120)}”:\n\n${sourceLines.slice(0, 15).join("\n")}\n\nThese are search-result snippets, not independently verified page contents.`;
+    return raw || "The search returned no usable results.";
+  }
+  return raw || "The local tool returned no text.";
 }
 
-/** Non-streaming completion (router, verifier, titles). */
-export async function chat(options: RequestOptions): Promise<ChatResult> {
-  assertKey();
-  let lastError: LLMError | null = null;
+function titleFor(text: string): string {
+  const original = text.match(/Conversation starts with:\s*"([\s\S]*?)"/i)?.[1] ?? text;
+  const clean = original.replace(/https?:\/\/\S+/g, "").replace(/[\r\n]+/g, " ").replace(/[^\p{L}\p{N}\s'-]/gu, " ").replace(/\s+/g, " ").trim();
+  return clean.split(" ").slice(0, 6).join(" ").replace(/\b\p{L}/gu, letter => letter.toUpperCase()).slice(0, 80) || "New Conversation";
+}
 
-  for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
-    try {
-      const response = await fetch(apiUrl(), {
-        method: "POST",
-        headers: {
-          "content-type": "application/json",
-          authorization: `Bearer ${ENV.forgeApiKey}`,
-        },
-        body: JSON.stringify(buildPayload(options, false)),
-        signal: options.signal,
-      });
+function depthFor(text: string): "instant" | "extended" {
+  return /\b(build|create|make|generate|research|compare|analy[sz]e|write|draft|report|spreadsheet|budget|summari[sz]e|plan|find|look up|search|collect|review|fix|debug|code|chart|file|download|current|today|news|price|cite|sources)\b/i.test(text) || text.length > 320
+    ? "extended"
+    : "instant";
+}
 
-      if (!response.ok) {
-        const message = await readError(response);
-        const error = describeStatus(response.status, message);
-        if (error.fatal || !RETRYABLE_STATUS.has(response.status)) throw error;
-        lastError = error;
-        await sleep(500 * 2 ** attempt);
-        continue;
-      }
+function complete(options: RequestOptions): ChatResult {
+  if (options.signal?.aborted) throw new DOMException("Aborted", "AbortError");
+  const system = (options.messages.find(message => message.role === "system")?.content ?? "").toLowerCase();
+  const userText = lastUser(options.messages);
+  if (system.includes("title")) return { content: titleFor(userText), toolCalls: [] };
+  if (system.includes("route requests") || options.responseFormat) return { content: JSON.stringify({ depth: depthFor(userText) }), toolCalls: [] };
+  if (system.includes("verify answers") || system.includes("independent verifier")) {
+    return {
+      content: JSON.stringify({
+        verdict: "revise",
+        issues: [{ kind: "completeness", detail: "Ava 0.4 beta has no independent language-model verifier; this answer was not independently checked." }],
+        revised_answer: null,
+      }),
+      toolCalls: [],
+    };
+  }
 
-      const data = (await response.json()) as {
-        choices?: Array<{
-          message?: {
-            content?: string | Array<{ type?: string; text?: string }>;
-            tool_calls?: ToolCall[];
-          };
-        }>;
-        usage?: ChatResult["usage"];
-        error?: { message?: string };
-      };
+  const toolReply = lastTool(options.messages);
+  if (toolReply) {
+    if (toolReply.name === "web_search" && allowedTool(options, "read_url")) {
+      const firstUrl = toolReply.content.match(/(?:^|\n)\s*(https?:\/\/[^\s]+)/)?.[1];
+      if (firstUrl) return { content: "", toolCalls: [callTool("read_url", { url: firstUrl })] };
+    }
+    return { content: summarizeToolResult(userText, toolReply), toolCalls: [] };
+  }
 
-      if (data.error?.message) throw new LLMError(data.error.message);
-
-      const message = data.choices?.[0]?.message;
-      const content = Array.isArray(message?.content)
-        ? message.content.map(part => part.text ?? "").join("")
-        : message?.content ?? "";
-
-      return { content: content.trim(), toolCalls: message?.tool_calls ?? [], usage: data.usage };
-    } catch (error) {
-      if (error instanceof LLMError) {
-        if (error.fatal) throw error;
-        lastError = error;
-      } else if ((error as Error)?.name === "AbortError") {
-        throw error;
-      } else {
-        lastError = new LLMError((error as Error)?.message ?? "The model request failed.");
-      }
-      if (attempt < MAX_ATTEMPTS - 1) await sleep(500 * 2 ** attempt);
+  if (options.toolChoice !== "none") {
+    const calculation = allowedTool(options, "run_python") ? mathTool(userText) : null;
+    if (calculation) return { content: "", toolCalls: [calculation] };
+    if (allowedTool(options, "web_search") && isSearchRequest(userText)) {
+      return { content: "", toolCalls: [callTool("web_search", { query: searchQuery(userText), max_results: "5" })] };
     }
   }
 
-  throw lastError ?? new LLMError("The model request failed.");
+  const match = retrieve(userText);
+  if (match && match.score >= 0.28) return { content: match.example.answer, toolCalls: [] };
+  return {
+    content: "I’m Ava 0.4 beta, an early local retrieval model trained on Avalon’s 33 reviewed behavior examples. I don’t have enough matching training data to answer that reliably yet. I can calculate with the local Python tool or look up current information when you ask for a search.",
+    toolCalls: [],
+  };
 }
 
-/**
- * Streaming completion. Calls onDelta for each visible content chunk. Tool-call fragments
- * are accumulated and returned whole. Cancellation follows the caller's signal.
- */
+/** Offline completion using the locally trained Ava 0.4 beta retrieval artifact. */
+export async function chat(options: RequestOptions): Promise<ChatResult> {
+  const result = complete(options);
+  return {
+    ...result,
+    usage: {
+      prompt_tokens: options.messages.reduce((sum, message) => sum + tokens(message.content ?? "").length, 0),
+      completion_tokens: tokens(result.content).length,
+    },
+  };
+}
+
+/** Stream the local model's response in short deterministic chunks. */
 export async function streamChat(
   options: RequestOptions,
   onDelta: (text: string) => void,
 ): Promise<ChatResult> {
-  assertKey();
-
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 240_000);
-  const forwardAbort = () => controller.abort();
-  if (options.signal) {
-    if (options.signal.aborted) controller.abort();
-    else options.signal.addEventListener("abort", forwardAbort, { once: true });
-  }
-
-  try {
-    const response = await fetch(apiUrl(), {
-      method: "POST",
-      headers: {
-        "content-type": "application/json",
-        authorization: `Bearer ${ENV.forgeApiKey}`,
-      },
-      body: JSON.stringify(buildPayload(options, true)),
-      signal: controller.signal,
-    });
-
-    if (!response.ok || !response.body) {
-      const message = await readError(response);
-      throw describeStatus(response.status, message);
+  if (options.signal?.aborted) throw new DOMException("Aborted", "AbortError");
+  const result = complete(options);
+  if (result.content) {
+    const parts = result.content.match(/\S+\s*/g) ?? [result.content];
+    for (const part of parts) {
+      if (options.signal?.aborted) throw new DOMException("Aborted", "AbortError");
+      onDelta(part);
     }
-
-    const reader = response.body.getReader();
-    const decoder = new TextDecoder();
-    let buffer = "";
-    let content = "";
-    let done = false;
-    const calls = new Map<number, { id: string; name: string; args: string }>();
-
-    const handleFrame = (frame: string) => {
-      for (const rawLine of frame.split("\n")) {
-        const line = rawLine.trimEnd();
-        if (!line.startsWith("data:")) continue;
-        const data = line.slice(5).trim();
-        if (!data) continue;
-        if (data === "[DONE]") {
-          done = true;
-          return;
-        }
-        let event: {
-          error?: { message?: string };
-          choices?: Array<{
-            delta?: {
-              content?: string;
-              tool_calls?: Array<{
-                index?: number;
-                id?: string;
-                function?: { name?: string; arguments?: string };
-              }>;
-            };
-            finish_reason?: string | null;
-          }>;
-        };
-        try {
-          event = JSON.parse(data);
-        } catch {
-          continue;
-        }
-        if (event.error?.message) throw new LLMError(event.error.message);
-        const choice = event.choices?.[0];
-        if (!choice) continue;
-        const delta = choice.delta ?? {};
-        if (typeof delta.content === "string" && delta.content.length > 0) {
-          content += delta.content;
-          onDelta(delta.content);
-        }
-        for (const fragment of delta.tool_calls ?? []) {
-          const index = fragment.index ?? 0;
-          const entry = calls.get(index) ?? { id: "", name: "", args: "" };
-          if (fragment.id) entry.id = fragment.id;
-          const nameFragment = fragment.function?.name;
-          if (nameFragment) {
-            // Some proxies repeat the full function name in every delta; append only new text.
-            if (!entry.name) entry.name = nameFragment;
-            else if (!entry.name.endsWith(nameFragment)) entry.name += nameFragment;
-          }
-          if (fragment.function?.arguments) entry.args += fragment.function.arguments;
-          calls.set(index, entry);
-        }
-      }
-    };
-
-    while (!done) {
-      const { value, done: streamDone } = await reader.read();
-      if (streamDone) break;
-      buffer += decoder.decode(value, { stream: true });
-      let boundary = buffer.indexOf("\n\n");
-      while (boundary >= 0 && !done) {
-        const frame = buffer.slice(0, boundary);
-        buffer = buffer.slice(boundary + 2);
-        handleFrame(frame);
-        boundary = buffer.indexOf("\n\n");
-      }
-    }
-    if (!done && buffer.trim()) handleFrame(buffer);
-
-    const toolCalls: ToolCall[] = [...calls.entries()]
-      .sort((a, b) => a[0] - b[0])
-      .filter(([, call]) => call.name.length > 0)
-      .map(([index, call]) => ({
-        id: call.id || `call_${index}_${Math.random().toString(36).slice(2, 10)}`,
-        type: "function",
-        function: { name: call.name, arguments: call.args || "{}" },
-      }));
-
-    return { content: content.trim(), toolCalls };
-  } finally {
-    clearTimeout(timeout);
-    options.signal?.removeEventListener("abort", forwardAbort);
   }
+  return result;
 }

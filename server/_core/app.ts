@@ -1,10 +1,10 @@
 import express, { type Express } from "express";
 import { createExpressMiddleware } from "@trpc/server/adapters/express";
-import { appRouter } from "../routers";
-import { registerAvalonRoutes } from "../avalon/http";
-import { createContext } from "./context";
-import { registerOAuthRoutes } from "./oauth";
-import { publicPlatformScript } from "./publicConfig";
+import { appRouter } from "../routers.js";
+import { registerAvalonRoutes } from "../avalon/http.js";
+import { createContext } from "./context.js";
+import { registerOAuthRoutes } from "./oauth.js";
+import { publicPlatformScript } from "./publicConfig.js";
 
 export function createApp(app: Express = express()) {
 

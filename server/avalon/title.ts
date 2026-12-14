@@ -1,6 +1,6 @@
-import { LIMITS } from "./config";
-import { chat } from "./llm";
-import { TITLE_SYSTEM } from "./prompt";
+import { LIMITS } from "./config.js";
+import { chat } from "./llm.js";
+import { TITLE_SYSTEM } from "./prompt.js";
 
 /** Ask the small model for a 2–6 word title; returns null when it cannot produce one. */
 export async function generateTitle(

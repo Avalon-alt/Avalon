@@ -1,15 +1,17 @@
-# Data
+# Ava 0.4 beta training data
 
-## training/avalon_training_seed.jsonl
+## Source
 
-Forty behavior examples supplied with the Avalon product spec. Each line is a JSON object with a
-user request and the response Avalon should learn to give. They cover quiet done-reports, tool
-use, asking only when a step is costly, honest uncertainty, code work, and subagent-style tasks.
+`training/avalon_training_seed.jsonl` contains 40 synthetic behavior examples created for the Avalon product specification. They demonstrate short answers, reasoning, tool use, uncertainty, and work-style conventions. They are not collected user conversations, a large language corpus, or evidence of broad factual knowledge.
 
-The seed is the behavioral reference for prompt work and future fine-tuning. Phase 1 does not
-train a model at runtime; the production prompts in `server/avalon/prompt.ts` encode the same
-rules, and the seed stays in the repository as the source of truth for evaluating behavior
-changes. To use it for offline evaluation, run each `messages[0].content` through a candidate
-prompt and compare the result with the recorded assistant turn.
+The trainer excludes every example explicitly annotated as containing invented placeholder tool results. The current artifact therefore contains 33 examples.
 
-Keep the file unchanged when editing prompts so evaluations remain comparable.
+## Offline training
+
+Run `pnpm train:ava` to deterministically rebuild `models/ava-0.4-beta.model.json` from the checked-in seed. The Python script produces a TF-IDF vector index with 226 terms and normalized example vectors. At runtime, `server/avalon/llm.ts` ranks the input against those vectors and returns an answer only when the match clears a conservative confidence threshold.
+
+This is a small local retrieval model, not a transformer, neural language model, or general-purpose generative LLM. No remote inference API is called. Ava can return a close training example, route simple supported calculations to Avalon’s local Python runner, and invoke Avalon’s existing live-search/page-reading tools when requested. When the request has no sufficiently close example, it reports the limitation instead of inventing an answer.
+
+Ava’s current limitations are substantial: the retrieval model does not generate novel reasoning or arbitrary prose, the initial rule-based tool routing is narrow, and the UI’s Verify option checks cited-source reachability only. It does not independently validate claim truth or arithmetic. Search itself reaches external public information sources; database persistence uses Supabase as configured by the project.
+
+Keep the seed unchanged when editing prompts so the checked-in examples remain reproducible. Add new reviewed examples to expand coverage, and avoid adding fabricated search results or tool outputs as training targets.

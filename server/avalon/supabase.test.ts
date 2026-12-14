@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readFile } from "node:fs/promises";
-import { authenticateSupabaseToken } from "./supabase";
+import { authenticateSupabaseToken } from "./supabase.js";
 
 describe("Supabase persistence security", () => {
   it("rejects a request unless Supabase validates the bearer token", async () => {

@@ -1,15 +1,15 @@
 import type { Express } from "express";
 import { z } from "zod";
-import { runAvalon } from "./agent";
+import { runAvalon } from "./agent.js";
 import {
   createConversation,
   createMessage,
   getConversationForSession,
   getFileForSession,
   touchConversation,
-} from "./store";
-import { fallbackTitle } from "./title";
-import { authenticateSupabaseToken, withSupabaseRequest } from "./supabase";
+} from "./store.js";
+import { fallbackTitle } from "./title.js";
+import { authenticateSupabaseToken, withSupabaseRequest } from "./supabase.js";
 
 const requestSchema = z.object({
   conversationId: z.string().min(6).max(24).nullish(),
