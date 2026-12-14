@@ -137,8 +137,44 @@ function mathTool(text: string): ToolCall | null {
 function isSearchRequest(text: string): boolean {
   return /\b(latest|current|today|right now|news|price|weather|research|compare|look up|find sources|cite sources|search the web|who is .* (ceo|president|leader))\b/i.test(text);
 }
+
+function isDateQuestion(text: string): boolean {
+  const query = text.toLocaleLowerCase().replace(/[’]/g, "'").replace(/\s+/g, " ").trim();
+  return /\b(?:today'?s?\s+date|date\s+today|current\s+date)\b/.test(query)
+    || /\bwhat(?:'s|s|\s+is)\s+(?:the\s+)?date(?:\s+today)?\b/.test(query)
+    || /\bwhat(?:'s|s|\s+is)\s+today'?s?\s+date\b/.test(query)
+    || /\bwhat\s+day\s+is\s+it(?:\s+today)?\b/.test(query);
+}
+
+function greetingReply(text: string): string | null {
+  const query = text.toLocaleLowerCase().replace(/[^\p{L}\p{N}\s]/gu, " ").replace(/\s+/g, " ").trim();
+  if (/^(?:hi|hello|hey|yo|sup|hiya|good morning|good afternoon|good evening)(?: avalon)?$/.test(query)) {
+    return "Hey — what can I help you with?";
+  }
+  if (/^how are you(?: doing)?$/.test(query)) return "I’m here and ready to help. What would you like to work on?";
+  return null;
+}
+
 function searchQuery(text: string): string {
   return text.replace(/\s+/g, " ").trim().slice(0, 500);
+}
+
+function summarizePage(userText: string, raw: string): string {
+  const lines = raw.split("\n");
+  const citation = raw.match(/^\[(\d+)\]\s+/m)?.[1];
+  const title = (lines[0] ?? "").replace(/^\[\d+\]\s+/, "").trim() || "the page I opened";
+  const bodyLines = lines.slice(2).join("\n").split(/\n\nLinks on this page:/i)[0];
+  const sentences = bodyLines.replace(/\s+/g, " ").match(/[^.!?]+[.!?]+|[^.!?]+$/g)?.map(s => s.trim()).filter(s => s.length > 35) ?? [];
+  const queryTerms = [...new Set(tokens(userText))];
+  const ranked = sentences.map((sentence, index) => {
+    const normalized = sentence.toLocaleLowerCase();
+    const score = queryTerms.reduce((sum, term) => sum + (normalized.includes(term) ? 1 : 0), 0);
+    return { sentence, index, score };
+  });
+  const relevant = ranked.filter(item => item.score > 0).sort((a, b) => b.score - a.score || a.index - b.index).slice(0, 3);
+  const chosen = (relevant.length ? relevant : ranked.slice(0, 2)).sort((a, b) => a.index - b.index).map(item => item.sentence);
+  if (!chosen.length) return `I opened “${title}”, but couldn’t extract readable text. The source card below has the page details${citation ? ` [${citation}]` : ""}.`;
+  return `I found “${title}”. ${chosen.join(" ")}${citation ? ` [${citation}]` : ""}`;
 }
 
 function summarizeToolResult(userText: string, result: Extract<ChatMessage, { role: "tool" }>): string {
@@ -149,8 +185,8 @@ function summarizeToolResult(userText: string, result: Extract<ChatMessage, { ro
     return value ? `${value}\n\nCalculated locally with Ava 0.4 beta's Python tool.` : `The calculation did not produce a result. ${raw}`;
   }
   if (result.name === "read_url") {
-    const lines = raw.split("\n").map(line => line.trim()).filter(Boolean);
-    return lines.slice(0, 6).join("\n") + `\n\nRead from a page opened for this request. Verify details in the source panel.`;
+    if (raw.startsWith("Error:")) return `I couldn’t read the page: ${raw.slice(6).trim()} The source card below has the search result.`;
+    return summarizePage(userText, raw);
   }
   if (result.name === "web_search") {
     const sourceLines = raw.split("\n").filter(line => /^\[\d+\]\s/.test(line) || /^\s{4}\S/.test(line));
@@ -187,6 +223,16 @@ function complete(options: RequestOptions): ChatResult {
       }),
       toolCalls: [],
     };
+  }
+
+  const greeting = greetingReply(userText);
+  if (greeting) return { content: greeting, toolCalls: [] };
+
+  if (isDateQuestion(userText)) {
+    const date = new Intl.DateTimeFormat("en-US", {
+      weekday: "long", month: "long", day: "numeric", year: "numeric", timeZone: "UTC",
+    }).format(new Date());
+    return { content: `Today is ${date} (UTC).`, toolCalls: [] };
   }
 
   const toolReply = lastTool(options.messages);
