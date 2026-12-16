@@ -9,11 +9,11 @@
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
 
-  --color-paper: #f7f9f6;
-  --color-sage: #e7ede8;
-  --color-sage-deep: #dce5de;
-  --color-graphite: #22272b;
-  --color-pine: #2f4a3c;
+  --color-paper: var(--surface-paper);
+  --color-sage: var(--surface-sage);
+  --color-sage-deep: var(--surface-sage-deep);
+  --color-graphite: var(--text-graphite);
+  --color-pine: var(--accent-pine);
   --color-lamp: #7fb59a;
   --color-amber: #c9a46a;
   --color-clay: #a9615a;
@@ -53,6 +53,11 @@
 
 :root {
   --radius: 0.5rem;
+  --surface-paper: #f7f9f6;
+  --surface-sage: #e7ede8;
+  --surface-sage-deep: #dce5de;
+  --text-graphite: #22272b;
+  --accent-pine: #2f4a3c;
   --background: #f7f9f6;
   --foreground: #22272b;
   --card: #fbfcfa;
@@ -79,6 +84,42 @@
   --sidebar-accent: #dce5de;
   --sidebar-accent-foreground: #22272b;
   --sidebar-border: rgba(34, 39, 43, 0.12);
+  --sidebar-ring: #7fb59a;
+}
+
+.dark {
+  color-scheme: dark;
+  --surface-paper: #111713;
+  --surface-sage: #19221d;
+  --surface-sage-deep: #202d25;
+  --text-graphite: #e4ebe6;
+  --accent-pine: #a7d1b8;
+  --background: #111713;
+  --foreground: #e4ebe6;
+  --card: #19221d;
+  --card-foreground: #e4ebe6;
+  --popover: #19221d;
+  --popover-foreground: #e4ebe6;
+  --primary: #a7d1b8;
+  --primary-foreground: #132019;
+  --secondary: #202d25;
+  --secondary-foreground: #e4ebe6;
+  --muted: #202a24;
+  --muted-foreground: #a4b1a8;
+  --accent: #28382e;
+  --accent-foreground: #e4ebe6;
+  --destructive: #d88478;
+  --destructive-foreground: #201312;
+  --border: rgba(207, 224, 212, 0.16);
+  --input: rgba(207, 224, 212, 0.2);
+  --ring: #7fb59a;
+  --sidebar: #151d18;
+  --sidebar-foreground: #e4ebe6;
+  --sidebar-primary: #a7d1b8;
+  --sidebar-primary-foreground: #132019;
+  --sidebar-accent: #202d25;
+  --sidebar-accent-foreground: #e4ebe6;
+  --sidebar-border: rgba(207, 224, 212, 0.16);
   --sidebar-ring: #7fb59a;
 }
 
@@ -175,7 +216,7 @@
   .avalon-prose {
     font-size: 15.5px;
     line-height: 1.72;
-    color: #22272b;
+    color: var(--color-graphite);
     overflow-wrap: anywhere;
   }
   .avalon-prose > *:first-child {

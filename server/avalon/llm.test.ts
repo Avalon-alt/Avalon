@@ -157,6 +157,11 @@ describe("Ava 0.4 beta local inference", () => {
     expect(result.toolCalls[0]?.function.name).toBe("web_search");
     expect(result.toolCalls[0]?.function.arguments).toContain("List of sovereign states and dependent territories in Africa");
   });
+  it("answers version questions locally instead of searching unrelated news", async () => {
+    const result = await chat(options("what version is this?"));
+    expect(result.content).toContain("Ava 0.4 beta");
+    expect(result.toolCalls).toEqual([]);
+  });
   it("answers today-date questions directly without searching", async () => {
     const result = await chat(options("whats today date"));
     expect(result.content).toMatch(/^Today is .+ \(UTC\)\.$/);

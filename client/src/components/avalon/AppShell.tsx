@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from "react";
-import { Menu, Plus, X } from "lucide-react";
+import { Menu, Moon, Plus, Sun, X } from "lucide-react";
 import { useLocation } from "wouter";
+import { useTheme } from "@/contexts/ThemeContext";
 import { trpc } from "@/lib/trpc";
 import { BrandMark } from "./BrandMark";
 import { Sidebar } from "./Sidebar";
@@ -14,6 +15,7 @@ type AppShellProps = {
 export function AppShell({ activeId, onNew, children }: AppShellProps) {
   const [, setLocation] = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const { theme, toggleTheme } = useTheme();
   const utils = trpc.useUtils();
 
   const conversations = trpc.avalon.conversations.list.useQuery(undefined, {
@@ -82,7 +84,11 @@ export function AppShell({ activeId, onNew, children }: AppShellProps) {
         </div>
       ) : null}
 
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="relative flex min-w-0 flex-1 flex-col">
+        <button type="button" onClick={toggleTheme} aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`} className="absolute right-3 top-3 z-20 rounded-md border border-line bg-card px-2.5 py-1.5 text-xs text-foreground shadow-sm hover:bg-muted">
+          {theme === "dark" ? <Sun className="inline h-4 w-4" /> : <Moon className="inline h-4 w-4" />}
+          <span className="ml-1.5">{theme === "dark" ? "Light" : "Dark"}</span>
+        </button>
         <header className="flex h-12 shrink-0 items-center justify-between border-b border-line/70 px-3 lg:hidden">
           <div className="flex items-center gap-2">
             <button

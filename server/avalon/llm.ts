@@ -188,8 +188,18 @@ function mathTool(text: string): ToolCall | null {
 }
 
 function isSearchRequest(text: string): boolean {
-  return /\b(latest|current|today|right now|news|price|weather|research|compare|look up|find sources|cite sources|search the web|who is .* (ceo|president|leader))\b/i.test(text)
-    || /^(?:who|what|when|where|which|list|how many|how much)\b/i.test(text.trim());
+  const query = text.trim();
+  if (/\b(latest|current|today|right now|news|price|weather|research|compare|look up|find sources|cite sources|search the web)\b/i.test(query)) return true;
+  if (/\b(?:who|what|when|where|which|list|how many|how much)\b/i.test(query) && query.split(/\s+/).length >= 4
+      && !/\b(?:version|model|are you|your name|yourself)\b/i.test(query)) return true;
+  return false;
+}
+
+function versionQuestionReply(text: string): string | null {
+  if (/\b(?:what|which)\s+(?:version|model)\s+(?:is\s+)?(?:this|avalon|ava)\b|\bwhat\s+version\s+are\s+you\b/i.test(text)) {
+    return "This is Ava 0.4 beta, Avalon’s local TF-IDF retrieval model. It can use deterministic skills and supported tools, but it is not a general-purpose generative model.";
+  }
+  return null;
 }
 
 function isDateQuestion(text: string): boolean {
@@ -339,6 +349,9 @@ function complete(options: RequestOptions): ChatResult {
 
   const greeting = greetingReply(userText);
   if (greeting) return { content: greeting, toolCalls: [] };
+
+  const versionReply = versionQuestionReply(userText);
+  if (versionReply) return { content: versionReply, toolCalls: [] };
 
   const ageReply = ageQuestionReply(userText);
   if (ageReply) return { content: ageReply, toolCalls: [] };
