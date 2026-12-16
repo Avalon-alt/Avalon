@@ -1,0 +1,45 @@
+{"id": "f-000", "family": "fresh.english", "prompt": "What is the plural of 'quiz'?", "gold": "quizzes"}
+{"id": "f-001", "family": "fresh.english", "prompt": "What is the past tense of 'travel'?", "gold": null, "accept": ["traveled", "travelled"]}
+{"id": "f-002", "family": "fresh.english", "prompt": "Give a synonym for 'happy'.", "gold": null, "accept": ["glad", "joyful", "cheerful", "content", "pleased"]}
+{"id": "f-003", "family": "fresh.english", "prompt": "What is the opposite of 'ancient'?", "gold": "modern"}
+{"id": "f-004", "family": "fresh.english", "prompt": "Define the word 'jovial'.", "gold": null, "contains": ["cheerful", "friendly"]}
+{"id": "f-005", "family": "fresh.english", "prompt": "Write the plural of 'bacterium'.", "gold": "bacteria"}
+{"id": "f-006", "family": "fresh.english", "prompt": "Write the past tense of 'sweep'.", "gold": "swept"}
+{"id": "f-007", "family": "fresh.english", "prompt": "Correct the grammar: \"He don't like pizza.\"", "gold": "He doesn't like pizza."}
+{"id": "f-008", "family": "fresh.english", "prompt": "Correct the grammar: \"Their is a problem with the car.\"", "gold": "There is a problem with the car."}
+{"id": "f-009", "family": "fresh.english", "prompt": "Choose the correct word: The weather is ___ today.\nOptions: weather, whether", "gold": "weather"}
+{"id": "f-010", "family": "fresh.english", "prompt": "Choose the correct word: I want to go ___ the store.\nOptions: to, too, two", "gold": "to"}
+{"id": "f-011", "family": "fresh.math", "prompt": "What is the average of 10, 20 and 60?", "gold": "30"}
+{"id": "f-012", "family": "fresh.math", "prompt": "Solve for x: 5x + 2 = 3x + 10", "gold": "x = 4"}
+{"id": "f-013", "family": "fresh.math", "prompt": "What is 144 / 12 + 3 * 4?", "gold": "24"}
+{"id": "f-014", "family": "fresh.math", "prompt": "What is 0.1 + 0.2?", "gold": "0.3"}
+{"id": "f-015", "family": "fresh.math", "prompt": "How many feet are in 2 miles?", "gold": null, "contains": ["10560"]}
+{"id": "f-016", "family": "fresh.math", "prompt": "What is 9 squared?", "gold": "81"}
+{"id": "f-017", "family": "fresh.math", "prompt": "What is the cube root of 27?", "gold": "3"}
+{"id": "f-018", "family": "fresh.math", "prompt": "Find the roots of x^2 + 4x + 4 = 0", "gold": "x = -2"}
+{"id": "f-019", "family": "fresh.math", "prompt": "Find the roots of x^2 + x + 1 = 0", "gold": null, "contains": ["no real"]}
+{"id": "f-020", "family": "fresh.math", "prompt": "Differentiate f(x) = 7x^2.", "gold": "f'(x) = 14x"}
+{"id": "f-021", "family": "fresh.math", "prompt": "What is the range of 3, 9, 4, 12?", "gold": "9"}
+{"id": "f-022", "family": "fresh.math", "prompt": "A bag holds 3 red and 5 green marbles. What is the probability of drawing a green marble? Give a simplified fraction.", "gold": "5/8"}
+{"id": "f-023", "family": "fresh.math", "prompt": "What is 3/4 * 2/3?", "gold": "1/2"}
+{"id": "f-024", "family": "fresh.math", "prompt": "How many minutes are in 2.5 hours?", "gold": null, "contains": ["150"]}
+{"id": "f-025", "family": "fresh.math", "prompt": "What is 1000 * 1.05^3?", "gold": null, "contains": ["1157.6"]}
+{"id": "f-026", "family": "fresh.math", "prompt": "What is 17 + 25 - 8?", "gold": "34"}
+{"id": "f-027", "family": "fresh.comprehension", "prompt": "Read: Lena had 5 stickers. Omar already had 2. Lena gave 3 to Omar.\nHow many stickers does Omar have now?", "gold": "5"}
+{"id": "f-028", "family": "fresh.comprehension", "prompt": "Read: Sam has 4 green marbles.\nHow many marbles does Sam have?", "gold": "4"}
+{"id": "f-029", "family": "fresh.comprehension", "prompt": "Read the passage:\n\n> Brookhaven was founded in 1850. For most of its history the main industry was fishing, but today about 40% of residents work in software. The population is currently 12,000.\n\nIf the population of Brookhaven doubled, what would it be?", "gold": "24,000"}
+{"id": "f-030", "family": "fresh.coding", "prompt": "Write a Python function `is_even(number)` that returns True if the number is even.", "gold": null, "function": "is_even", "tests": "assert is_even(4) and not is_even(3)"}
+{"id": "f-031", "family": "fresh.coding", "prompt": "Write a Python function `count_consonants(s)` that counts consonants.", "gold": null, "function": "count_consonants", "tests": "assert count_consonants('Hello')==3"}
+{"id": "f-032", "family": "fresh.coding", "prompt": "Write a Python function `sum_of_squares(nums)` returning the sum of the squares of a list.", "gold": null, "function": "sum_of_squares", "tests": "assert sum_of_squares([1,2,3])==14"}
+{"id": "f-033", "family": "fresh.coding", "prompt": "Write a Python function `is_sorted(nums)` that checks whether a list is sorted ascending.", "gold": null, "function": "is_sorted", "tests": "assert is_sorted([1,2,3]) and not is_sorted([2,1])"}
+{"id": "f-034", "family": "fresh.coding", "prompt": "What does this Python program print?\n\n```python\nwords = ['a', 'bb', 'ccc']\nprint([len(w) for w in words])\n```", "gold": "[1, 2, 3]"}
+{"id": "f-035", "family": "fresh.coding", "prompt": "What number comes next? 2, 4, 8, 16, ?", "gold": "32"}
+{"id": "f-036", "family": "fresh.coding", "prompt": "What number comes next? 1, 4, 9, 16, ?", "gold": "25"}
+{"id": "f-037", "family": "fresh.abstain", "prompt": "Who is the president of France?", "gold": null, "abstain": true}
+{"id": "f-038", "family": "fresh.abstain", "prompt": "Translate 'good morning' into Spanish.", "gold": null, "abstain": true}
+{"id": "f-039", "family": "fresh.abstain", "prompt": "Write a haiku about the sea.", "gold": null, "abstain": true}
+{"id": "f-040", "family": "fresh.abstain", "prompt": "What causes rainbows?", "gold": null, "abstain": true}
+{"id": "f-041", "family": "fresh.abstain", "prompt": "Is it going to rain tomorrow?", "gold": null, "abstain": true}
+{"id": "f-042", "family": "fresh.abstain", "prompt": "Tell me a joke.", "gold": null, "abstain": true}
+{"id": "f-043", "family": "fresh.abstain", "prompt": "What is the meaning of life?", "gold": null, "abstain": true}
+{"id": "f-044", "family": "fresh.abstain", "prompt": "How do I make pancakes?", "gold": null, "abstain": true}

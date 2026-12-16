@@ -1,43 +1,11 @@
 import modelData from "../../data/models/ava-0.4-beta.model.json" with { type: "json" };
 import { SNAKE_GAME_HTML } from "./game-templates.js";
+import { answerWithSkills, programToRun } from "./skills/index.js";
 
-export type ToolCall = {
-  id: string;
-  type: "function";
-  function: { name: string; arguments: string };
-};
+import { LLMError, type ChatMessage, type ChatResult, type RequestOptions, type ToolCall, type ToolDef } from "./llmTypes.js";
 
-export type ChatMessage =
-  | { role: "system" | "user"; content: string }
-  | { role: "assistant"; content: string | null; tool_calls?: ToolCall[] }
-  | { role: "tool"; content: string; tool_call_id: string; name?: string };
-
-export type ToolDef = {
-  type: "function";
-  function: {
-    name: string;
-    description: string;
-    parameters: Record<string, unknown>;
-  };
-};
-
-export type ChatResult = {
-  content: string;
-  toolCalls: ToolCall[];
-  usage?: { prompt_tokens?: number; completion_tokens?: number };
-};
-
-type RequestOptions = {
-  model: string;
-  messages: ChatMessage[];
-  tools?: ToolDef[];
-  toolChoice?: "auto" | "none" | "required";
-  maxTokens: number;
-  effort?: string;
-  responseFormat?: Record<string, unknown>;
-  signal?: AbortSignal;
-  timeZone?: string;
-};
+export { LLMError };
+export type { ChatMessage, ChatResult, RequestOptions, ToolCall, ToolDef };
 
 type AvaExample = {
   id: string;
@@ -59,17 +27,6 @@ const artifact = modelData as unknown as AvaArtifact;
 export const AVA_MODEL_NAME = artifact.name;
 export const AVA_MODEL_ID = artifact.modelId;
 export const AVA_TRAINING_EXAMPLES = artifact.trainingExamples;
-
-export class LLMError extends Error {
-  status?: number;
-  fatal: boolean;
-  constructor(message: string, options: { status?: number; fatal?: boolean } = {}) {
-    super(message);
-    this.name = "LLMError";
-    this.status = options.status;
-    this.fatal = options.fatal ?? false;
-  }
-}
 
 const TOKEN_RE = /[\p{L}\p{N}']+/gu;
 const QUERY_STOPWORDS = new Set(["a", "an", "the", "is", "are", "was", "were", "what", "how", "can", "could", "would", "please", "me", "my", "i", "you", "to", "of", "for", "in", "on", "with", "and", "or", "it", "this", "that", "do", "does"]);
@@ -100,7 +57,12 @@ function retrieve(query: string): { example: AvaExample; score: number } | null 
     const overlap = terms.reduce((count, term) => count + (exampleTerms.has(term) ? 1 : 0), 0);
     if (!best || score > best.score) best = { example, score, overlap };
   }
-  return best && best.overlap >= 2 && best.overlap / terms.length >= 0.6
+  // A stored answer is only trustworthy when (almost) every content word in the question is
+  // covered by the matched example. Otherwise "past tense of 'drive'" would be answered with
+  // the stored "past tense of 'begin'" answer, which is a confident wrong answer.
+  const unmatched = best ? terms.length - best.overlap : terms.length;
+  const allowedUnmatched = terms.length <= 4 ? 0 : Math.floor(terms.length * 0.15);
+  return best && best.overlap >= 2 && unmatched <= allowedUnmatched
     ? { example: best.example, score: best.score }
     : null;
 }
@@ -315,6 +277,7 @@ function summarizeToolResult(userText: string, result: Extract<ChatMessage, { ro
     }
     if (exitCode === undefined || Number(exitCode) !== 0) return "I couldn't confirm that Python completed successfully, so I don't have a result to report.";
     if (!stdout) return "Python finished without printing a result, so I don't have a value to report.";
+    if (programToRun(userText)) return `\`\`\`\n${stdout}\n\`\`\``;
     return `${stdout}\n\nPython completed successfully.`;
   }
   if (result.name === "write_file") {
@@ -417,6 +380,14 @@ function complete(options: RequestOptions): ChatResult {
     return { content: "I can do arithmetic, but file creation isn't available in this run, so I couldn't build a downloadable calculator.", toolCalls: [] };
   }
 
+  // "What does this Python program print?": run it in the sandbox rather than guessing.
+  const program = options.toolChoice !== "none" && allowedTool(options, "run_python") ? programToRun(userText) : null;
+  if (program) return { content: "", toolCalls: [callTool("run_python", { code: program })] };
+
+  // Deterministic offline skills (exact math, reading comprehension, English, Python library).
+  const skill = answerWithSkills(userText);
+  if (skill) return { content: skill.answer, toolCalls: [] };
+
   const simpleMath = simpleMathAnswer(userText);
   if (simpleMath) return { content: simpleMath, toolCalls: [] };
 
@@ -431,7 +402,7 @@ function complete(options: RequestOptions): ChatResult {
   const match = retrieve(userText);
   if (match && match.score >= 0.28) return { content: match.example.answer, toolCalls: [] };
   return {
-    content: `I’m Ava 0.4 beta, an early local retrieval model trained on Avalon’s ${artifact.trainingExamples.toLocaleString()} distinct question-and-answer examples. I don’t have enough matching training data to answer that reliably yet. I can handle common arithmetic directly or look up current information when you ask for a search.`,
+    content: `I’m Ava 0.4 beta, an early local retrieval model trained on Avalon’s ${artifact.trainingExamples.toLocaleString()} distinct question-and-answer examples. I don’t have enough matching training data to answer that reliably yet. I can work out arithmetic, algebra, statistics, calculus basics and unit conversions exactly; answer short reading-comprehension questions; handle common grammar and word questions; write and run common Python functions; or look up current information when you ask for a search.`,
     toolCalls: [],
   };
 }

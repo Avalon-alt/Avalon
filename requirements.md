@@ -74,3 +74,12 @@ These remain on the spec roadmap and are not simulated.
 - Ava retrieval is based on a small checked-in training set; current-events answers use live search only when requested and depend on keyless sources; when providers are blocked or stale,
   Avalon says so rather than inventing developments.
 - The managed database is shared between Preview and the published site.
+
+## Ava 0.05 experimental test surface
+
+- `/ava-0.05-lab` exposes a separate prompt-and-generate experiment backed by the checked-in Kaggle-trained tiny character-GRU checkpoint.
+- Normal conversations continue to use Ava 0.4 beta; the experiment must not be selected implicitly or presented as production/general-purpose Ava.
+- Clearly disclose that the GRU was randomly initialized, trained on 2,621 Q&A examples, and has no pretrained knowledge or reasoning/factuality guarantee. Display raw output as unverified.
+- Inference must remain local/provider-free and bounded (prompt ≤500 characters; generation ≤400 characters).
+
+- The Ava 0.05 lab may call existing local deterministic skills for supported math, comprehension, English, coding, and pattern tasks; identify those results as solver output, separate from GRU generation.

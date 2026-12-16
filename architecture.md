@@ -114,7 +114,7 @@ answer always points at the same page in the sources panel.
 
 ## Ava 0.4 beta
 
-Ava 0.4 beta is a local TF-IDF retrieval model trained from 2,621 indexed examples: 33 eligible seed entries and 2,588 deduplicated entries from the user-provided shard, with 1,589 vocabulary terms. The artifact stores each example's question, answer, category and normalized term weights plus corpus inverse-document-frequency values. Runtime tokenization is Unicode-aware, case-folded and stop-word filtered. Training uses logarithmic term frequency, smoothed inverse document frequency `ln((N+1)/(df+1))+1`, and L2-normalized example vectors; queries are weighted and normalized similarly, then ranked with a vector dot product (cosine-style similarity). An answer is returned only at score ≥ 0.28, with at least two shared query terms and at least 60% distinct query-term overlap. This score is a retrieval heuristic, not a calibrated probability. Ava falls back transparently when the gates fail. Simple arithmetic uses a deterministic in-process evaluator; calculator and Snake requests use explicit self-contained offline HTML templates. Python is optional best-effort tooling, not part of the model. Current-information requests may invoke live search outside model inference. There is no remote model catalog, provider inference, or independent language-model verifier. The adapter streams deterministic response chunks; streaming is transport, not generative inference.
+Ava 0.4 beta is a local TF-IDF retrieval model trained from 2,621 indexed examples: 33 eligible seed entries and 2,588 deduplicated entries from the user-provided shard, with 1,589 vocabulary terms. The artifact stores each example's question, answer, category and normalized term weights plus corpus inverse-document-frequency values. Runtime tokenization is Unicode-aware, case-folded and stop-word filtered. Training uses logarithmic term frequency, smoothed inverse document frequency `ln((N+1)/(df+1))+1`, and L2-normalized example vectors; queries are weighted and normalized similarly, then ranked with a vector dot product (cosine-style similarity). An answer is returned only at score ≥ 0.28, with at least two shared query terms and essentially complete coverage of the question's content words by the matched example (no unmatched content word for questions of four or fewer terms, at most 15% unmatched for longer ones), so a near-miss such as "past tense of 'drive'" can no longer return the stored answer for "past tense of 'begin'". This score is a retrieval heuristic, not a calibrated probability. Ava falls back transparently when the gates fail. Before retrieval, Ava tries the deterministic skills layer described below; simple arithmetic uses a deterministic in-process evaluator; calculator and Snake requests use explicit self-contained offline HTML templates. Python is optional best-effort tooling, not part of the model. Current-information requests may invoke live search outside model inference. There is no remote model catalog, provider inference, or independent language-model verifier. The adapter streams deterministic response chunks; streaming is transport, not generative inference.
 
 ## Failure handling
 
@@ -165,3 +165,33 @@ and `VITE_SUPABASE_URL` plus `VITE_SUPABASE_ANON_KEY` in the frontend build envi
 publishable/anon key is public configuration; do not configure or expose a service-role key. The
 server and frontend need the same project URL/key. Existing MySQL conversation data is not migrated
 by this additive migration; prior local browser session keys do not transfer into Supabase Auth.
+
+
+## Ava skills layer (offline, deterministic)
+
+`server/avalon/skills/` is a set of rule-based solvers that run before retrieval. Each returns `null` when a request is outside its competence, so Ava falls through to retrieval and then to the honest fallback instead of guessing. Nothing here calls a model or any network service.
+
+| Skill | What it does |
+|---|---|
+| `frac.ts`, `calc.ts`, `math.ts` | Exact bigint rational arithmetic; expression evaluator with word operators (`times`, `divided by`, `mod`, `squared`, `square root of`) and functions; median/mean/mode/range, percentage change, compound interest, 2×2/3×3 determinants, linear and quadratic equations, polynomial derivatives and definite integrals, fraction arithmetic, probability, sequences (arithmetic, geometric, quadratic, Fibonacci-like), gcd/lcm/primes/factorials, base conversion, unit and temperature conversion. Division by zero is reported as undefined. |
+| `comprehension.ts` | Structured passage questions and quantity word problems (gave/found/ate/bought…), tracked exactly. Unparseable stories return `null`. |
+| `english.ts`, `lexicon.ts` | Hand-written lexicon (definitions, synonyms, opposites, irregular plurals and verbs) plus plural/past-tense rules, grammar-correction rules, and homophone choice from context. Ambiguous pairs (lose/loose, affect/effect, …) are only answered on a clear cue. Unknown words are not invented. |
+| `coding.ts` | Library of ~50 Python functions rewritten to the caller's function and parameter names; list requests are never answered with scalar templates; other languages are declined. "What does this program print?" is **executed in the existing Python sandbox tool** rather than guessed. Visual-pattern completion. |
+
+These skills are breadth-limited by design: the lexicon and function library are hand-written, not learned, and Ava remains a small local model, not a general-purpose LLM.
+
+## Evaluation
+
+`pnpm eval:ava` scores Ava offline through its real tool loop (including Python execution).
+
+- `data/eval/heldout.jsonl`: fresh template draws (new numbers, names, wording) with gold computed by `scripts/eval/reference.py`, or by executable tests for code. Questions that appear in the training data are excluded. Regenerate with `pnpm eval:gen` (deterministic by seed). The reference formulas reproduce all 1,271 matching shard answers and the passage rules all 1,071 matching comprehension answers.
+- `data/eval/robustness.jsonl`: hand-written natural paraphrases plus abstention probes (questions Ava must decline, not bluff).
+- `data/eval/fresh.jsonl`: prompts written after tuning as an untuned probe; first-contact score was 41/45 before fixes.
+
+On the held-out set, retrieval-only Ava 0.4 beta scored 24.4% (169/692); with the skills layer all suites pass. Read these numbers as coverage of Ava's supported task families, not general intelligence: the benchmark was authored alongside the solvers.
+
+## Ava 0.05 experiment (isolated)
+
+The experimental `/ava-0.05-lab` route calls the dedicated `avalon.ava05.generate` tRPC mutation. The server loads a compressed JSON export of the Kaggle `.pt` state dict and executes PyTorch-compatible single-layer GRU inference locally in TypeScript (embedding → reset/update/new gates → linear vocabulary logits → greedy character decoding). This path is separate from standard chat, Ava 0.4 retrieval, tools and conversation persistence; no provider or inference API is used. The UI identifies raw generations as unverified and notes the tiny random-init model's limits. It must not be described as general-purpose reasoning.
+
+In the lab request path, deterministic offline skills are attempted first for supported task families (math, comprehension, English, code, pattern). Results identify this local solver path; unmatched prompts use the experimental GRU, with raw output labeled unverified. The solver does not imply the GRU learned reliable reasoning.

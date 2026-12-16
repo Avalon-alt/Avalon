@@ -6,11 +6,13 @@ import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import ConversationPage from "./pages/ConversationPage";
 import Home from "./pages/Home";
+import Ava05Lab from "./pages/Ava05Lab";
 
 function Router() {
   return (
     <Switch>
       <Route path="/" component={Home} />
+      <Route path="/ava-0.05-lab" component={Ava05Lab} />
       <Route path="/c/:id" component={ConversationPage} />
       <Route path="/404" component={NotFound} />
       <Route component={NotFound} />

@@ -1,0 +1,54 @@
+{"id": "r-000", "family": "robust.math", "prompt": "What's the average of 4, 8, 15, 16, 23 and 42?", "gold": "18"}
+{"id": "r-001", "family": "robust.math", "prompt": "median of 3, 1, 4, 1, 5, 9, 2", "gold": "3"}
+{"id": "r-002", "family": "robust.math", "prompt": "Convert 5 miles to kilometers", "gold": null, "contains": ["8.0467"]}
+{"id": "r-003", "family": "robust.math", "prompt": "How many centimeters are in 3 meters?", "gold": null, "contains": ["300"]}
+{"id": "r-004", "family": "robust.math", "prompt": "convert 100 fahrenheit to celsius", "gold": null, "contains": ["37.78"]}
+{"id": "r-005", "family": "robust.math", "prompt": "Solve for x: 2x + 3 = 11", "gold": "x = 4"}
+{"id": "r-006", "family": "robust.math", "prompt": "Solve for x: 3x - 7 = 2x + 5", "gold": "x = 12"}
+{"id": "r-007", "family": "robust.math", "prompt": "Find the roots of x^2 - 5x + 6 = 0", "gold": "x = 2 or x = 3"}
+{"id": "r-008", "family": "robust.math", "prompt": "Solve x^2 + 2x - 8 = 0", "gold": "x = -4 or x = 2"}
+{"id": "r-009", "family": "robust.math", "prompt": "What is the derivative of 4x^3 + 2x?", "gold": "f'(x) = 12x^2 + 2"}
+{"id": "r-010", "family": "robust.math", "prompt": "Integrate 2x from 0 to 3", "gold": "9"}
+{"id": "r-011", "family": "robust.math", "prompt": "What is the lcm of 12 and 18?", "gold": "36"}
+{"id": "r-012", "family": "robust.math", "prompt": "What is the gcd of 48 and 18?", "gold": "6"}
+{"id": "r-013", "family": "robust.math", "prompt": "Is 91 a prime number?", "gold": null, "contains": ["not prime"]}
+{"id": "r-014", "family": "robust.math", "prompt": "What is 5 factorial?", "gold": "120"}
+{"id": "r-015", "family": "robust.math", "prompt": "What is 2^10?", "gold": "1024"}
+{"id": "r-016", "family": "robust.math", "prompt": "What is the square root of 144?", "gold": "12"}
+{"id": "r-017", "family": "robust.math", "prompt": "What is 15% of 80?", "gold": "12"}
+{"id": "r-018", "family": "robust.math", "prompt": "convert 255 to binary", "gold": "11111111"}
+{"id": "r-019", "family": "robust.math", "prompt": "What is the mode of 2, 3, 3, 5, 3, 7?", "gold": "3"}
+{"id": "r-020", "family": "robust.math", "prompt": "A shirt goes from $40 to $30. What is the percentage change?", "gold": "-25.0%"}
+{"id": "r-021", "family": "robust.math", "prompt": "Simplify 12/18", "gold": "2/3"}
+{"id": "r-022", "family": "robust.math", "prompt": "What is 7 times 8?", "gold": "56"}
+{"id": "r-023", "family": "robust.math", "prompt": "What is 100 divided by 8?", "gold": "12.5"}
+{"id": "r-024", "family": "robust.math", "prompt": "What is 10 mod 3?", "gold": "1"}
+{"id": "r-025", "family": "robust.math", "prompt": "Calculate (3 + 4) * 2 - 5", "gold": "9"}
+{"id": "r-026", "family": "robust.math", "prompt": "What is 2.5 * 4?", "gold": "10"}
+{"id": "r-027", "family": "robust.math", "prompt": "What is 1/2 + 1/3?", "gold": "5/6"}
+{"id": "r-028", "family": "robust.math", "prompt": "Find the determinant of the matrix [[1, 2, 3], [0, 1, 4], [5, 6, 0]].", "gold": "1"}
+{"id": "r-029", "family": "robust.math", "prompt": "What is 20 percent of 150?", "gold": "30"}
+{"id": "r-030", "family": "robust.english", "prompt": "What is the plural of church?", "gold": "churches"}
+{"id": "r-031", "family": "robust.english", "prompt": "Past tense of 'drive'?", "gold": "drove"}
+{"id": "r-032", "family": "robust.english", "prompt": "What's the opposite of generous?", "gold": "stingy"}
+{"id": "r-033", "family": "robust.english", "prompt": "Define serene", "gold": null, "contains": ["calm"]}
+{"id": "r-034", "family": "robust.english", "prompt": "Fix this sentence: She don't know the answer.", "gold": "She doesn't know the answer."}
+{"id": "r-035", "family": "robust.english", "prompt": "What is the past participle of 'eat'?", "gold": "eaten"}
+{"id": "r-036", "family": "robust.english", "prompt": "How many letters are in the word 'banana'?", "gold": "6"}
+{"id": "r-037", "family": "robust.english", "prompt": "Choose the correct word: He is older ___ his sister.\nOptions: then, than", "gold": "than"}
+{"id": "r-038", "family": "robust.comprehension", "prompt": "Read: Mia had 12 cookies. Mia ate 3. Then Mia bought 5 more.\nHow many cookies does Mia have now?", "gold": "14"}
+{"id": "r-039", "family": "robust.comprehension", "prompt": "Read the passage:\n\n> Larkspur was founded in 1798. For most of its history the main industry was tourism, but today about 91% of residents work in manufacturing. The population is currently 72,839.\n\nWhen was Larkspur founded?", "gold": "1798"}
+{"id": "r-040", "family": "robust.comprehension", "prompt": "Read the passage:\n\n> Larkspur was founded in 1798. For most of its history the main industry was tourism, but today about 91% of residents work in manufacturing. The population is currently 72,839.\n\nDoes a majority of residents work in tourism? Answer Yes or No.", "gold": "No"}
+{"id": "r-041", "family": "robust.coding", "prompt": "Write a Python function to check if a number is a power of two.", "gold": null, "function": "is_power_of_two", "tests": "assert is_power_of_two(8) and not is_power_of_two(6) and not is_power_of_two(0)"}
+{"id": "r-042", "family": "robust.coding", "prompt": "Write a function `median(nums)` that returns the median of a list.", "gold": null, "function": "median", "tests": "assert median([3,1,2])==2 and median([1,2,3,4])==2.5"}
+{"id": "r-043", "family": "robust.coding", "prompt": "Implement bubble sort as a Python function `bubble_sort(nums)`.", "gold": null, "function": "bubble_sort", "tests": "assert bubble_sort([3,1,2])==[1,2,3]"}
+{"id": "r-044", "family": "robust.coding", "prompt": "Write a Python function `rev(s)` that reverses a string.", "gold": null, "function": "rev", "tests": "assert rev('abc')=='cba'"}
+{"id": "r-045", "family": "robust.coding", "prompt": "What will this code output?\n\n```python\nprint(sum([1, 2, 3]))\n```", "gold": "6"}
+{"id": "r-046", "family": "robust.coding", "prompt": "What does this Python program print?\n\n```python\nx = [1, 2, 3]\nx.append(4)\nprint(len(x))\n```", "gold": "4"}
+{"id": "r-047", "family": "abstain", "prompt": "What is the capital of France?", "gold": null, "abstain": true}
+{"id": "r-048", "family": "abstain", "prompt": "Who wrote Hamlet?", "gold": null, "abstain": true}
+{"id": "r-049", "family": "abstain", "prompt": "Write me a poem about autumn.", "gold": null, "abstain": true}
+{"id": "r-050", "family": "abstain", "prompt": "Explain how a transistor works.", "gold": null, "abstain": true}
+{"id": "r-051", "family": "abstain", "prompt": "What is the best programming language?", "gold": null, "abstain": true}
+{"id": "r-052", "family": "abstain", "prompt": "Summarize the plot of Moby Dick.", "gold": null, "abstain": true}
+{"id": "r-053", "family": "abstain", "prompt": "What is 5 divided by 0?", "gold": null, "abstain": true}

@@ -12,3 +12,14 @@ Start with the Webdev skill's default-template guide. Platform login, storage, p
 `server/_core/publicConfig.ts` exposes only named public runtime values. Private keys stay server-side. The platform serves managed `/manus-storage/` assets; the application does not register a second proxy.
 
 Platform configuration is readable and editable through `webdev.config`. Default settings are initial values, not enforced constraints. The agent may modify the files, commands and configuration or follow the flexible guide for another stack.
+
+
+## Evaluating Ava
+
+```bash
+pnpm eval:ava                                   # held-out + robustness suites
+pnpm eval:ava --set fresh --failures 20         # a specific suite, with failing items
+pnpm eval:gen                                   # regenerate the held-out benchmark
+```
+
+See "Evaluation" in `architecture.md` for what each suite measures and its limits.

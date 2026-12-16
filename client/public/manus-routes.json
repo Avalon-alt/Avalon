@@ -1,1 +1,1 @@
-{"routes":[{"path":"/","title":"Avalon"},{"path":"/c/:id","title":"Conversation"}]}
+{"routes":[{"path":"/","title":"Avalon"},{"path":"/c/:id","title":"Conversation"},{"path":"/ava-0.05-lab","title":"Ava 0.05 experimental lab"}]}

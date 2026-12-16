@@ -4,9 +4,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { httpBatchLink, TRPCClientError } from "@trpc/client";
 import { createRoot } from "react-dom/client";
 import superjson from "superjson";
-import App from "./App";
 import { startLogin } from "./const";
-import { getAccessToken, initializeAnonymousAuth } from "./lib/supabase";
 import "./index.css";
 
 const queryClient = new QueryClient();
@@ -43,7 +41,11 @@ const trpcClient = trpc.createClient({
     httpBatchLink({
       url: "/api/trpc",
       transformer: superjson,
-      async headers() { return { Authorization: `Bearer ${await getAccessToken()}` }; },
+      async headers() {
+        if (window.location.pathname === "/ava-0.05-lab") return {};
+        const { getAccessToken } = await import("./lib/supabase");
+        return { Authorization: `Bearer ${await getAccessToken()}` };
+      },
       fetch(input, init) {
         return globalThis.fetch(input, {
           ...(init ?? {}),
@@ -54,10 +56,21 @@ const trpcClient = trpc.createClient({
   ],
 });
 
-initializeAnonymousAuth().then(() => createRoot(document.getElementById("root")!).render(
+const root = createRoot(document.getElementById("root")!);
+const render = (node: React.ReactNode) => root.render(
   <trpc.Provider client={trpcClient} queryClient={queryClient}>
-    <QueryClientProvider client={queryClient}>
-      <App />
-    </QueryClientProvider>
+    <QueryClientProvider client={queryClient}>{node}</QueryClientProvider>
   </trpc.Provider>
-)).catch(error => { console.error("Anonymous authentication failed", error); document.getElementById("root")!.textContent = "Could not initialize a secure anonymous session. Please reload."; });
+);
+if (window.location.pathname === "/ava-0.05-lab") {
+  void import("./pages/Ava05Lab").then(({ default: Ava05Lab }) => render(<Ava05Lab />));
+} else {
+  void import("./lib/supabase").then(async ({ initializeAnonymousAuth }) => {
+    await initializeAnonymousAuth();
+    const { default: App } = await import("./App");
+    render(<App />);
+  }).catch(error => {
+    console.error("Anonymous authentication failed", error);
+    document.getElementById("root")!.textContent = "Could not initialize a secure anonymous session. Please reload.";
+  });
+}

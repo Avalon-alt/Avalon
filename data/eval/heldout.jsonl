@@ -1,0 +1,692 @@
+{"id": "h7-0000", "family": "math.arith", "prompt": "What is 333 + 972?", "gold": "1305"}
+{"id": "h7-0001", "family": "math.arith", "prompt": "What is 972 - 333?", "gold": "639"}
+{"id": "h7-0002", "family": "math.arith", "prompt": "What is 6 × 14?", "gold": "84"}
+{"id": "h7-0003", "family": "math.median", "prompt": "Find the median of: 10, 69, 13, 47, 75.", "gold": "47"}
+{"id": "h7-0004", "family": "math.mean", "prompt": "Find the mean (1 decimal place) of: 28, 5, 12, 56, 54, 9, 31.", "gold": "27.9"}
+{"id": "h7-0005", "family": "math.pct_change", "prompt": "A price changes from $66 to $302. What is the percentage change (1 decimal place)?", "gold": "357.6%"}
+{"id": "h7-0006", "family": "math.compound", "prompt": "You invest $14,000 at 2% interest compounded annually. What is it worth after 3 years? (nearest cent)", "gold": "$14,856.91"}
+{"id": "h7-0007", "family": "math.det", "prompt": "Find the determinant of the matrix [[-2, 9], [-8, 9]].", "gold": "54"}
+{"id": "h7-0008", "family": "math.linear", "prompt": "Solve for x: 5x - 8 = 7", "gold": "x = 3"}
+{"id": "h7-0010", "family": "math.integral", "prompt": "Evaluate the definite integral of 5x^4 from 1 to 3.", "gold": "242"}
+{"id": "h7-0011", "family": "math.deriv", "prompt": "Differentiate f(x) = 9x^1.", "gold": "f'(x) = 9"}
+{"id": "h7-0012", "family": "math.fraction", "prompt": "What is 9/11 + 2/6? Simplify your answer.", "gold": "38/33"}
+{"id": "h7-0013", "family": "math.dots", "prompt": "Count the dots: ● ● ● ● ● ● ● ● ● ●", "gold": "10"}
+{"id": "h7-0014", "family": "math.roots", "prompt": "Find the roots of x^2 - 14x + 48 = 0.", "gold": "x = 6 or x = 8"}
+{"id": "h7-0015", "family": "math.percent_of", "prompt": "What is 50% of 490?", "gold": "245"}
+{"id": "h7-0016", "family": "math.divide", "prompt": "What is 30 ÷ 3?", "gold": "10"}
+{"id": "h7-0017", "family": "math.arith", "prompt": "What is 731 + 66?", "gold": "797"}
+{"id": "h7-0018", "family": "math.arith", "prompt": "What is 731 - 66?", "gold": "665"}
+{"id": "h7-0019", "family": "math.arith", "prompt": "What is 20 × 3?", "gold": "60"}
+{"id": "h7-0020", "family": "math.median", "prompt": "Find the median of: 64, 88, 69, 55, 41, 60, 75.", "gold": "64"}
+{"id": "h7-0021", "family": "math.mean", "prompt": "Find the mean (2 decimal places) of: 39, 32, 24, 90, 32, 11.", "gold": "38.00"}
+{"id": "h7-0022", "family": "math.pct_change", "prompt": "A price changes from $314 to $173. What is the percentage change (1 decimal place)?", "gold": "-44.9%"}
+{"id": "h7-0023", "family": "math.compound", "prompt": "You invest $17,000 at 5% interest compounded annually. What is it worth after 7 years? (nearest cent)", "gold": "$23,920.71"}
+{"id": "h7-0024", "family": "math.det", "prompt": "Find the determinant of the matrix [[5, 0], [-7, -6]].", "gold": "-30"}
+{"id": "h7-0025", "family": "math.linear", "prompt": "Solve for x: 4x - 4 = 12", "gold": "x = 4"}
+{"id": "h7-0026", "family": "math.prob", "prompt": "A bag holds 12 red and 6 blue marbles. What is the probability of drawing a red marble? Give a simplified fraction.", "gold": "2/3"}
+{"id": "h7-0027", "family": "math.integral", "prompt": "Evaluate the definite integral of 7x^1 from 3 to 9.", "gold": "252"}
+{"id": "h7-0028", "family": "math.deriv", "prompt": "Differentiate f(x) = 2x^5.", "gold": "f'(x) = 10x^4"}
+{"id": "h7-0029", "family": "math.fraction", "prompt": "What is 6/11 - 10/7? Simplify your answer.", "gold": "-68/77"}
+{"id": "h7-0030", "family": "math.dots", "prompt": "Count the dots: ● ● ● ● ● ● ● ●", "gold": "8"}
+{"id": "h7-0031", "family": "math.roots", "prompt": "Find the roots of x^2 - 8x + 12 = 0.", "gold": "x = 2 or x = 6"}
+{"id": "h7-0032", "family": "math.percent_of", "prompt": "What is 20% of 130?", "gold": "26"}
+{"id": "h7-0033", "family": "math.divide", "prompt": "What is 54 ÷ 6?", "gold": "9"}
+{"id": "h7-0034", "family": "math.arith", "prompt": "What is 715 + 682?", "gold": "1397"}
+{"id": "h7-0035", "family": "math.arith", "prompt": "What is 715 - 682?", "gold": "33"}
+{"id": "h7-0036", "family": "math.arith", "prompt": "What is 4 × 3?", "gold": "12"}
+{"id": "h7-0037", "family": "math.median", "prompt": "Find the median of: 83, 74, 88, 58, 37, 92, 50, 86, 45.", "gold": "74"}
+{"id": "h7-0038", "family": "math.mean", "prompt": "Find the mean (1 decimal place) of: 46, 22, 79, 15, 64, 8.", "gold": "39.0"}
+{"id": "h7-0039", "family": "math.pct_change", "prompt": "A price changes from $131 to $413. What is the percentage change (1 decimal place)?", "gold": "215.3%"}
+{"id": "h7-0040", "family": "math.compound", "prompt": "You invest $10,000 at 3% interest compounded annually. What is it worth after 5 years? (nearest cent)", "gold": "$11,592.74"}
+{"id": "h7-0041", "family": "math.det", "prompt": "Find the determinant of the matrix [[3, 3], [6, -7]].", "gold": "-39"}
+{"id": "h7-0042", "family": "math.linear", "prompt": "Solve for x: -5x + 3 = -22", "gold": "x = 5"}
+{"id": "h7-0043", "family": "math.prob", "prompt": "A bag holds 19 red and 10 blue marbles. What is the probability of drawing a red marble? Give a simplified fraction.", "gold": "19/29"}
+{"id": "h7-0044", "family": "math.integral", "prompt": "Evaluate the definite integral of 7x^3 from 1 to 7.", "gold": "4200"}
+{"id": "h7-0045", "family": "math.deriv", "prompt": "Differentiate f(x) = 7x^3.", "gold": "f'(x) = 21x^2"}
+{"id": "h7-0046", "family": "math.fraction", "prompt": "What is 4/12 + 2/8? Simplify your answer.", "gold": "7/12"}
+{"id": "h7-0049", "family": "math.percent_of", "prompt": "What is 50% of 30?", "gold": "15"}
+{"id": "h7-0050", "family": "math.divide", "prompt": "What is 99 ÷ 9?", "gold": "11"}
+{"id": "h7-0051", "family": "math.arith", "prompt": "What is 188 + 271?", "gold": "459"}
+{"id": "h7-0052", "family": "math.arith", "prompt": "What is 271 - 188?", "gold": "83"}
+{"id": "h7-0053", "family": "math.arith", "prompt": "What is 11 × 2?", "gold": "22"}
+{"id": "h7-0054", "family": "math.median", "prompt": "Find the median of: 54, 69, 48, 79, 73, 41, 17.", "gold": "54"}
+{"id": "h7-0055", "family": "math.mean", "prompt": "Find the mean (1 decimal place) of: 88, 72, 51, 51, 52, 51.", "gold": "60.8"}
+{"id": "h7-0056", "family": "math.pct_change", "prompt": "A price changes from $73 to $266. What is the percentage change (1 decimal place)?", "gold": "264.4%"}
+{"id": "h7-0057", "family": "math.compound", "prompt": "You invest $21,000 at 5% interest compounded annually. What is it worth after 2 years? (nearest cent)", "gold": "$23,152.50"}
+{"id": "h7-0058", "family": "math.det", "prompt": "Find the determinant of the matrix [[-3, -7], [-3, 5]].", "gold": "-36"}
+{"id": "h7-0059", "family": "math.linear", "prompt": "Solve for x: -5x + 1 = 31", "gold": "x = -6"}
+{"id": "h7-0061", "family": "math.integral", "prompt": "Evaluate the definite integral of 3x^1 from 0 to 3.", "gold": "27/2"}
+{"id": "h7-0062", "family": "math.deriv", "prompt": "Differentiate f(x) = 1x^1.", "gold": "f'(x) = 1"}
+{"id": "h7-0063", "family": "math.fraction", "prompt": "What is 7/5 + 11/11? Simplify your answer.", "gold": "12/5"}
+{"id": "h7-0065", "family": "math.roots", "prompt": "Find the roots of x^2 - 6x - 7 = 0.", "gold": "x = -1 or x = 7"}
+{"id": "h7-0066", "family": "math.percent_of", "prompt": "What is 15% of 620?", "gold": "93"}
+{"id": "h7-0067", "family": "math.divide", "prompt": "What is 9 ÷ 3?", "gold": "3"}
+{"id": "h7-0068", "family": "math.arith", "prompt": "What is 871 + 501?", "gold": "1372"}
+{"id": "h7-0069", "family": "math.arith", "prompt": "What is 871 - 501?", "gold": "370"}
+{"id": "h7-0070", "family": "math.arith", "prompt": "What is 16 × 17?", "gold": "272"}
+{"id": "h7-0071", "family": "math.median", "prompt": "Find the median of: 40, 11, 19, 14, 96, 44.", "gold": "29.5"}
+{"id": "h7-0072", "family": "math.mean", "prompt": "Find the mean (2 decimal places) of: 89, 21, 67, 3, 27, 68.", "gold": "45.83"}
+{"id": "h7-0073", "family": "math.pct_change", "prompt": "A price changes from $205 to $95. What is the percentage change (1 decimal place)?", "gold": "-53.7%"}
+{"id": "h7-0074", "family": "math.compound", "prompt": "You invest $23,000 at 6% interest compounded annually. What is it worth after 2 years? (nearest cent)", "gold": "$25,842.80"}
+{"id": "h7-0075", "family": "math.det", "prompt": "Find the determinant of the matrix [[7, 0], [-7, -1]].", "gold": "-7"}
+{"id": "h7-0076", "family": "math.linear", "prompt": "Solve for x: 4x - 4 = 4", "gold": "x = 2"}
+{"id": "h7-0077", "family": "math.prob", "prompt": "A bag holds 13 red and 9 blue marbles. What is the probability of drawing a red marble? Give a simplified fraction.", "gold": "13/22"}
+{"id": "h7-0078", "family": "math.integral", "prompt": "Evaluate the definite integral of 4x^2 from 2 to 4.", "gold": "224/3"}
+{"id": "h7-0079", "family": "math.deriv", "prompt": "Differentiate f(x) = 7x^6.", "gold": "f'(x) = 42x^5"}
+{"id": "h7-0080", "family": "math.fraction", "prompt": "What is 9/5 - 6/5? Simplify your answer.", "gold": "3/5"}
+{"id": "h7-0081", "family": "math.dots", "prompt": "Count the dots: ● ● ● ● ● ● ● ● ● ● ● ●", "gold": "12"}
+{"id": "h7-0082", "family": "math.roots", "prompt": "Find the roots of x^2 + 24x + 144 = 0.", "gold": "x = -12"}
+{"id": "h7-0083", "family": "math.percent_of", "prompt": "What is 75% of 620?", "gold": "465"}
+{"id": "h7-0085", "family": "math.arith", "prompt": "What is 711 + 621?", "gold": "1332"}
+{"id": "h7-0086", "family": "math.arith", "prompt": "What is 711 - 621?", "gold": "90"}
+{"id": "h7-0087", "family": "math.arith", "prompt": "What is 13 × 16?", "gold": "208"}
+{"id": "h7-0088", "family": "math.median", "prompt": "Find the median of: 47, 11, 29, 14, 30, 61, 26, 44, 27.", "gold": "29"}
+{"id": "h7-0089", "family": "math.mean", "prompt": "Find the mean (2 decimal places) of: 79, 1, 62, 84, 45, 83, 11.", "gold": "52.14"}
+{"id": "h7-0090", "family": "math.pct_change", "prompt": "A price changes from $447 to $358. What is the percentage change (1 decimal place)?", "gold": "-19.9%"}
+{"id": "h7-0091", "family": "math.compound", "prompt": "You invest $4,000 at 5% interest compounded annually. What is it worth after 5 years? (nearest cent)", "gold": "$5,105.13"}
+{"id": "h7-0092", "family": "math.det", "prompt": "Find the determinant of the matrix [[6, -4], [4, 1]].", "gold": "22"}
+{"id": "h7-0093", "family": "math.linear", "prompt": "Solve for x: -7x + 5 = -16", "gold": "x = 3"}
+{"id": "h7-0095", "family": "math.integral", "prompt": "Evaluate the definite integral of 3x^2 from 1 to 2.", "gold": "7"}
+{"id": "h7-0096", "family": "math.deriv", "prompt": "Differentiate f(x) = 3x^5.", "gold": "f'(x) = 15x^4"}
+{"id": "h7-0097", "family": "math.fraction", "prompt": "What is 3/9 - 11/12? Simplify your answer.", "gold": "-7/12"}
+{"id": "h7-0098", "family": "math.dots", "prompt": "Count the dots: ● ● ● ● ● ●", "gold": "6"}
+{"id": "h7-0099", "family": "math.roots", "prompt": "Find the roots of x^2 + 3x - 40 = 0.", "gold": "x = -8 or x = 5"}
+{"id": "h7-0100", "family": "math.percent_of", "prompt": "What is 25% of 40?", "gold": "10"}
+{"id": "h7-0101", "family": "math.divide", "prompt": "What is 24 ÷ 2?", "gold": "12"}
+{"id": "h7-0102", "family": "math.arith", "prompt": "What is 107 + 541?", "gold": "648"}
+{"id": "h7-0103", "family": "math.arith", "prompt": "What is 541 - 107?", "gold": "434"}
+{"id": "h7-0104", "family": "math.arith", "prompt": "What is 25 × 6?", "gold": "150"}
+{"id": "h7-0105", "family": "math.median", "prompt": "Find the median of: 25, 28, 4, 33, 28, 38.", "gold": "28"}
+{"id": "h7-0106", "family": "math.mean", "prompt": "Find the mean (1 decimal place) of: 42, 34, 70, 54, 17, 8, 95.", "gold": "45.7"}
+{"id": "h7-0107", "family": "math.pct_change", "prompt": "A price changes from $201 to $479. What is the percentage change (1 decimal place)?", "gold": "138.3%"}
+{"id": "h7-0108", "family": "math.compound", "prompt": "You invest $15,000 at 7% interest compounded annually. What is it worth after 10 years? (nearest cent)", "gold": "$29,507.27"}
+{"id": "h7-0109", "family": "math.det", "prompt": "Find the determinant of the matrix [[4, 7], [-5, 8]].", "gold": "67"}
+{"id": "h7-0110", "family": "math.linear", "prompt": "Solve for x: -5x + 7 = -28", "gold": "x = 7"}
+{"id": "h7-0111", "family": "math.prob", "prompt": "A bag holds 2 red and 16 blue marbles. What is the probability of drawing a red marble? Give a simplified fraction.", "gold": "1/9"}
+{"id": "h7-0112", "family": "math.integral", "prompt": "Evaluate the definite integral of 1x^2 from 1 to 3.", "gold": "26/3"}
+{"id": "h7-0114", "family": "math.fraction", "prompt": "What is 9/11 + 6/3? Simplify your answer.", "gold": "31/11"}
+{"id": "h7-0115", "family": "math.dots", "prompt": "Count the dots: ● ● ● ● ● ● ● ● ● ● ●", "gold": "11"}
+{"id": "h7-0116", "family": "math.roots", "prompt": "Find the roots of x^2 - 8x + 16 = 0.", "gold": "x = 4"}
+{"id": "h7-0117", "family": "math.percent_of", "prompt": "What is 40% of 150?", "gold": "60"}
+{"id": "h7-0118", "family": "math.divide", "prompt": "What is 20 ÷ 10?", "gold": "2"}
+{"id": "h7-0119", "family": "math.arith", "prompt": "What is 256 + 197?", "gold": "453"}
+{"id": "h7-0120", "family": "math.arith", "prompt": "What is 256 - 197?", "gold": "59"}
+{"id": "h7-0121", "family": "math.arith", "prompt": "What is 10 × 3?", "gold": "30"}
+{"id": "h7-0122", "family": "math.median", "prompt": "Find the median of: 65, 58, 72, 4, 98.", "gold": "65"}
+{"id": "h7-0123", "family": "math.mean", "prompt": "Find the mean (1 decimal place) of: 42, 79, 65, 78, 66, 26.", "gold": "59.3"}
+{"id": "h7-0124", "family": "math.pct_change", "prompt": "A price changes from $374 to $161. What is the percentage change (1 decimal place)?", "gold": "-57.0%"}
+{"id": "h7-0125", "family": "math.compound", "prompt": "You invest $15,000 at 6% interest compounded annually. What is it worth after 10 years? (nearest cent)", "gold": "$26,862.72"}
+{"id": "h7-0126", "family": "math.det", "prompt": "Find the determinant of the matrix [[6, 7], [-2, 7]].", "gold": "56"}
+{"id": "h7-0127", "family": "math.linear", "prompt": "Solve for x: -3x - 3 = -27", "gold": "x = 8"}
+{"id": "h7-0128", "family": "math.prob", "prompt": "A bag holds 16 red and 6 blue marbles. What is the probability of drawing a red marble? Give a simplified fraction.", "gold": "8/11"}
+{"id": "h7-0129", "family": "math.integral", "prompt": "Evaluate the definite integral of 2x^4 from 3 to 7.", "gold": "33128/5"}
+{"id": "h7-0130", "family": "math.deriv", "prompt": "Differentiate f(x) = 6x^1.", "gold": "f'(x) = 6"}
+{"id": "h7-0131", "family": "math.fraction", "prompt": "What is 7/12 + 4/5? Simplify your answer.", "gold": "83/60"}
+{"id": "h7-0133", "family": "math.roots", "prompt": "Find the roots of x^2 + 12x + 27 = 0.", "gold": "x = -9 or x = -3"}
+{"id": "h7-0134", "family": "math.percent_of", "prompt": "What is 25% of 930?", "gold": "232.5"}
+{"id": "h7-0135", "family": "math.divide", "prompt": "What is 144 ÷ 12?", "gold": "12"}
+{"id": "h7-0136", "family": "math.arith", "prompt": "What is 376 + 148?", "gold": "524"}
+{"id": "h7-0137", "family": "math.arith", "prompt": "What is 376 - 148?", "gold": "228"}
+{"id": "h7-0138", "family": "math.arith", "prompt": "What is 10 × 6?", "gold": "60"}
+{"id": "h7-0139", "family": "math.median", "prompt": "Find the median of: 29, 96, 13, 51, 63, 21.", "gold": "40"}
+{"id": "h7-0140", "family": "math.mean", "prompt": "Find the mean (1 decimal place) of: 91, 56, 66, 52, 44.", "gold": "61.8"}
+{"id": "h7-0141", "family": "math.pct_change", "prompt": "A price changes from $235 to $120. What is the percentage change (1 decimal place)?", "gold": "-48.9%"}
+{"id": "h7-0142", "family": "math.compound", "prompt": "You invest $12,000 at 4% interest compounded annually. What is it worth after 3 years? (nearest cent)", "gold": "$13,498.37"}
+{"id": "h7-0143", "family": "math.det", "prompt": "Find the determinant of the matrix [[2, -9], [1, 8]].", "gold": "25"}
+{"id": "h7-0144", "family": "math.linear", "prompt": "Solve for x: 3x - 9 = 6", "gold": "x = 5"}
+{"id": "h7-0145", "family": "math.prob", "prompt": "A bag holds 14 red and 12 blue marbles. What is the probability of drawing a red marble? Give a simplified fraction.", "gold": "7/13"}
+{"id": "h7-0146", "family": "math.integral", "prompt": "Evaluate the definite integral of 9x^1 from 2 to 3.", "gold": "45/2"}
+{"id": "h7-0147", "family": "math.deriv", "prompt": "Differentiate f(x) = 4x^1.", "gold": "f'(x) = 4"}
+{"id": "h7-0148", "family": "math.fraction", "prompt": "What is 5/3 + 3/6? Simplify your answer.", "gold": "13/6"}
+{"id": "h7-0150", "family": "math.roots", "prompt": "Find the roots of x^2 - 4x - 96 = 0.", "gold": "x = -8 or x = 12"}
+{"id": "h7-0151", "family": "math.percent_of", "prompt": "What is 30% of 880?", "gold": "264"}
+{"id": "h7-0152", "family": "math.divide", "prompt": "What is 48 ÷ 6?", "gold": "8"}
+{"id": "h7-0153", "family": "math.arith", "prompt": "What is 154 + 551?", "gold": "705"}
+{"id": "h7-0154", "family": "math.arith", "prompt": "What is 551 - 154?", "gold": "397"}
+{"id": "h7-0155", "family": "math.arith", "prompt": "What is 18 × 20?", "gold": "360"}
+{"id": "h7-0156", "family": "math.median", "prompt": "Find the median of: 90, 42, 12, 36, 8, 89.", "gold": "39"}
+{"id": "h7-0157", "family": "math.mean", "prompt": "Find the mean (1 decimal place) of: 10, 35, 3, 82, 12, 34.", "gold": "29.3"}
+{"id": "h7-0158", "family": "math.pct_change", "prompt": "A price changes from $62 to $331. What is the percentage change (1 decimal place)?", "gold": "433.9%"}
+{"id": "h7-0159", "family": "math.compound", "prompt": "You invest $28,000 at 3% interest compounded annually. What is it worth after 3 years? (nearest cent)", "gold": "$30,596.36"}
+{"id": "h7-0160", "family": "math.det", "prompt": "Find the determinant of the matrix [[-1, -6], [5, -9]].", "gold": "39"}
+{"id": "h7-0161", "family": "math.linear", "prompt": "Solve for x: -2x + 4 = -12", "gold": "x = 8"}
+{"id": "h7-0162", "family": "math.prob", "prompt": "A bag holds 10 red and 6 blue marbles. What is the probability of drawing a red marble? Give a simplified fraction.", "gold": "5/8"}
+{"id": "h7-0163", "family": "math.integral", "prompt": "Evaluate the definite integral of 9x^2 from 0 to 1.", "gold": "3"}
+{"id": "h7-0165", "family": "math.fraction", "prompt": "What is 4/2 - 11/4? Simplify your answer.", "gold": "-3/4"}
+{"id": "h7-0167", "family": "math.roots", "prompt": "Find the roots of x^2 - 16x + 48 = 0.", "gold": "x = 4 or x = 12"}
+{"id": "h7-0168", "family": "math.percent_of", "prompt": "What is 50% of 390?", "gold": "195"}
+{"id": "h7-0169", "family": "math.divide", "prompt": "What is 90 ÷ 9?", "gold": "10"}
+{"id": "h7-0170", "family": "math.arith", "prompt": "What is 690 + 184?", "gold": "874"}
+{"id": "h7-0171", "family": "math.arith", "prompt": "What is 690 - 184?", "gold": "506"}
+{"id": "h7-0172", "family": "math.arith", "prompt": "What is 10 × 13?", "gold": "130"}
+{"id": "h7-0173", "family": "math.median", "prompt": "Find the median of: 33, 5, 2, 3, 94.", "gold": "5"}
+{"id": "h7-0174", "family": "math.mean", "prompt": "Find the mean (1 decimal place) of: 61, 32, 58, 14, 85, 84, 56.", "gold": "55.7"}
+{"id": "h7-0175", "family": "math.pct_change", "prompt": "A price changes from $356 to $273. What is the percentage change (1 decimal place)?", "gold": "-23.3%"}
+{"id": "h7-0176", "family": "math.compound", "prompt": "You invest $18,000 at 8% interest compounded annually. What is it worth after 8 years? (nearest cent)", "gold": "$33,316.74"}
+{"id": "h7-0177", "family": "math.det", "prompt": "Find the determinant of the matrix [[7, 0], [-3, -2]].", "gold": "-14"}
+{"id": "h7-0178", "family": "math.linear", "prompt": "Solve for x: -2x - 5 = 1", "gold": "x = -3"}
+{"id": "h7-0179", "family": "math.prob", "prompt": "A bag holds 14 red and 13 blue marbles. What is the probability of drawing a red marble? Give a simplified fraction.", "gold": "14/27"}
+{"id": "h7-0180", "family": "math.integral", "prompt": "Evaluate the definite integral of 3x^1 from 0 to 1.", "gold": "3/2"}
+{"id": "h7-0182", "family": "math.fraction", "prompt": "What is 2/4 - 9/2? Simplify your answer.", "gold": "-4"}
+{"id": "h7-0184", "family": "math.roots", "prompt": "Find the roots of x^2 - 4x - 21 = 0.", "gold": "x = -3 or x = 7"}
+{"id": "h7-0185", "family": "math.percent_of", "prompt": "What is 50% of 900?", "gold": "450"}
+{"id": "h7-0186", "family": "math.divide", "prompt": "What is 12 ÷ 6?", "gold": "2"}
+{"id": "h7-0187", "family": "math.arith", "prompt": "What is 472 + 191?", "gold": "663"}
+{"id": "h7-0188", "family": "math.arith", "prompt": "What is 472 - 191?", "gold": "281"}
+{"id": "h7-0189", "family": "math.arith", "prompt": "What is 7 × 10?", "gold": "70"}
+{"id": "h7-0190", "family": "math.median", "prompt": "Find the median of: 1, 34, 47, 43, 71, 42.", "gold": "42.5"}
+{"id": "h7-0191", "family": "math.mean", "prompt": "Find the mean (1 decimal place) of: 40, 28, 46, 24, 1.", "gold": "27.8"}
+{"id": "h7-0192", "family": "math.pct_change", "prompt": "A price changes from $191 to $215. What is the percentage change (1 decimal place)?", "gold": "12.6%"}
+{"id": "h7-0193", "family": "math.compound", "prompt": "You invest $3,000 at 5% interest compounded annually. What is it worth after 6 years? (nearest cent)", "gold": "$4,020.29"}
+{"id": "h7-0194", "family": "math.det", "prompt": "Find the determinant of the matrix [[7, -3], [-2, 7]].", "gold": "43"}
+{"id": "h7-0195", "family": "math.linear", "prompt": "Solve for x: -9x - 1 = 62", "gold": "x = -7"}
+{"id": "h7-0196", "family": "math.prob", "prompt": "A bag holds 4 red and 6 blue marbles. What is the probability of drawing a red marble? Give a simplified fraction.", "gold": "2/5"}
+{"id": "h7-0197", "family": "math.integral", "prompt": "Evaluate the definite integral of 1x^4 from 3 to 4.", "gold": "781/5"}
+{"id": "h7-0199", "family": "math.fraction", "prompt": "What is 2/12 + 11/5? Simplify your answer.", "gold": "71/30"}
+{"id": "h7-0201", "family": "math.roots", "prompt": "Find the roots of x^2 - 7x + 0 = 0.", "gold": "x = 0 or x = 7"}
+{"id": "h7-0202", "family": "math.percent_of", "prompt": "What is 15% of 940?", "gold": "141"}
+{"id": "h7-0204", "family": "math.arith", "prompt": "What is 292 + 743?", "gold": "1035"}
+{"id": "h7-0205", "family": "math.arith", "prompt": "What is 743 - 292?", "gold": "451"}
+{"id": "h7-0206", "family": "math.arith", "prompt": "What is 21 × 22?", "gold": "462"}
+{"id": "h7-0207", "family": "math.median", "prompt": "Find the median of: 6, 92, 66, 81, 55, 94, 90.", "gold": "81"}
+{"id": "h7-0208", "family": "math.mean", "prompt": "Find the mean (1 decimal place) of: 97, 65, 73, 3, 88, 75, 92.", "gold": "70.4"}
+{"id": "h7-0209", "family": "math.pct_change", "prompt": "A price changes from $369 to $374. What is the percentage change (1 decimal place)?", "gold": "1.4%"}
+{"id": "h7-0210", "family": "math.compound", "prompt": "You invest $21,000 at 3% interest compounded annually. What is it worth after 3 years? (nearest cent)", "gold": "$22,947.27"}
+{"id": "h7-0211", "family": "math.det", "prompt": "Find the determinant of the matrix [[-9, -8], [-5, 2]].", "gold": "-58"}
+{"id": "h7-0213", "family": "math.prob", "prompt": "A bag holds 19 red and 3 blue marbles. What is the probability of drawing a red marble? Give a simplified fraction.", "gold": "19/22"}
+{"id": "h7-0214", "family": "math.integral", "prompt": "Evaluate the definite integral of 9x^2 from 0 to 4.", "gold": "192"}
+{"id": "h7-0215", "family": "math.deriv", "prompt": "Differentiate f(x) = 5x^1.", "gold": "f'(x) = 5"}
+{"id": "h7-0216", "family": "math.fraction", "prompt": "What is 12/9 + 11/3? Simplify your answer.", "gold": "5"}
+{"id": "h7-0217", "family": "math.dots", "prompt": "Count the dots: ● ● ● ● ● ● ● ● ●", "gold": "9"}
+{"id": "h7-0218", "family": "math.roots", "prompt": "Find the roots of x^2 - 1x - 110 = 0.", "gold": "x = -10 or x = 11"}
+{"id": "h7-0219", "family": "math.percent_of", "prompt": "What is 40% of 340?", "gold": "136"}
+{"id": "h7-0220", "family": "math.divide", "prompt": "What is 18 ÷ 3?", "gold": "6"}
+{"id": "h7-0221", "family": "math.arith", "prompt": "What is 242 + 748?", "gold": "990"}
+{"id": "h7-0222", "family": "math.arith", "prompt": "What is 748 - 242?", "gold": "506"}
+{"id": "h7-0223", "family": "math.arith", "prompt": "What is 8 × 9?", "gold": "72"}
+{"id": "h7-0224", "family": "math.median", "prompt": "Find the median of: 64, 49, 10, 62, 88, 37.", "gold": "55.5"}
+{"id": "h7-0225", "family": "math.mean", "prompt": "Find the mean (1 decimal place) of: 81, 83, 26, 10, 77, 19, 43.", "gold": "48.4"}
+{"id": "h7-0226", "family": "math.pct_change", "prompt": "A price changes from $150 to $353. What is the percentage change (1 decimal place)?", "gold": "135.3%"}
+{"id": "h7-0227", "family": "math.compound", "prompt": "You invest $24,000 at 7% interest compounded annually. What is it worth after 6 years? (nearest cent)", "gold": "$36,017.53"}
+{"id": "h7-0228", "family": "math.det", "prompt": "Find the determinant of the matrix [[9, -5], [-9, 6]].", "gold": "9"}
+{"id": "h7-0229", "family": "math.linear", "prompt": "Solve for x: -9x - 1 = -55", "gold": "x = 6"}
+{"id": "h7-0230", "family": "math.prob", "prompt": "A bag holds 5 red and 8 blue marbles. What is the probability of drawing a red marble? Give a simplified fraction.", "gold": "5/13"}
+{"id": "h7-0231", "family": "math.integral", "prompt": "Evaluate the definite integral of 5x^3 from 3 to 7.", "gold": "2900"}
+{"id": "h7-0232", "family": "math.deriv", "prompt": "Differentiate f(x) = 8x^4.", "gold": "f'(x) = 32x^3"}
+{"id": "h7-0233", "family": "math.fraction", "prompt": "What is 4/3 - 2/10? Simplify your answer.", "gold": "17/15"}
+{"id": "h7-0235", "family": "math.roots", "prompt": "Find the roots of x^2 + 15x + 36 = 0.", "gold": "x = -12 or x = -3"}
+{"id": "h7-0236", "family": "math.percent_of", "prompt": "What is 40% of 110?", "gold": "44"}
+{"id": "h7-0238", "family": "math.arith", "prompt": "What is 277 + 398?", "gold": "675"}
+{"id": "h7-0239", "family": "math.arith", "prompt": "What is 398 - 277?", "gold": "121"}
+{"id": "h7-0240", "family": "math.arith", "prompt": "What is 8 × 8?", "gold": "64"}
+{"id": "h7-0241", "family": "math.median", "prompt": "Find the median of: 75, 12, 19, 96, 68.", "gold": "68"}
+{"id": "h7-0242", "family": "math.mean", "prompt": "Find the mean (2 decimal places) of: 17, 78, 81, 66, 36, 15.", "gold": "48.83"}
+{"id": "h7-0243", "family": "math.pct_change", "prompt": "A price changes from $380 to $206. What is the percentage change (1 decimal place)?", "gold": "-45.8%"}
+{"id": "h7-0245", "family": "math.det", "prompt": "Find the determinant of the matrix [[3, -9], [-4, -9]].", "gold": "-63"}
+{"id": "h7-0246", "family": "math.linear", "prompt": "Solve for x: 3x + 3 = 18", "gold": "x = 5"}
+{"id": "h7-0247", "family": "math.prob", "prompt": "A bag holds 11 red and 6 blue marbles. What is the probability of drawing a red marble? Give a simplified fraction.", "gold": "11/17"}
+{"id": "h7-0248", "family": "math.integral", "prompt": "Evaluate the definite integral of 6x^4 from 3 to 6.", "gold": "45198/5"}
+{"id": "h7-0249", "family": "math.deriv", "prompt": "Differentiate f(x) = 2x^3.", "gold": "f'(x) = 6x^2"}
+{"id": "h7-0250", "family": "math.fraction", "prompt": "What is 6/2 - 2/7? Simplify your answer.", "gold": "19/7"}
+{"id": "h7-0252", "family": "math.roots", "prompt": "Find the roots of x^2 + 2x - 120 = 0.", "gold": "x = -12 or x = 10"}
+{"id": "h7-0253", "family": "math.percent_of", "prompt": "What is 75% of 340?", "gold": "255"}
+{"id": "h7-0254", "family": "math.divide", "prompt": "What is 21 ÷ 7?", "gold": "3"}
+{"id": "h7-0255", "family": "math.arith", "prompt": "What is 404 + 401?", "gold": "805"}
+{"id": "h7-0256", "family": "math.arith", "prompt": "What is 404 - 401?", "gold": "3"}
+{"id": "h7-0257", "family": "math.arith", "prompt": "What is 20 × 4?", "gold": "80"}
+{"id": "h7-0258", "family": "math.median", "prompt": "Find the median of: 55, 97, 36, 7, 36, 14, 7, 85, 37.", "gold": "36"}
+{"id": "h7-0259", "family": "math.mean", "prompt": "Find the mean (1 decimal place) of: 35, 56, 66, 41, 25.", "gold": "44.6"}
+{"id": "h7-0260", "family": "math.pct_change", "prompt": "A price changes from $415 to $211. What is the percentage change (1 decimal place)?", "gold": "-49.2%"}
+{"id": "h7-0261", "family": "math.compound", "prompt": "You invest $26,000 at 5% interest compounded annually. What is it worth after 2 years? (nearest cent)", "gold": "$28,665.00"}
+{"id": "h7-0262", "family": "math.det", "prompt": "Find the determinant of the matrix [[3, 8], [8, -3]].", "gold": "-73"}
+{"id": "h7-0263", "family": "math.linear", "prompt": "Solve for x: 8x - 8 = -64", "gold": "x = -7"}
+{"id": "h7-0264", "family": "math.prob", "prompt": "A bag holds 15 red and 16 blue marbles. What is the probability of drawing a red marble? Give a simplified fraction.", "gold": "15/31"}
+{"id": "h7-0265", "family": "math.integral", "prompt": "Evaluate the definite integral of 5x^4 from 1 to 2.", "gold": "31"}
+{"id": "h7-0267", "family": "math.fraction", "prompt": "What is 7/4 - 5/9? Simplify your answer.", "gold": "43/36"}
+{"id": "h7-0269", "family": "math.roots", "prompt": "Find the roots of x^2 - 7x - 44 = 0.", "gold": "x = -4 or x = 11"}
+{"id": "h7-0270", "family": "math.percent_of", "prompt": "What is 75% of 530?", "gold": "397.5"}
+{"id": "h7-0271", "family": "math.divide", "prompt": "What is 60 ÷ 12?", "gold": "5"}
+{"id": "h7-0272", "family": "math.arith", "prompt": "What is 310 + 496?", "gold": "806"}
+{"id": "h7-0273", "family": "math.arith", "prompt": "What is 496 - 310?", "gold": "186"}
+{"id": "h7-0274", "family": "math.arith", "prompt": "What is 19 × 23?", "gold": "437"}
+{"id": "h7-0275", "family": "math.median", "prompt": "Find the median of: 16, 22, 83, 21, 10, 27.", "gold": "21.5"}
+{"id": "h7-0276", "family": "math.mean", "prompt": "Find the mean (2 decimal places) of: 29, 58, 43, 98, 58, 55, 18.", "gold": "51.29"}
+{"id": "h7-0277", "family": "math.pct_change", "prompt": "A price changes from $300 to $118. What is the percentage change (1 decimal place)?", "gold": "-60.7%"}
+{"id": "h7-0279", "family": "math.det", "prompt": "Find the determinant of the matrix [[1, 8], [-7, 1]].", "gold": "57"}
+{"id": "h7-0280", "family": "math.linear", "prompt": "Solve for x: -4x - 1 = -9", "gold": "x = 2"}
+{"id": "h7-0281", "family": "math.prob", "prompt": "A bag holds 20 red and 8 blue marbles. What is the probability of drawing a red marble? Give a simplified fraction.", "gold": "5/7"}
+{"id": "h7-0282", "family": "math.integral", "prompt": "Evaluate the definite integral of 7x^4 from 0 to 4.", "gold": "7168/5"}
+{"id": "h7-0284", "family": "math.fraction", "prompt": "What is 6/8 + 8/6? Simplify your answer.", "gold": "25/12"}
+{"id": "h7-0286", "family": "math.roots", "prompt": "Find the roots of x^2 - 5x - 6 = 0.", "gold": "x = -1 or x = 6"}
+{"id": "h7-0287", "family": "math.percent_of", "prompt": "What is 25% of 890?", "gold": "222.5"}
+{"id": "h7-0289", "family": "math.arith", "prompt": "What is 646 + 811?", "gold": "1457"}
+{"id": "h7-0290", "family": "math.arith", "prompt": "What is 811 - 646?", "gold": "165"}
+{"id": "h7-0291", "family": "math.arith", "prompt": "What is 8 × 4?", "gold": "32"}
+{"id": "h7-0292", "family": "math.median", "prompt": "Find the median of: 32, 50, 52, 83, 58, 56, 40, 3, 17.", "gold": "50"}
+{"id": "h7-0293", "family": "math.mean", "prompt": "Find the mean (1 decimal place) of: 91, 98, 61, 76, 63, 1.", "gold": "65.0"}
+{"id": "h7-0294", "family": "math.pct_change", "prompt": "A price changes from $57 to $220. What is the percentage change (1 decimal place)?", "gold": "286.0%"}
+{"id": "h7-0295", "family": "math.compound", "prompt": "You invest $30,000 at 8% interest compounded annually. What is it worth after 10 years? (nearest cent)", "gold": "$64,767.75"}
+{"id": "h7-0296", "family": "math.det", "prompt": "Find the determinant of the matrix [[5, 5], [-2, -6]].", "gold": "-20"}
+{"id": "h7-0297", "family": "math.linear", "prompt": "Solve for x: -4x - 5 = 15", "gold": "x = -5"}
+{"id": "h7-0298", "family": "math.prob", "prompt": "A bag holds 18 red and 5 blue marbles. What is the probability of drawing a red marble? Give a simplified fraction.", "gold": "18/23"}
+{"id": "h7-0299", "family": "math.integral", "prompt": "Evaluate the definite integral of 2x^1 from 3 to 4.", "gold": "7"}
+{"id": "h7-0301", "family": "math.fraction", "prompt": "What is 11/11 - 3/2? Simplify your answer.", "gold": "-1/2"}
+{"id": "h7-0303", "family": "math.roots", "prompt": "Find the roots of x^2 + 0x - 16 = 0.", "gold": "x = -4 or x = 4"}
+{"id": "h7-0304", "family": "math.percent_of", "prompt": "What is 30% of 910?", "gold": "273"}
+{"id": "h7-0306", "family": "math.arith", "prompt": "What is 74 + 309?", "gold": "383"}
+{"id": "h7-0307", "family": "math.arith", "prompt": "What is 309 - 74?", "gold": "235"}
+{"id": "h7-0309", "family": "math.median", "prompt": "Find the median of: 50, 34, 29, 77, 1, 2, 69.", "gold": "34"}
+{"id": "h7-0310", "family": "math.mean", "prompt": "Find the mean (2 decimal places) of: 36, 41, 83, 32, 61, 68.", "gold": "53.50"}
+{"id": "h7-0311", "family": "math.pct_change", "prompt": "A price changes from $140 to $300. What is the percentage change (1 decimal place)?", "gold": "114.3%"}
+{"id": "h7-0312", "family": "math.compound", "prompt": "You invest $8,000 at 2% interest compounded annually. What is it worth after 8 years? (nearest cent)", "gold": "$9,373.28"}
+{"id": "h7-0313", "family": "math.det", "prompt": "Find the determinant of the matrix [[0, -8], [-9, -3]].", "gold": "-72"}
+{"id": "h7-0314", "family": "math.linear", "prompt": "Solve for x: 3x - 7 = 5", "gold": "x = 4"}
+{"id": "h7-0316", "family": "math.integral", "prompt": "Evaluate the definite integral of 6x^2 from 3 to 7.", "gold": "632"}
+{"id": "h7-0317", "family": "math.deriv", "prompt": "Differentiate f(x) = 1x^6.", "gold": "f'(x) = 6x^5"}
+{"id": "h7-0318", "family": "math.fraction", "prompt": "What is 6/7 - 4/8? Simplify your answer.", "gold": "5/14"}
+{"id": "h7-0320", "family": "math.roots", "prompt": "Find the roots of x^2 - 8x - 33 = 0.", "gold": "x = -3 or x = 11"}
+{"id": "h7-0321", "family": "math.percent_of", "prompt": "What is 20% of 280?", "gold": "56"}
+{"id": "h7-0322", "family": "math.divide", "prompt": "What is 45 ÷ 9?", "gold": "5"}
+{"id": "h7-0323", "family": "math.arith", "prompt": "What is 321 + 786?", "gold": "1107"}
+{"id": "h7-0324", "family": "math.arith", "prompt": "What is 786 - 321?", "gold": "465"}
+{"id": "h7-0326", "family": "math.median", "prompt": "Find the median of: 29, 34, 98, 38, 14, 80.", "gold": "36"}
+{"id": "h7-0327", "family": "math.mean", "prompt": "Find the mean (2 decimal places) of: 24, 29, 63, 54, 86, 8, 77.", "gold": "48.71"}
+{"id": "h7-0328", "family": "math.pct_change", "prompt": "A price changes from $94 to $492. What is the percentage change (1 decimal place)?", "gold": "423.4%"}
+{"id": "h7-0329", "family": "math.compound", "prompt": "You invest $13,000 at 2% interest compounded annually. What is it worth after 5 years? (nearest cent)", "gold": "$14,353.05"}
+{"id": "h7-0330", "family": "math.det", "prompt": "Find the determinant of the matrix [[-9, -5], [4, -8]].", "gold": "92"}
+{"id": "h7-0331", "family": "math.linear", "prompt": "Solve for x: 8x - 4 = -68", "gold": "x = -8"}
+{"id": "h7-0332", "family": "math.prob", "prompt": "A bag holds 14 red and 16 blue marbles. What is the probability of drawing a red marble? Give a simplified fraction.", "gold": "7/15"}
+{"id": "h7-0333", "family": "math.integral", "prompt": "Evaluate the definite integral of 2x^1 from 2 to 4.", "gold": "12"}
+{"id": "h7-0335", "family": "math.fraction", "prompt": "What is 9/4 - 1/12? Simplify your answer.", "gold": "13/6"}
+{"id": "h7-0337", "family": "math.roots", "prompt": "Find the roots of x^2 - 20x + 99 = 0.", "gold": "x = 9 or x = 11"}
+{"id": "h7-0338", "family": "math.percent_of", "prompt": "What is 30% of 490?", "gold": "147"}
+{"id": "h7-0339", "family": "math.divide", "prompt": "What is 63 ÷ 7?", "gold": "9"}
+{"id": "h7-0340", "family": "math.arith", "prompt": "What is 175 + 113?", "gold": "288"}
+{"id": "h7-0341", "family": "math.arith", "prompt": "What is 175 - 113?", "gold": "62"}
+{"id": "h7-0342", "family": "math.arith", "prompt": "What is 2 × 4?", "gold": "8"}
+{"id": "h7-0343", "family": "math.median", "prompt": "Find the median of: 11, 45, 54, 16, 72, 98, 27, 49, 46.", "gold": "46"}
+{"id": "h7-0344", "family": "math.mean", "prompt": "Find the mean (2 decimal places) of: 12, 7, 91, 61, 26, 48.", "gold": "40.83"}
+{"id": "h7-0345", "family": "math.pct_change", "prompt": "A price changes from $297 to $490. What is the percentage change (1 decimal place)?", "gold": "65.0%"}
+{"id": "h7-0346", "family": "math.compound", "prompt": "You invest $15,000 at 3% interest compounded annually. What is it worth after 7 years? (nearest cent)", "gold": "$18,448.11"}
+{"id": "h7-0347", "family": "math.det", "prompt": "Find the determinant of the matrix [[2, 6], [-9, 4]].", "gold": "62"}
+{"id": "h7-0348", "family": "math.linear", "prompt": "Solve for x: -4x - 8 = -20", "gold": "x = 3"}
+{"id": "h7-0349", "family": "math.prob", "prompt": "A bag holds 14 red and 3 blue marbles. What is the probability of drawing a red marble? Give a simplified fraction.", "gold": "14/17"}
+{"id": "h7-0350", "family": "math.integral", "prompt": "Evaluate the definite integral of 2x^1 from 3 to 6.", "gold": "27"}
+{"id": "h7-0351", "family": "math.deriv", "prompt": "Differentiate f(x) = 4x^6.", "gold": "f'(x) = 24x^5"}
+{"id": "h7-0352", "family": "math.fraction", "prompt": "What is 6/3 - 5/11? Simplify your answer.", "gold": "17/11"}
+{"id": "h7-0354", "family": "math.roots", "prompt": "Find the roots of x^2 + 4x - 77 = 0.", "gold": "x = -11 or x = 7"}
+{"id": "h7-0355", "family": "math.percent_of", "prompt": "What is 75% of 970?", "gold": "727.5"}
+{"id": "h7-0356", "family": "math.divide", "prompt": "What is 42 ÷ 7?", "gold": "6"}
+{"id": "h7-0357", "family": "math.arith", "prompt": "What is 306 + 5?", "gold": "311"}
+{"id": "h7-0358", "family": "math.arith", "prompt": "What is 306 - 5?", "gold": "301"}
+{"id": "h7-0359", "family": "math.arith", "prompt": "What is 25 × 21?", "gold": "525"}
+{"id": "h7-0360", "family": "math.median", "prompt": "Find the median of: 4, 30, 14, 61, 92.", "gold": "30"}
+{"id": "h7-0361", "family": "math.mean", "prompt": "Find the mean (2 decimal places) of: 33, 56, 64, 17, 64, 24.", "gold": "43.00"}
+{"id": "h7-0362", "family": "math.pct_change", "prompt": "A price changes from $24 to $430. What is the percentage change (1 decimal place)?", "gold": "1691.7%"}
+{"id": "h7-0363", "family": "math.compound", "prompt": "You invest $30,000 at 7% interest compounded annually. What is it worth after 6 years? (nearest cent)", "gold": "$45,021.91"}
+{"id": "h7-0364", "family": "math.det", "prompt": "Find the determinant of the matrix [[-5, -2], [1, 1]].", "gold": "-3"}
+{"id": "h7-0365", "family": "math.linear", "prompt": "Solve for x: 3x - 7 = -1", "gold": "x = 2"}
+{"id": "h7-0366", "family": "math.prob", "prompt": "A bag holds 18 red and 8 blue marbles. What is the probability of drawing a red marble? Give a simplified fraction.", "gold": "9/13"}
+{"id": "h7-0367", "family": "math.integral", "prompt": "Evaluate the definite integral of 3x^2 from 3 to 7.", "gold": "316"}
+{"id": "h7-0369", "family": "math.fraction", "prompt": "What is 9/2 - 3/9? Simplify your answer.", "gold": "25/6"}
+{"id": "h7-0370", "family": "math.dots", "prompt": "Count the dots: ● ● ● ● ● ● ●", "gold": "7"}
+{"id": "h7-0371", "family": "math.roots", "prompt": "Find the roots of x^2 + 19x + 90 = 0.", "gold": "x = -10 or x = -9"}
+{"id": "h7-0372", "family": "math.percent_of", "prompt": "What is 75% of 810?", "gold": "607.5"}
+{"id": "h7-0373", "family": "math.divide", "prompt": "What is 15 ÷ 3?", "gold": "5"}
+{"id": "h7-0374", "family": "math.arith", "prompt": "What is 100 + 433?", "gold": "533"}
+{"id": "h7-0375", "family": "math.arith", "prompt": "What is 433 - 100?", "gold": "333"}
+{"id": "h7-0376", "family": "math.arith", "prompt": "What is 17 × 24?", "gold": "408"}
+{"id": "h7-0377", "family": "math.median", "prompt": "Find the median of: 23, 30, 18, 54, 59, 80.", "gold": "42"}
+{"id": "h7-0378", "family": "math.mean", "prompt": "Find the mean (1 decimal place) of: 69, 86, 98, 16, 38, 38, 36.", "gold": "54.4"}
+{"id": "h7-0379", "family": "math.pct_change", "prompt": "A price changes from $310 to $157. What is the percentage change (1 decimal place)?", "gold": "-49.4%"}
+{"id": "h7-0380", "family": "math.compound", "prompt": "You invest $12,000 at 4% interest compounded annually. What is it worth after 6 years? (nearest cent)", "gold": "$15,183.83"}
+{"id": "h7-0381", "family": "math.det", "prompt": "Find the determinant of the matrix [[-3, 5], [-2, -4]].", "gold": "22"}
+{"id": "h7-0382", "family": "math.linear", "prompt": "Solve for x: -4x - 5 = 3", "gold": "x = -2"}
+{"id": "h7-0383", "family": "math.prob", "prompt": "A bag holds 11 red and 20 blue marbles. What is the probability of drawing a red marble? Give a simplified fraction.", "gold": "11/31"}
+{"id": "h7-0384", "family": "math.integral", "prompt": "Evaluate the definite integral of 6x^1 from 1 to 5.", "gold": "72"}
+{"id": "h7-0386", "family": "math.fraction", "prompt": "What is 4/10 + 11/10? Simplify your answer.", "gold": "3/2"}
+{"id": "h7-0388", "family": "math.roots", "prompt": "Find the roots of x^2 + 20x + 99 = 0.", "gold": "x = -11 or x = -9"}
+{"id": "h7-0390", "family": "math.divide", "prompt": "What is 45 ÷ 5?", "gold": "9"}
+{"id": "h7-0391", "family": "math.arith", "prompt": "What is 938 + 384?", "gold": "1322"}
+{"id": "h7-0392", "family": "math.arith", "prompt": "What is 938 - 384?", "gold": "554"}
+{"id": "h7-0393", "family": "math.arith", "prompt": "What is 3 × 11?", "gold": "33"}
+{"id": "h7-0394", "family": "math.median", "prompt": "Find the median of: 16, 7, 25, 77, 75, 25, 10.", "gold": "25"}
+{"id": "h7-0395", "family": "math.mean", "prompt": "Find the mean (2 decimal places) of: 23, 58, 78, 34, 86, 1, 14.", "gold": "42.00"}
+{"id": "h7-0396", "family": "math.pct_change", "prompt": "A price changes from $346 to $325. What is the percentage change (1 decimal place)?", "gold": "-6.1%"}
+{"id": "h7-0397", "family": "math.compound", "prompt": "You invest $23,000 at 6% interest compounded annually. What is it worth after 7 years? (nearest cent)", "gold": "$34,583.50"}
+{"id": "h7-0398", "family": "math.det", "prompt": "Find the determinant of the matrix [[-3, -8], [2, 1]].", "gold": "13"}
+{"id": "h7-0399", "family": "math.linear", "prompt": "Solve for x: -5x - 3 = 37", "gold": "x = -8"}
+{"id": "h7-0400", "family": "math.prob", "prompt": "A bag holds 10 red and 3 blue marbles. What is the probability of drawing a red marble? Give a simplified fraction.", "gold": "10/13"}
+{"id": "h7-0401", "family": "math.integral", "prompt": "Evaluate the definite integral of 1x^3 from 1 to 5.", "gold": "156"}
+{"id": "h7-0403", "family": "math.fraction", "prompt": "What is 2/11 + 1/6? Simplify your answer.", "gold": "23/66"}
+{"id": "h7-0405", "family": "math.roots", "prompt": "Find the roots of x^2 - 8x + 15 = 0.", "gold": "x = 3 or x = 5"}
+{"id": "h7-0406", "family": "math.percent_of", "prompt": "What is 20% of 540?", "gold": "108"}
+{"id": "h7-0407", "family": "math.divide", "prompt": "What is 24 ÷ 3?", "gold": "8"}
+{"id": "h7-0408", "family": "math.arith", "prompt": "What is 681 + 565?", "gold": "1246"}
+{"id": "h7-0409", "family": "math.arith", "prompt": "What is 681 - 565?", "gold": "116"}
+{"id": "h7-0410", "family": "math.arith", "prompt": "What is 6 × 22?", "gold": "132"}
+{"id": "h7-0411", "family": "math.median", "prompt": "Find the median of: 84, 21, 51, 90, 35.", "gold": "51"}
+{"id": "h7-0412", "family": "math.mean", "prompt": "Find the mean (2 decimal places) of: 86, 40, 54, 7, 40, 96.", "gold": "53.83"}
+{"id": "h7-0413", "family": "math.pct_change", "prompt": "A price changes from $310 to $472. What is the percentage change (1 decimal place)?", "gold": "52.3%"}
+{"id": "h7-0414", "family": "math.compound", "prompt": "You invest $12,000 at 5% interest compounded annually. What is it worth after 8 years? (nearest cent)", "gold": "$17,729.47"}
+{"id": "h7-0415", "family": "math.det", "prompt": "Find the determinant of the matrix [[-9, 2], [-3, 3]].", "gold": "-21"}
+{"id": "h7-0416", "family": "math.linear", "prompt": "Solve for x: 8x - 3 = 21", "gold": "x = 3"}
+{"id": "h7-0417", "family": "math.prob", "prompt": "A bag holds 2 red and 15 blue marbles. What is the probability of drawing a red marble? Give a simplified fraction.", "gold": "2/17"}
+{"id": "h7-0418", "family": "math.integral", "prompt": "Evaluate the definite integral of 7x^1 from 1 to 2.", "gold": "21/2"}
+{"id": "h7-0419", "family": "math.deriv", "prompt": "Differentiate f(x) = 7x^5.", "gold": "f'(x) = 35x^4"}
+{"id": "h7-0420", "family": "math.fraction", "prompt": "What is 3/7 + 1/9? Simplify your answer.", "gold": "34/63"}
+{"id": "h7-0423", "family": "math.percent_of", "prompt": "What is 30% of 130?", "gold": "39"}
+{"id": "h7-0424", "family": "math.divide", "prompt": "What is 121 ÷ 11?", "gold": "11"}
+{"id": "h7-0425", "family": "comprehension.passage_industry", "prompt": "Read the passage:\n\n> Willowby was founded in 1724. For most of its history the main industry was software, but today about 49% of residents work in mining. The population is currently 39,132.\n\nWhat was the main industry of Willowby historically?", "gold": "software"}
+{"id": "h7-0426", "family": "comprehension.passage_majority", "prompt": "Read the passage:\n\n> Willowby was founded in 1724. For most of its history the main industry was software, but today about 49% of residents work in mining. The population is currently 39,132.\n\nDoes a majority of residents work in mining? Answer Yes or No.", "gold": "No"}
+{"id": "h7-0427", "family": "comprehension.passage_double", "prompt": "Read the passage:\n\n> Willowby was founded in 1724. For most of its history the main industry was software, but today about 49% of residents work in mining. The population is currently 39,132.\n\nIf the population of Willowby doubled, what would it be?", "gold": "78,264"}
+{"id": "h7-0428", "family": "comprehension.passage_years", "prompt": "Read the passage:\n\n> Willowby was founded in 1724. For most of its history the main industry was software, but today about 49% of residents work in mining. The population is currently 39,132.\n\nHow many years passed between the founding of Willowby and the year 1770?", "gold": "46"}
+{"id": "h7-0429", "family": "comprehension.transfer", "prompt": "Read: Priya had 6 books. Ana already had 6. Priya gave 3 to Ana. Then Ana found 6 more.\nHow many books does Priya have now?", "gold": "3"}
+{"id": "h7-0430", "family": "comprehension.has_color", "prompt": "Read: Zoe has 1 green books.\nWhat color are the books?", "gold": "green"}
+{"id": "h7-0431", "family": "comprehension.has_count", "prompt": "Read: Zoe has 1 green books.\nHow many books does Zoe have?", "gold": "1"}
+{"id": "h7-0432", "family": "comprehension.passage_industry", "prompt": "Read the passage:\n\n> Eastmere was founded in 1961. For most of its history the main industry was logging, but today about 86% of residents work in tourism. The population is currently 52,842.\n\nWhat was the main industry of Eastmere historically?", "gold": "logging"}
+{"id": "h7-0433", "family": "comprehension.passage_majority", "prompt": "Read the passage:\n\n> Eastmere was founded in 1961. For most of its history the main industry was logging, but today about 86% of residents work in tourism. The population is currently 52,842.\n\nDoes a majority of residents work in tourism? Answer Yes or No.", "gold": "Yes"}
+{"id": "h7-0434", "family": "comprehension.passage_double", "prompt": "Read the passage:\n\n> Eastmere was founded in 1961. For most of its history the main industry was logging, but today about 86% of residents work in tourism. The population is currently 52,842.\n\nIf the population of Eastmere doubled, what would it be?", "gold": "105,684"}
+{"id": "h7-0435", "family": "comprehension.passage_years", "prompt": "Read the passage:\n\n> Eastmere was founded in 1961. For most of its history the main industry was logging, but today about 86% of residents work in tourism. The population is currently 52,842.\n\nHow many years passed between the founding of Eastmere and the year 1988?", "gold": "27"}
+{"id": "h7-0436", "family": "comprehension.transfer", "prompt": "Read: Leo had 23 shells. Mateo already had 3. Leo gave 19 to Mateo. Then Mateo found 3 more.\nHow many shells does Leo have now?", "gold": "4"}
+{"id": "h7-0437", "family": "comprehension.has_color", "prompt": "Read: Sam has 10 green shells.\nWhat color are the shells?", "gold": "green"}
+{"id": "h7-0438", "family": "comprehension.has_count", "prompt": "Read: Sam has 10 green shells.\nHow many shells does Sam have?", "gold": "10"}
+{"id": "h7-0439", "family": "comprehension.passage_industry", "prompt": "Read the passage:\n\n> Cedar Falls was founded in 1915. For most of its history the main industry was tourism, but today about 25% of residents work in shipping. The population is currently 52,276.\n\nWhat was the main industry of Cedar Falls historically?", "gold": "tourism"}
+{"id": "h7-0440", "family": "comprehension.passage_majority", "prompt": "Read the passage:\n\n> Cedar Falls was founded in 1915. For most of its history the main industry was tourism, but today about 25% of residents work in shipping. The population is currently 52,276.\n\nDoes a majority of residents work in shipping? Answer Yes or No.", "gold": "No"}
+{"id": "h7-0441", "family": "comprehension.passage_double", "prompt": "Read the passage:\n\n> Cedar Falls was founded in 1915. For most of its history the main industry was tourism, but today about 25% of residents work in shipping. The population is currently 52,276.\n\nIf the population of Cedar Falls doubled, what would it be?", "gold": "104,552"}
+{"id": "h7-0442", "family": "comprehension.passage_years", "prompt": "Read the passage:\n\n> Cedar Falls was founded in 1915. For most of its history the main industry was tourism, but today about 25% of residents work in shipping. The population is currently 52,276.\n\nHow many years passed between the founding of Cedar Falls and the year 2011?", "gold": "96"}
+{"id": "h7-0443", "family": "comprehension.transfer", "prompt": "Read: Chen had 9 pencils. Ana already had 0. Chen gave 8 to Ana. Then Ana found 6 more.\nHow many pencils does Chen have now?", "gold": "1"}
+{"id": "h7-0444", "family": "comprehension.has_color", "prompt": "Read: Hana has 2 orange pencils.\nWhat color are the pencils?", "gold": "orange"}
+{"id": "h7-0445", "family": "comprehension.has_count", "prompt": "Read: Hana has 2 orange pencils.\nHow many pencils does Hana have?", "gold": "2"}
+{"id": "h7-0446", "family": "comprehension.passage_industry", "prompt": "Read the passage:\n\n> Fernhill was founded in 1931. For most of its history the main industry was textiles, but today about 85% of residents work in shipping. The population is currently 42,136.\n\nWhat was the main industry of Fernhill historically?", "gold": "textiles"}
+{"id": "h7-0447", "family": "comprehension.passage_majority", "prompt": "Read the passage:\n\n> Fernhill was founded in 1931. For most of its history the main industry was textiles, but today about 85% of residents work in shipping. The population is currently 42,136.\n\nDoes a majority of residents work in shipping? Answer Yes or No.", "gold": "Yes"}
+{"id": "h7-0448", "family": "comprehension.passage_double", "prompt": "Read the passage:\n\n> Fernhill was founded in 1931. For most of its history the main industry was textiles, but today about 85% of residents work in shipping. The population is currently 42,136.\n\nIf the population of Fernhill doubled, what would it be?", "gold": "84,272"}
+{"id": "h7-0449", "family": "comprehension.passage_years", "prompt": "Read the passage:\n\n> Fernhill was founded in 1931. For most of its history the main industry was textiles, but today about 85% of residents work in shipping. The population is currently 42,136.\n\nHow many years passed between the founding of Fernhill and the year 2043?", "gold": "112"}
+{"id": "h7-0450", "family": "comprehension.transfer", "prompt": "Read: Zoe had 16 pencils. Mateo already had 6. Zoe gave 11 to Mateo. Then Mateo found 3 more.\nHow many pencils does Mateo have now?", "gold": "20"}
+{"id": "h7-0451", "family": "comprehension.has_color", "prompt": "Read: Ana has 1 red pencils.\nWhat color are the pencils?", "gold": "red"}
+{"id": "h7-0452", "family": "comprehension.has_count", "prompt": "Read: Ana has 1 red pencils.\nHow many pencils does Ana have?", "gold": "1"}
+{"id": "h7-0453", "family": "comprehension.passage_industry", "prompt": "Read the passage:\n\n> Redhollow was founded in 1770. For most of its history the main industry was shipping, but today about 62% of residents work in software. The population is currently 83,077.\n\nWhat was the main industry of Redhollow historically?", "gold": "shipping"}
+{"id": "h7-0454", "family": "comprehension.passage_majority", "prompt": "Read the passage:\n\n> Redhollow was founded in 1770. For most of its history the main industry was shipping, but today about 62% of residents work in software. The population is currently 83,077.\n\nDoes a majority of residents work in software? Answer Yes or No.", "gold": "Yes"}
+{"id": "h7-0455", "family": "comprehension.passage_double", "prompt": "Read the passage:\n\n> Redhollow was founded in 1770. For most of its history the main industry was shipping, but today about 62% of residents work in software. The population is currently 83,077.\n\nIf the population of Redhollow doubled, what would it be?", "gold": "166,154"}
+{"id": "h7-0456", "family": "comprehension.passage_years", "prompt": "Read the passage:\n\n> Redhollow was founded in 1770. For most of its history the main industry was shipping, but today about 62% of residents work in software. The population is currently 83,077.\n\nHow many years passed between the founding of Redhollow and the year 1892?", "gold": "122"}
+{"id": "h7-0457", "family": "comprehension.transfer", "prompt": "Read: Ana had 6 stickers. Sam already had 1. Ana gave 1 to Sam. Then Sam found 2 more.\nHow many stickers does Sam have now?", "gold": "4"}
+{"id": "h7-0458", "family": "comprehension.has_color", "prompt": "Read: Ravi has 8 blue stickers.\nWhat color are the stickers?", "gold": "blue"}
+{"id": "h7-0459", "family": "comprehension.has_count", "prompt": "Read: Ravi has 8 blue stickers.\nHow many stickers does Ravi have?", "gold": "8"}
+{"id": "h7-0460", "family": "comprehension.passage_industry", "prompt": "Read the passage:\n\n> Pinecrest was founded in 1670. For most of its history the main industry was software, but today about 86% of residents work in tourism. The population is currently 19,074.\n\nWhat was the main industry of Pinecrest historically?", "gold": "software"}
+{"id": "h7-0461", "family": "comprehension.passage_majority", "prompt": "Read the passage:\n\n> Pinecrest was founded in 1670. For most of its history the main industry was software, but today about 86% of residents work in tourism. The population is currently 19,074.\n\nDoes a majority of residents work in tourism? Answer Yes or No.", "gold": "Yes"}
+{"id": "h7-0462", "family": "comprehension.passage_double", "prompt": "Read the passage:\n\n> Pinecrest was founded in 1670. For most of its history the main industry was software, but today about 86% of residents work in tourism. The population is currently 19,074.\n\nIf the population of Pinecrest doubled, what would it be?", "gold": "38,148"}
+{"id": "h7-0463", "family": "comprehension.passage_years", "prompt": "Read the passage:\n\n> Pinecrest was founded in 1670. For most of its history the main industry was software, but today about 86% of residents work in tourism. The population is currently 19,074.\n\nHow many years passed between the founding of Pinecrest and the year 1696?", "gold": "26"}
+{"id": "h7-0464", "family": "comprehension.transfer", "prompt": "Read: Leo had 5 stamps. Ravi already had 0. Leo gave 4 to Ravi. Then Ravi found 3 more.\nHow many stamps does Leo have now?", "gold": "1"}
+{"id": "h7-0465", "family": "comprehension.has_color", "prompt": "Read: Noah has 10 blue stamps.\nWhat color are the stamps?", "gold": "blue"}
+{"id": "h7-0466", "family": "comprehension.has_count", "prompt": "Read: Noah has 10 blue stamps.\nHow many stamps does Noah have?", "gold": "10"}
+{"id": "h7-0467", "family": "comprehension.passage_industry", "prompt": "Read the passage:\n\n> Brookhaven was founded in 1901. For most of its history the main industry was farming, but today about 41% of residents work in mining. The population is currently 23,641.\n\nWhat was the main industry of Brookhaven historically?", "gold": "farming"}
+{"id": "h7-0468", "family": "comprehension.passage_majority", "prompt": "Read the passage:\n\n> Brookhaven was founded in 1901. For most of its history the main industry was farming, but today about 41% of residents work in mining. The population is currently 23,641.\n\nDoes a majority of residents work in mining? Answer Yes or No.", "gold": "No"}
+{"id": "h7-0469", "family": "comprehension.passage_double", "prompt": "Read the passage:\n\n> Brookhaven was founded in 1901. For most of its history the main industry was farming, but today about 41% of residents work in mining. The population is currently 23,641.\n\nIf the population of Brookhaven doubled, what would it be?", "gold": "47,282"}
+{"id": "h7-0470", "family": "comprehension.passage_years", "prompt": "Read the passage:\n\n> Brookhaven was founded in 1901. For most of its history the main industry was farming, but today about 41% of residents work in mining. The population is currently 23,641.\n\nHow many years passed between the founding of Brookhaven and the year 1962?", "gold": "61"}
+{"id": "h7-0471", "family": "comprehension.transfer", "prompt": "Read: Chen had 11 coins. Ravi already had 2. Chen gave 5 to Ravi. Then Ravi found 4 more.\nHow many coins does Ravi have now?", "gold": "11"}
+{"id": "h7-0472", "family": "comprehension.has_color", "prompt": "Read: Sam has 5 green coins.\nWhat color are the coins?", "gold": "green"}
+{"id": "h7-0473", "family": "comprehension.has_count", "prompt": "Read: Sam has 5 green coins.\nHow many coins does Sam have?", "gold": "5"}
+{"id": "h7-0474", "family": "comprehension.passage_industry", "prompt": "Read the passage:\n\n> Pinecrest was founded in 1953. For most of its history the main industry was shipping, but today about 38% of residents work in farming. The population is currently 82,722.\n\nWhat was the main industry of Pinecrest historically?", "gold": "shipping"}
+{"id": "h7-0475", "family": "comprehension.passage_majority", "prompt": "Read the passage:\n\n> Pinecrest was founded in 1953. For most of its history the main industry was shipping, but today about 38% of residents work in farming. The population is currently 82,722.\n\nDoes a majority of residents work in farming? Answer Yes or No.", "gold": "No"}
+{"id": "h7-0476", "family": "comprehension.passage_double", "prompt": "Read the passage:\n\n> Pinecrest was founded in 1953. For most of its history the main industry was shipping, but today about 38% of residents work in farming. The population is currently 82,722.\n\nIf the population of Pinecrest doubled, what would it be?", "gold": "165,444"}
+{"id": "h7-0477", "family": "comprehension.passage_years", "prompt": "Read the passage:\n\n> Pinecrest was founded in 1953. For most of its history the main industry was shipping, but today about 38% of residents work in farming. The population is currently 82,722.\n\nHow many years passed between the founding of Pinecrest and the year 2087?", "gold": "134"}
+{"id": "h7-0478", "family": "comprehension.transfer", "prompt": "Read: Omar had 4 marbles. Ravi already had 3. Omar gave 1 to Ravi. Then Ravi found 3 more.\nHow many marbles does Omar have now?", "gold": "3"}
+{"id": "h7-0479", "family": "comprehension.has_color", "prompt": "Read: Hana has 11 yellow marbles.\nWhat color are the marbles?", "gold": "yellow"}
+{"id": "h7-0480", "family": "comprehension.has_count", "prompt": "Read: Hana has 11 yellow marbles.\nHow many marbles does Hana have?", "gold": "11"}
+{"id": "h7-0481", "family": "comprehension.passage_industry", "prompt": "Read the passage:\n\n> Willowby was founded in 1785. For most of its history the main industry was banking, but today about 19% of residents work in mining. The population is currently 71,562.\n\nWhat was the main industry of Willowby historically?", "gold": "banking"}
+{"id": "h7-0482", "family": "comprehension.passage_majority", "prompt": "Read the passage:\n\n> Willowby was founded in 1785. For most of its history the main industry was banking, but today about 19% of residents work in mining. The population is currently 71,562.\n\nDoes a majority of residents work in mining? Answer Yes or No.", "gold": "No"}
+{"id": "h7-0483", "family": "comprehension.passage_double", "prompt": "Read the passage:\n\n> Willowby was founded in 1785. For most of its history the main industry was banking, but today about 19% of residents work in mining. The population is currently 71,562.\n\nIf the population of Willowby doubled, what would it be?", "gold": "143,124"}
+{"id": "h7-0484", "family": "comprehension.passage_years", "prompt": "Read the passage:\n\n> Willowby was founded in 1785. For most of its history the main industry was banking, but today about 19% of residents work in mining. The population is currently 71,562.\n\nHow many years passed between the founding of Willowby and the year 1802?", "gold": "17"}
+{"id": "h7-0485", "family": "comprehension.transfer", "prompt": "Read: Hana had 20 cards. Ravi already had 8. Hana gave 18 to Ravi. Then Ravi found 5 more.\nHow many cards does Hana have now?", "gold": "2"}
+{"id": "h7-0486", "family": "comprehension.has_color", "prompt": "Read: Zoe has 12 pink cards.\nWhat color are the cards?", "gold": "pink"}
+{"id": "h7-0487", "family": "comprehension.has_count", "prompt": "Read: Zoe has 12 pink cards.\nHow many cards does Zoe have?", "gold": "12"}
+{"id": "h7-0488", "family": "comprehension.passage_industry", "prompt": "Read the passage:\n\n> Willowby was founded in 1838. For most of its history the main industry was fishing, but today about 78% of residents work in shipping. The population is currently 21,162.\n\nWhat was the main industry of Willowby historically?", "gold": "fishing"}
+{"id": "h7-0489", "family": "comprehension.passage_majority", "prompt": "Read the passage:\n\n> Willowby was founded in 1838. For most of its history the main industry was fishing, but today about 78% of residents work in shipping. The population is currently 21,162.\n\nDoes a majority of residents work in shipping? Answer Yes or No.", "gold": "Yes"}
+{"id": "h7-0490", "family": "comprehension.passage_double", "prompt": "Read the passage:\n\n> Willowby was founded in 1838. For most of its history the main industry was fishing, but today about 78% of residents work in shipping. The population is currently 21,162.\n\nIf the population of Willowby doubled, what would it be?", "gold": "42,324"}
+{"id": "h7-0491", "family": "comprehension.passage_years", "prompt": "Read the passage:\n\n> Willowby was founded in 1838. For most of its history the main industry was fishing, but today about 78% of residents work in shipping. The population is currently 21,162.\n\nHow many years passed between the founding of Willowby and the year 1935?", "gold": "97"}
+{"id": "h7-0492", "family": "comprehension.transfer", "prompt": "Read: Ravi had 10 cards. Chen already had 2. Ravi gave 9 to Chen. Then Chen found 5 more.\nHow many cards does Ravi have now?", "gold": "1"}
+{"id": "h7-0493", "family": "comprehension.has_color", "prompt": "Read: Zoe has 5 yellow cards.\nWhat color are the cards?", "gold": "yellow"}
+{"id": "h7-0494", "family": "comprehension.has_count", "prompt": "Read: Zoe has 5 yellow cards.\nHow many cards does Zoe have?", "gold": "5"}
+{"id": "h7-0495", "family": "comprehension.passage_industry", "prompt": "Read the passage:\n\n> Redhollow was founded in 1667. For most of its history the main industry was logging, but today about 33% of residents work in tourism. The population is currently 21,577.\n\nWhat was the main industry of Redhollow historically?", "gold": "logging"}
+{"id": "h7-0496", "family": "comprehension.passage_majority", "prompt": "Read the passage:\n\n> Redhollow was founded in 1667. For most of its history the main industry was logging, but today about 33% of residents work in tourism. The population is currently 21,577.\n\nDoes a majority of residents work in tourism? Answer Yes or No.", "gold": "No"}
+{"id": "h7-0497", "family": "comprehension.passage_double", "prompt": "Read the passage:\n\n> Redhollow was founded in 1667. For most of its history the main industry was logging, but today about 33% of residents work in tourism. The population is currently 21,577.\n\nIf the population of Redhollow doubled, what would it be?", "gold": "43,154"}
+{"id": "h7-0498", "family": "comprehension.passage_years", "prompt": "Read the passage:\n\n> Redhollow was founded in 1667. For most of its history the main industry was logging, but today about 33% of residents work in tourism. The population is currently 21,577.\n\nHow many years passed between the founding of Redhollow and the year 1746?", "gold": "79"}
+{"id": "h7-0499", "family": "comprehension.transfer", "prompt": "Read: Mateo had 16 stickers. Hana already had 8. Mateo gave 11 to Hana. Then Hana found 0 more.\nHow many stickers does Mateo have now?", "gold": "5"}
+{"id": "h7-0500", "family": "comprehension.has_color", "prompt": "Read: Sam has 10 purple stickers.\nWhat color are the stickers?", "gold": "purple"}
+{"id": "h7-0501", "family": "comprehension.has_count", "prompt": "Read: Sam has 10 purple stickers.\nHow many stickers does Sam have?", "gold": "10"}
+{"id": "h7-0502", "family": "comprehension.passage_industry", "prompt": "Read the passage:\n\n> Maplewood was founded in 1651. For most of its history the main industry was tourism, but today about 77% of residents work in manufacturing. The population is currently 48,525.\n\nWhat was the main industry of Maplewood historically?", "gold": "tourism"}
+{"id": "h7-0503", "family": "comprehension.passage_majority", "prompt": "Read the passage:\n\n> Maplewood was founded in 1651. For most of its history the main industry was tourism, but today about 77% of residents work in manufacturing. The population is currently 48,525.\n\nDoes a majority of residents work in manufacturing? Answer Yes or No.", "gold": "Yes"}
+{"id": "h7-0504", "family": "comprehension.passage_double", "prompt": "Read the passage:\n\n> Maplewood was founded in 1651. For most of its history the main industry was tourism, but today about 77% of residents work in manufacturing. The population is currently 48,525.\n\nIf the population of Maplewood doubled, what would it be?", "gold": "97,050"}
+{"id": "h7-0505", "family": "comprehension.passage_years", "prompt": "Read the passage:\n\n> Maplewood was founded in 1651. For most of its history the main industry was tourism, but today about 77% of residents work in manufacturing. The population is currently 48,525.\n\nHow many years passed between the founding of Maplewood and the year 1733?", "gold": "82"}
+{"id": "h7-0506", "family": "comprehension.transfer", "prompt": "Read: Chen had 20 marbles. Priya already had 3. Chen gave 13 to Priya. Then Priya found 4 more.\nHow many marbles does Priya have now?", "gold": "20"}
+{"id": "h7-0507", "family": "comprehension.has_color", "prompt": "Read: Mateo has 4 green marbles.\nWhat color are the marbles?", "gold": "green"}
+{"id": "h7-0508", "family": "comprehension.has_count", "prompt": "Read: Mateo has 4 green marbles.\nHow many marbles does Mateo have?", "gold": "4"}
+{"id": "h7-0509", "family": "comprehension.passage_industry", "prompt": "Read the passage:\n\n> Willowby was founded in 1731. For most of its history the main industry was textiles, but today about 22% of residents work in shipping. The population is currently 3,849.\n\nWhat was the main industry of Willowby historically?", "gold": "textiles"}
+{"id": "h7-0510", "family": "comprehension.passage_majority", "prompt": "Read the passage:\n\n> Willowby was founded in 1731. For most of its history the main industry was textiles, but today about 22% of residents work in shipping. The population is currently 3,849.\n\nDoes a majority of residents work in shipping? Answer Yes or No.", "gold": "No"}
+{"id": "h7-0511", "family": "comprehension.passage_double", "prompt": "Read the passage:\n\n> Willowby was founded in 1731. For most of its history the main industry was textiles, but today about 22% of residents work in shipping. The population is currently 3,849.\n\nIf the population of Willowby doubled, what would it be?", "gold": "7,698"}
+{"id": "h7-0512", "family": "comprehension.passage_years", "prompt": "Read the passage:\n\n> Willowby was founded in 1731. For most of its history the main industry was textiles, but today about 22% of residents work in shipping. The population is currently 3,849.\n\nHow many years passed between the founding of Willowby and the year 1798?", "gold": "67"}
+{"id": "h7-0513", "family": "comprehension.transfer", "prompt": "Read: Leo had 6 cards. Ana already had 1. Leo gave 5 to Ana. Then Ana found 1 more.\nHow many cards does Ana have now?", "gold": "7"}
+{"id": "h7-0514", "family": "comprehension.has_color", "prompt": "Read: Lily has 1 yellow cards.\nWhat color are the cards?", "gold": "yellow"}
+{"id": "h7-0515", "family": "comprehension.has_count", "prompt": "Read: Lily has 1 yellow cards.\nHow many cards does Lily have?", "gold": "1"}
+{"id": "h7-0516", "family": "comprehension.passage_industry", "prompt": "Read the passage:\n\n> Maplewood was founded in 1954. For most of its history the main industry was software, but today about 87% of residents work in logging. The population is currently 77,821.\n\nWhat was the main industry of Maplewood historically?", "gold": "software"}
+{"id": "h7-0517", "family": "comprehension.passage_majority", "prompt": "Read the passage:\n\n> Maplewood was founded in 1954. For most of its history the main industry was software, but today about 87% of residents work in logging. The population is currently 77,821.\n\nDoes a majority of residents work in logging? Answer Yes or No.", "gold": "Yes"}
+{"id": "h7-0518", "family": "comprehension.passage_double", "prompt": "Read the passage:\n\n> Maplewood was founded in 1954. For most of its history the main industry was software, but today about 87% of residents work in logging. The population is currently 77,821.\n\nIf the population of Maplewood doubled, what would it be?", "gold": "155,642"}
+{"id": "h7-0519", "family": "comprehension.passage_years", "prompt": "Read the passage:\n\n> Maplewood was founded in 1954. For most of its history the main industry was software, but today about 87% of residents work in logging. The population is currently 77,821.\n\nHow many years passed between the founding of Maplewood and the year 2072?", "gold": "118"}
+{"id": "h7-0520", "family": "comprehension.transfer", "prompt": "Read: Mateo had 10 cards. Priya already had 2. Mateo gave 0 to Priya. Then Priya found 0 more.\nHow many cards does Mateo have now?", "gold": "10"}
+{"id": "h7-0521", "family": "comprehension.has_color", "prompt": "Read: Priya has 7 red cards.\nWhat color are the cards?", "gold": "red"}
+{"id": "h7-0522", "family": "comprehension.has_count", "prompt": "Read: Priya has 7 red cards.\nHow many cards does Priya have?", "gold": "7"}
+{"id": "h7-0523", "family": "comprehension.passage_industry", "prompt": "Read the passage:\n\n> Ashford was founded in 1679. For most of its history the main industry was farming, but today about 18% of residents work in mining. The population is currently 3,618.\n\nWhat was the main industry of Ashford historically?", "gold": "farming"}
+{"id": "h7-0524", "family": "comprehension.passage_majority", "prompt": "Read the passage:\n\n> Ashford was founded in 1679. For most of its history the main industry was farming, but today about 18% of residents work in mining. The population is currently 3,618.\n\nDoes a majority of residents work in mining? Answer Yes or No.", "gold": "No"}
+{"id": "h7-0525", "family": "comprehension.passage_double", "prompt": "Read the passage:\n\n> Ashford was founded in 1679. For most of its history the main industry was farming, but today about 18% of residents work in mining. The population is currently 3,618.\n\nIf the population of Ashford doubled, what would it be?", "gold": "7,236"}
+{"id": "h7-0526", "family": "comprehension.passage_years", "prompt": "Read the passage:\n\n> Ashford was founded in 1679. For most of its history the main industry was farming, but today about 18% of residents work in mining. The population is currently 3,618.\n\nHow many years passed between the founding of Ashford and the year 1825?", "gold": "146"}
+{"id": "h7-0527", "family": "comprehension.transfer", "prompt": "Read: Hana had 16 shells. Omar already had 3. Hana gave 16 to Omar. Then Omar found 4 more.\nHow many shells does Omar have now?", "gold": "23"}
+{"id": "h7-0528", "family": "comprehension.has_color", "prompt": "Read: Mateo has 9 green shells.\nWhat color are the shells?", "gold": "green"}
+{"id": "h7-0529", "family": "comprehension.has_count", "prompt": "Read: Mateo has 9 green shells.\nHow many shells does Mateo have?", "gold": "9"}
+{"id": "h7-0530", "family": "comprehension.passage_industry", "prompt": "Read the passage:\n\n> Northgate was founded in 1970. For most of its history the main industry was manufacturing, but today about 11% of residents work in logging. The population is currently 96,936.\n\nWhat was the main industry of Northgate historically?", "gold": "manufacturing"}
+{"id": "h7-0531", "family": "comprehension.passage_majority", "prompt": "Read the passage:\n\n> Northgate was founded in 1970. For most of its history the main industry was manufacturing, but today about 11% of residents work in logging. The population is currently 96,936.\n\nDoes a majority of residents work in logging? Answer Yes or No.", "gold": "No"}
+{"id": "h7-0532", "family": "comprehension.passage_double", "prompt": "Read the passage:\n\n> Northgate was founded in 1970. For most of its history the main industry was manufacturing, but today about 11% of residents work in logging. The population is currently 96,936.\n\nIf the population of Northgate doubled, what would it be?", "gold": "193,872"}
+{"id": "h7-0533", "family": "comprehension.passage_years", "prompt": "Read the passage:\n\n> Northgate was founded in 1970. For most of its history the main industry was manufacturing, but today about 11% of residents work in logging. The population is currently 96,936.\n\nHow many years passed between the founding of Northgate and the year 2097?", "gold": "127"}
+{"id": "h7-0534", "family": "comprehension.transfer", "prompt": "Read: Leo had 15 apples. Priya already had 6. Leo gave 14 to Priya. Then Priya found 0 more.\nHow many apples does Priya have now?", "gold": "20"}
+{"id": "h7-0535", "family": "comprehension.has_color", "prompt": "Read: Ana has 2 purple apples.\nWhat color are the apples?", "gold": "purple"}
+{"id": "h7-0536", "family": "comprehension.has_count", "prompt": "Read: Ana has 2 purple apples.\nHow many apples does Ana have?", "gold": "2"}
+{"id": "h7-0537", "family": "comprehension.passage_industry", "prompt": "Read the passage:\n\n> Northgate was founded in 1713. For most of its history the main industry was farming, but today about 47% of residents work in tourism. The population is currently 93,109.\n\nWhat was the main industry of Northgate historically?", "gold": "farming"}
+{"id": "h7-0538", "family": "comprehension.passage_majority", "prompt": "Read the passage:\n\n> Northgate was founded in 1713. For most of its history the main industry was farming, but today about 47% of residents work in tourism. The population is currently 93,109.\n\nDoes a majority of residents work in tourism? Answer Yes or No.", "gold": "No"}
+{"id": "h7-0539", "family": "comprehension.passage_double", "prompt": "Read the passage:\n\n> Northgate was founded in 1713. For most of its history the main industry was farming, but today about 47% of residents work in tourism. The population is currently 93,109.\n\nIf the population of Northgate doubled, what would it be?", "gold": "186,218"}
+{"id": "h7-0540", "family": "comprehension.passage_years", "prompt": "Read the passage:\n\n> Northgate was founded in 1713. For most of its history the main industry was farming, but today about 47% of residents work in tourism. The population is currently 93,109.\n\nHow many years passed between the founding of Northgate and the year 1785?", "gold": "72"}
+{"id": "h7-0541", "family": "comprehension.transfer", "prompt": "Read: Leo had 23 cookies. Noah already had 8. Leo gave 21 to Noah. Then Noah found 3 more.\nHow many cookies does Noah have now?", "gold": "32"}
+{"id": "h7-0542", "family": "comprehension.has_color", "prompt": "Read: Zoe has 2 purple cookies.\nWhat color are the cookies?", "gold": "purple"}
+{"id": "h7-0543", "family": "comprehension.has_count", "prompt": "Read: Zoe has 2 purple cookies.\nHow many cookies does Zoe have?", "gold": "2"}
+{"id": "h7-0544", "family": "comprehension.passage_industry", "prompt": "Read the passage:\n\n> Pinecrest was founded in 1783. For most of its history the main industry was tourism, but today about 35% of residents work in farming. The population is currently 99,501.\n\nWhat was the main industry of Pinecrest historically?", "gold": "tourism"}
+{"id": "h7-0545", "family": "comprehension.passage_majority", "prompt": "Read the passage:\n\n> Pinecrest was founded in 1783. For most of its history the main industry was tourism, but today about 35% of residents work in farming. The population is currently 99,501.\n\nDoes a majority of residents work in farming? Answer Yes or No.", "gold": "No"}
+{"id": "h7-0546", "family": "comprehension.passage_double", "prompt": "Read the passage:\n\n> Pinecrest was founded in 1783. For most of its history the main industry was tourism, but today about 35% of residents work in farming. The population is currently 99,501.\n\nIf the population of Pinecrest doubled, what would it be?", "gold": "199,002"}
+{"id": "h7-0547", "family": "comprehension.passage_years", "prompt": "Read the passage:\n\n> Pinecrest was founded in 1783. For most of its history the main industry was tourism, but today about 35% of residents work in farming. The population is currently 99,501.\n\nHow many years passed between the founding of Pinecrest and the year 1839?", "gold": "56"}
+{"id": "h7-0548", "family": "comprehension.transfer", "prompt": "Read: Ana had 15 pencils. Ravi already had 5. Ana gave 7 to Ravi. Then Ravi found 3 more.\nHow many pencils does Ravi have now?", "gold": "15"}
+{"id": "h7-0549", "family": "comprehension.has_color", "prompt": "Read: Sam has 1 red pencils.\nWhat color are the pencils?", "gold": "red"}
+{"id": "h7-0550", "family": "comprehension.has_count", "prompt": "Read: Sam has 1 red pencils.\nHow many pencils does Sam have?", "gold": "1"}
+{"id": "h7-0551", "family": "comprehension.passage_industry", "prompt": "Read the passage:\n\n> Fernhill was founded in 1758. For most of its history the main industry was farming, but today about 55% of residents work in logging. The population is currently 83,608.\n\nWhat was the main industry of Fernhill historically?", "gold": "farming"}
+{"id": "h7-0552", "family": "comprehension.passage_majority", "prompt": "Read the passage:\n\n> Fernhill was founded in 1758. For most of its history the main industry was farming, but today about 55% of residents work in logging. The population is currently 83,608.\n\nDoes a majority of residents work in logging? Answer Yes or No.", "gold": "Yes"}
+{"id": "h7-0553", "family": "comprehension.passage_double", "prompt": "Read the passage:\n\n> Fernhill was founded in 1758. For most of its history the main industry was farming, but today about 55% of residents work in logging. The population is currently 83,608.\n\nIf the population of Fernhill doubled, what would it be?", "gold": "167,216"}
+{"id": "h7-0554", "family": "comprehension.passage_years", "prompt": "Read the passage:\n\n> Fernhill was founded in 1758. For most of its history the main industry was farming, but today about 55% of residents work in logging. The population is currently 83,608.\n\nHow many years passed between the founding of Fernhill and the year 1782?", "gold": "24"}
+{"id": "h7-0555", "family": "comprehension.transfer", "prompt": "Read: Mateo had 4 shells. Ana already had 0. Mateo gave 0 to Ana. Then Ana found 0 more.\nHow many shells does Mateo have now?", "gold": "4"}
+{"id": "h7-0556", "family": "comprehension.has_color", "prompt": "Read: Ravi has 12 green shells.\nWhat color are the shells?", "gold": "green"}
+{"id": "h7-0557", "family": "comprehension.has_count", "prompt": "Read: Ravi has 12 green shells.\nHow many shells does Ravi have?", "gold": "12"}
+{"id": "h7-0558", "family": "comprehension.passage_industry", "prompt": "Read the passage:\n\n> Maplewood was founded in 1720. For most of its history the main industry was tourism, but today about 93% of residents work in manufacturing. The population is currently 86,350.\n\nWhat was the main industry of Maplewood historically?", "gold": "tourism"}
+{"id": "h7-0559", "family": "comprehension.passage_majority", "prompt": "Read the passage:\n\n> Maplewood was founded in 1720. For most of its history the main industry was tourism, but today about 93% of residents work in manufacturing. The population is currently 86,350.\n\nDoes a majority of residents work in manufacturing? Answer Yes or No.", "gold": "Yes"}
+{"id": "h7-0560", "family": "comprehension.passage_double", "prompt": "Read the passage:\n\n> Maplewood was founded in 1720. For most of its history the main industry was tourism, but today about 93% of residents work in manufacturing. The population is currently 86,350.\n\nIf the population of Maplewood doubled, what would it be?", "gold": "172,700"}
+{"id": "h7-0561", "family": "comprehension.passage_years", "prompt": "Read the passage:\n\n> Maplewood was founded in 1720. For most of its history the main industry was tourism, but today about 93% of residents work in manufacturing. The population is currently 86,350.\n\nHow many years passed between the founding of Maplewood and the year 1735?", "gold": "15"}
+{"id": "h7-0562", "family": "comprehension.transfer", "prompt": "Read: Leo had 5 apples. Chen already had 9. Leo gave 2 to Chen. Then Chen found 1 more.\nHow many apples does Leo have now?", "gold": "3"}
+{"id": "h7-0563", "family": "comprehension.has_color", "prompt": "Read: Leo has 2 pink apples.\nWhat color are the apples?", "gold": "pink"}
+{"id": "h7-0564", "family": "comprehension.has_count", "prompt": "Read: Leo has 2 pink apples.\nHow many apples does Leo have?", "gold": "2"}
+{"id": "h7-0565", "family": "comprehension.passage_industry", "prompt": "Read the passage:\n\n> Cedar Falls was founded in 1707. For most of its history the main industry was farming, but today about 9% of residents work in fishing. The population is currently 6,512.\n\nWhat was the main industry of Cedar Falls historically?", "gold": "farming"}
+{"id": "h7-0566", "family": "comprehension.passage_majority", "prompt": "Read the passage:\n\n> Cedar Falls was founded in 1707. For most of its history the main industry was farming, but today about 9% of residents work in fishing. The population is currently 6,512.\n\nDoes a majority of residents work in fishing? Answer Yes or No.", "gold": "No"}
+{"id": "h7-0567", "family": "comprehension.passage_double", "prompt": "Read the passage:\n\n> Cedar Falls was founded in 1707. For most of its history the main industry was farming, but today about 9% of residents work in fishing. The population is currently 6,512.\n\nIf the population of Cedar Falls doubled, what would it be?", "gold": "13,024"}
+{"id": "h7-0568", "family": "comprehension.passage_years", "prompt": "Read the passage:\n\n> Cedar Falls was founded in 1707. For most of its history the main industry was farming, but today about 9% of residents work in fishing. The population is currently 6,512.\n\nHow many years passed between the founding of Cedar Falls and the year 1734?", "gold": "27"}
+{"id": "h7-0569", "family": "comprehension.transfer", "prompt": "Read: Hana had 18 cookies. Leo already had 1. Hana gave 4 to Leo. Then Leo found 0 more.\nHow many cookies does Hana have now?", "gold": "14"}
+{"id": "h7-0570", "family": "comprehension.has_color", "prompt": "Read: Zoe has 6 orange cookies.\nWhat color are the cookies?", "gold": "orange"}
+{"id": "h7-0571", "family": "comprehension.has_count", "prompt": "Read: Zoe has 6 orange cookies.\nHow many cookies does Zoe have?", "gold": "6"}
+{"id": "h7-0572", "family": "comprehension.passage_industry", "prompt": "Read the passage:\n\n> Fernhill was founded in 1829. For most of its history the main industry was fishing, but today about 37% of residents work in tourism. The population is currently 39,040.\n\nWhat was the main industry of Fernhill historically?", "gold": "fishing"}
+{"id": "h7-0573", "family": "comprehension.passage_majority", "prompt": "Read the passage:\n\n> Fernhill was founded in 1829. For most of its history the main industry was fishing, but today about 37% of residents work in tourism. The population is currently 39,040.\n\nDoes a majority of residents work in tourism? Answer Yes or No.", "gold": "No"}
+{"id": "h7-0574", "family": "comprehension.passage_double", "prompt": "Read the passage:\n\n> Fernhill was founded in 1829. For most of its history the main industry was fishing, but today about 37% of residents work in tourism. The population is currently 39,040.\n\nIf the population of Fernhill doubled, what would it be?", "gold": "78,080"}
+{"id": "h7-0575", "family": "comprehension.passage_years", "prompt": "Read the passage:\n\n> Fernhill was founded in 1829. For most of its history the main industry was fishing, but today about 37% of residents work in tourism. The population is currently 39,040.\n\nHow many years passed between the founding of Fernhill and the year 1846?", "gold": "17"}
+{"id": "h7-0576", "family": "comprehension.transfer", "prompt": "Read: Leo had 22 marbles. Ravi already had 8. Leo gave 15 to Ravi. Then Ravi found 6 more.\nHow many marbles does Ravi have now?", "gold": "29"}
+{"id": "h7-0577", "family": "comprehension.has_color", "prompt": "Read: Mateo has 7 red marbles.\nWhat color are the marbles?", "gold": "red"}
+{"id": "h7-0578", "family": "comprehension.has_count", "prompt": "Read: Mateo has 7 red marbles.\nHow many marbles does Mateo have?", "gold": "7"}
+{"id": "h7-0579", "family": "comprehension.passage_industry", "prompt": "Read the passage:\n\n> Maplewood was founded in 1700. For most of its history the main industry was banking, but today about 49% of residents work in textiles. The population is currently 63,465.\n\nWhat was the main industry of Maplewood historically?", "gold": "banking"}
+{"id": "h7-0580", "family": "comprehension.passage_majority", "prompt": "Read the passage:\n\n> Maplewood was founded in 1700. For most of its history the main industry was banking, but today about 49% of residents work in textiles. The population is currently 63,465.\n\nDoes a majority of residents work in textiles? Answer Yes or No.", "gold": "No"}
+{"id": "h7-0581", "family": "comprehension.passage_double", "prompt": "Read the passage:\n\n> Maplewood was founded in 1700. For most of its history the main industry was banking, but today about 49% of residents work in textiles. The population is currently 63,465.\n\nIf the population of Maplewood doubled, what would it be?", "gold": "126,930"}
+{"id": "h7-0582", "family": "comprehension.passage_years", "prompt": "Read the passage:\n\n> Maplewood was founded in 1700. For most of its history the main industry was banking, but today about 49% of residents work in textiles. The population is currently 63,465.\n\nHow many years passed between the founding of Maplewood and the year 1717?", "gold": "17"}
+{"id": "h7-0583", "family": "comprehension.transfer", "prompt": "Read: Priya had 25 pencils. Mateo already had 1. Priya gave 18 to Mateo. Then Mateo found 6 more.\nHow many pencils does Mateo have now?", "gold": "25"}
+{"id": "h7-0584", "family": "comprehension.has_color", "prompt": "Read: Ana has 1 pink pencils.\nWhat color are the pencils?", "gold": "pink"}
+{"id": "h7-0585", "family": "comprehension.has_count", "prompt": "Read: Ana has 1 pink pencils.\nHow many pencils does Ana have?", "gold": "1"}
+{"id": "h7-0586", "family": "comprehension.passage_industry", "prompt": "Read the passage:\n\n> Pinecrest was founded in 1677. For most of its history the main industry was farming, but today about 5% of residents work in logging. The population is currently 47,587.\n\nWhat was the main industry of Pinecrest historically?", "gold": "farming"}
+{"id": "h7-0587", "family": "comprehension.passage_majority", "prompt": "Read the passage:\n\n> Pinecrest was founded in 1677. For most of its history the main industry was farming, but today about 5% of residents work in logging. The population is currently 47,587.\n\nDoes a majority of residents work in logging? Answer Yes or No.", "gold": "No"}
+{"id": "h7-0588", "family": "comprehension.passage_double", "prompt": "Read the passage:\n\n> Pinecrest was founded in 1677. For most of its history the main industry was farming, but today about 5% of residents work in logging. The population is currently 47,587.\n\nIf the population of Pinecrest doubled, what would it be?", "gold": "95,174"}
+{"id": "h7-0589", "family": "comprehension.passage_years", "prompt": "Read the passage:\n\n> Pinecrest was founded in 1677. For most of its history the main industry was farming, but today about 5% of residents work in logging. The population is currently 47,587.\n\nHow many years passed between the founding of Pinecrest and the year 1807?", "gold": "130"}
+{"id": "h7-0590", "family": "comprehension.transfer", "prompt": "Read: Chen had 18 shells. Sam already had 9. Chen gave 11 to Sam. Then Sam found 6 more.\nHow many shells does Sam have now?", "gold": "26"}
+{"id": "h7-0591", "family": "comprehension.has_color", "prompt": "Read: Mateo has 5 green shells.\nWhat color are the shells?", "gold": "green"}
+{"id": "h7-0592", "family": "comprehension.has_count", "prompt": "Read: Mateo has 5 green shells.\nHow many shells does Mateo have?", "gold": "5"}
+{"id": "h7-0593", "family": "comprehension.passage_industry", "prompt": "Read the passage:\n\n> Cedar Falls was founded in 1734. For most of its history the main industry was farming, but today about 19% of residents work in software. The population is currently 85,431.\n\nWhat was the main industry of Cedar Falls historically?", "gold": "farming"}
+{"id": "h7-0594", "family": "comprehension.passage_majority", "prompt": "Read the passage:\n\n> Cedar Falls was founded in 1734. For most of its history the main industry was farming, but today about 19% of residents work in software. The population is currently 85,431.\n\nDoes a majority of residents work in software? Answer Yes or No.", "gold": "No"}
+{"id": "h7-0595", "family": "comprehension.passage_double", "prompt": "Read the passage:\n\n> Cedar Falls was founded in 1734. For most of its history the main industry was farming, but today about 19% of residents work in software. The population is currently 85,431.\n\nIf the population of Cedar Falls doubled, what would it be?", "gold": "170,862"}
+{"id": "h7-0596", "family": "comprehension.passage_years", "prompt": "Read the passage:\n\n> Cedar Falls was founded in 1734. For most of its history the main industry was farming, but today about 19% of residents work in software. The population is currently 85,431.\n\nHow many years passed between the founding of Cedar Falls and the year 1759?", "gold": "25"}
+{"id": "h7-0597", "family": "comprehension.transfer", "prompt": "Read: Sam had 23 books. Priya already had 5. Sam gave 11 to Priya. Then Priya found 0 more.\nHow many books does Priya have now?", "gold": "16"}
+{"id": "h7-0598", "family": "comprehension.has_color", "prompt": "Read: Lily has 7 blue books.\nWhat color are the books?", "gold": "blue"}
+{"id": "h7-0599", "family": "comprehension.has_count", "prompt": "Read: Lily has 7 blue books.\nHow many books does Lily have?", "gold": "7"}
+{"id": "h7-0601", "family": "english.plural", "prompt": "Write the plural of 'wolf'.", "gold": "wolves"}
+{"id": "h7-0603", "family": "english.plural", "prompt": "Write the plural of 'goose'.", "gold": "geese"}
+{"id": "h7-0604", "family": "english.plural", "prompt": "Write the plural of 'person'.", "gold": "people"}
+{"id": "h7-0606", "family": "english.plural", "prompt": "Write the plural of 'sheep'.", "gold": "sheep"}
+{"id": "h7-0607", "family": "english.plural", "prompt": "Write the plural of 'dish'.", "gold": "dishes"}
+{"id": "h7-0609", "family": "english.plural", "prompt": "Write the plural of 'potato'.", "gold": "potatoes"}
+{"id": "h7-0611", "family": "english.plural", "prompt": "Write the plural of 'woman'.", "gold": "women"}
+{"id": "h7-0612", "family": "english.plural", "prompt": "Write the plural of 'church'.", "gold": "churches"}
+{"id": "h7-0613", "family": "english.plural", "prompt": "Write the plural of 'knife'.", "gold": "knives"}
+{"id": "h7-0616", "family": "english.plural", "prompt": "Write the plural of 'day'.", "gold": "days"}
+{"id": "h7-0618", "family": "english.plural", "prompt": "Write the plural of 'baby'.", "gold": "babies"}
+{"id": "h7-0619", "family": "english.plural", "prompt": "Write the plural of 'ox'.", "gold": "oxen"}
+{"id": "h7-0620", "family": "english.past_tense", "prompt": "Write the past tense of 'teach'.", "gold": "taught"}
+{"id": "h7-0621", "family": "english.past_tense", "prompt": "Write the past tense of 'grow'.", "gold": "grew"}
+{"id": "h7-0622", "family": "english.past_tense", "prompt": "Write the past tense of 'know'.", "gold": "knew"}
+{"id": "h7-0623", "family": "english.past_tense", "prompt": "Write the past tense of 'carry'.", "gold": "carried"}
+{"id": "h7-0625", "family": "english.past_tense", "prompt": "Write the past tense of 'hope'.", "gold": "hoped"}
+{"id": "h7-0627", "family": "english.past_tense", "prompt": "Write the past tense of 'play'.", "gold": "played"}
+{"id": "h7-0628", "family": "english.past_tense", "prompt": "Write the past tense of 'think'.", "gold": "thought"}
+{"id": "h7-0629", "family": "english.past_tense", "prompt": "Write the past tense of 'walk'.", "gold": "walked"}
+{"id": "h7-0630", "family": "english.past_tense", "prompt": "Write the past tense of 'tell'.", "gold": "told"}
+{"id": "h7-0631", "family": "english.past_tense", "prompt": "Write the past tense of 'catch'.", "gold": "caught"}
+{"id": "h7-0632", "family": "english.past_tense", "prompt": "Write the past tense of 'make'.", "gold": "made"}
+{"id": "h7-0634", "family": "english.past_tense", "prompt": "Write the past tense of 'fly'.", "gold": "flew"}
+{"id": "h7-0635", "family": "english.past_tense", "prompt": "Write the past tense of 'bring'.", "gold": "brought"}
+{"id": "h7-0637", "family": "english.past_tense", "prompt": "Write the past tense of 'plan'.", "gold": "planned"}
+{"id": "h7-0638", "family": "english.past_tense", "prompt": "Write the past tense of 'sing'.", "gold": "sang"}
+{"id": "h7-0639", "family": "english.past_tense", "prompt": "Write the past tense of 'drink'.", "gold": "drank"}
+{"id": "h7-0641", "family": "english.past_tense", "prompt": "Write the past tense of 'buy'.", "gold": "bought"}
+{"id": "h7-0643", "family": "english.past_tense", "prompt": "Write the past tense of 'stop'.", "gold": "stopped"}
+{"id": "h7-0646", "family": "english.opposite", "prompt": "What is the opposite of 'wet'?", "gold": "dry"}
+{"id": "h7-0649", "family": "english.opposite", "prompt": "What is the opposite of 'young'?", "gold": "old"}
+{"id": "h7-0651", "family": "english.opposite", "prompt": "What is the opposite of 'love'?", "gold": "hate"}
+{"id": "h7-0653", "family": "english.opposite", "prompt": "What is the opposite of 'good'?", "gold": "bad"}
+{"id": "h7-0656", "family": "english.opposite", "prompt": "What is the opposite of 'rich'?", "gold": "poor"}
+{"id": "h7-0657", "family": "english.opposite", "prompt": "What is the opposite of 'light'?", "gold": "dark"}
+{"id": "h7-0661", "family": "english.synonym", "prompt": "Give a synonym for 'small'.", "gold": "little", "accept": ["little", "tiny", "minor"]}
+{"id": "h7-0662", "family": "english.synonym", "prompt": "Give a synonym for 'fast'.", "gold": "quick", "accept": ["quick", "rapid", "speedy", "swift"]}
+{"id": "h7-0663", "family": "english.synonym", "prompt": "Give a synonym for 'happy'.", "gold": "glad", "accept": ["glad", "joyful", "cheerful", "content", "pleased"]}
+{"id": "h7-0666", "family": "english.synonym", "prompt": "Give a synonym for 'buy'.", "gold": "purchase", "accept": ["purchase"]}
+{"id": "h7-0669", "family": "english.synonym", "prompt": "Give a synonym for 'scared'.", "gold": "afraid", "accept": ["afraid", "frightened", "fearful", "terrified"]}
+{"id": "h7-0670", "family": "english.define", "prompt": "Define the word 'eloquent'.", "gold": null, "contains": ["fluent", "persuasive", "well-spoken", "expressive"]}
+{"id": "h7-0671", "family": "english.define", "prompt": "Define the word 'frugal'.", "gold": null, "contains": ["thrift", "careful with money", "economical", "sparing"]}
+{"id": "h7-0672", "family": "english.define", "prompt": "Define the word 'lucid'.", "gold": null, "contains": ["clear", "easy to understand"]}
+{"id": "h7-0673", "family": "english.define", "prompt": "Define the word 'obsolete'.", "gold": null, "contains": ["no longer", "outdated", "out of date"]}
+{"id": "h7-0674", "family": "english.define", "prompt": "Define the word 'tenacious'.", "gold": null, "contains": ["persistent", "determined", "holding", "stubborn"]}
+{"id": "h7-0675", "family": "english.define", "prompt": "Define the word 'trivial'.", "gold": null, "contains": ["unimportant", "little value", "insignificant", "small importance"]}
+{"id": "h7-0676", "family": "english.define", "prompt": "Define the word 'vivid'.", "gold": null, "contains": ["bright", "intense", "clear", "lifelike"]}
+{"id": "h7-0677", "family": "english.define", "prompt": "Define the word 'gregarious'.", "gold": null, "contains": ["sociable", "social", "company"]}
+{"id": "h7-0678", "family": "english.define", "prompt": "Define the word 'scarce'.", "gold": null, "contains": ["rare", "short supply", "not enough", "insufficient"]}
+{"id": "h7-0679", "family": "english.define", "prompt": "Define the word 'abundant'.", "gold": null, "contains": ["plentiful", "plenty", "large quantity", "more than enough"]}
+{"id": "h7-0680", "family": "english.first_letter", "prompt": "Which letter does the word 'table' start with?", "gold": "T"}
+{"id": "h7-0681", "family": "english.first_letter", "prompt": "Which letter does the word 'umbrella' start with?", "gold": "U"}
+{"id": "h7-0682", "family": "english.first_letter", "prompt": "Which letter does the word 'giraffe' start with?", "gold": "G"}
+{"id": "h7-0683", "family": "english.first_letter", "prompt": "Which letter does the word 'zebra' start with?", "gold": "Z"}
+{"id": "h7-0684", "family": "english.first_letter", "prompt": "Which letter does the word 'kite' start with?", "gold": "K"}
+{"id": "h7-0685", "family": "english.first_letter", "prompt": "Which letter does the word 'orange' start with?", "gold": "O"}
+{"id": "h7-0686", "family": "english.first_letter", "prompt": "Which letter does the word 'window' start with?", "gold": "W"}
+{"id": "h7-0687", "family": "english.first_letter", "prompt": "Which letter does the word 'yarn' start with?", "gold": "Y"}
+{"id": "h7-0688", "family": "english.grammar", "prompt": "Correct the grammar: \"Their late again.\"", "gold": "They're late again."}
+{"id": "h7-0689", "family": "english.grammar", "prompt": "Correct the grammar: \"Their going home now.\"", "gold": "They're going home now."}
+{"id": "h7-0690", "family": "english.grammar", "prompt": "Correct the grammar: \"He don't know the answer.\"", "gold": "He doesn't know the answer."}
+{"id": "h7-0691", "family": "english.grammar", "prompt": "Correct the grammar: \"It don't matter.\"", "gold": "It doesn't matter."}
+{"id": "h7-0692", "family": "english.grammar", "prompt": "Correct the grammar: \"Between you and I, this is hard.\"", "gold": "Between you and me, this is hard."}
+{"id": "h7-0693", "family": "english.grammar", "prompt": "Correct the grammar: \"Less cars passed than yesterday.\"", "gold": "Fewer cars passed than yesterday."}
+{"id": "h7-0694", "family": "english.grammar", "prompt": "Correct the grammar: \"Me and her goes to school.\"", "gold": "She and I go to school."}
+{"id": "h7-0695", "family": "english.grammar", "prompt": "Correct the grammar: \"Neither of the boys are ready.\"", "gold": "Neither of the boys is ready."}
+{"id": "h7-0696", "family": "english.grammar", "prompt": "Correct the grammar: \"Neither of the plans are good.\"", "gold": "Neither of the plans is good."}
+{"id": "h7-0697", "family": "english.grammar", "prompt": "Correct the grammar: \"Less students came today.\"", "gold": "Fewer students came today."}
+{"id": "h7-0698", "family": "english.choose_word", "prompt": "Choose the correct word: I think ___ going to win.\nOptions: their, there, they're", "gold": "they're"}
+{"id": "h7-0699", "family": "english.choose_word", "prompt": "Choose the correct word: Is this ___ book?\nOptions: your, you're, yore", "gold": "your"}
+{"id": "h7-0700", "family": "english.choose_word", "prompt": "Choose the correct word: The cat licked ___ paw.\nOptions: its, it's, its'", "gold": "its"}
+{"id": "h7-0701", "family": "english.choose_word", "prompt": "Choose the correct word: She is taller ___ me.\nOptions: then, than, that", "gold": "than"}
+{"id": "h7-0702", "family": "english.choose_word", "prompt": "Choose the correct word: Are you coming ___?\nOptions: to, too, two", "gold": "too"}
+{"id": "h7-0703", "family": "english.choose_word", "prompt": "Choose the correct word: ___ car is parked outside.\nOptions: Their, There, They're", "gold": "Their"}
+{"id": "h7-0704", "family": "english.choose_word", "prompt": "Choose the correct word: I hope ___ not late.\nOptions: your, you're, yore", "gold": "you're"}
+{"id": "h7-0705", "family": "coding.write_seen", "prompt": "Write a Python function `is_even(n)` that returns True if n is even.", "gold": null, "function": "is_even", "tests": "assert is_even(4) and not is_even(7) and is_even(0)"}
+{"id": "h7-0706", "family": "coding.write_seen", "prompt": "Write a Python function `reverse_string(s)` that reverses a string.", "gold": null, "function": "reverse_string", "tests": "assert reverse_string('abc')=='cba' and reverse_string('')==''"}
+{"id": "h7-0707", "family": "coding.write_seen", "prompt": "Write a Python function `factorial(n)`.", "gold": null, "function": "factorial", "tests": "assert factorial(0)==1 and factorial(5)==120"}
+{"id": "h7-0708", "family": "coding.write_seen", "prompt": "Write a Python function `is_prime(n)`.", "gold": null, "function": "is_prime", "tests": "assert is_prime(2) and is_prime(13) and not is_prime(1) and not is_prime(15)"}
+{"id": "h7-0709", "family": "coding.write_seen", "prompt": "Write a Python function `fibonacci(n)` returning the nth Fibonacci number.", "gold": null, "function": "fibonacci", "tests": "assert [fibonacci(i) for i in range(8)]==[0,1,1,2,3,5,8,13]"}
+{"id": "h7-0710", "family": "coding.write_seen", "prompt": "Write a Python function `count_vowels(s)` that counts the vowels in a string.", "gold": null, "function": "count_vowels", "tests": "assert count_vowels('Education')==5 and count_vowels('xyz')==0"}
+{"id": "h7-0711", "family": "coding.write_seen", "prompt": "Write a Python function `is_palindrome(s)` that ignores case.", "gold": null, "function": "is_palindrome", "tests": "assert is_palindrome('Level') and not is_palindrome('abc')"}
+{"id": "h7-0712", "family": "coding.write_seen", "prompt": "Write a Python function `largest(nums)` that returns the biggest number in a list.", "gold": null, "function": "largest", "tests": "assert largest([3,9,2])==9 and largest([-5,-2])==-2"}
+{"id": "h7-0713", "family": "coding.write_seen", "prompt": "Write a Python function `word_count(text)` returning a dict of word frequencies.", "gold": null, "function": "word_count", "tests": "assert word_count('a b a')=={'a':2,'b':1}"}
+{"id": "h7-0714", "family": "coding.write_seen", "prompt": "Write a Python function `two_sum(nums, target)` returning the indices of two numbers that add up to target.", "gold": null, "function": "two_sum", "tests": "assert sorted(two_sum([2,7,11,15],9))==[0,1]"}
+{"id": "h7-0715", "family": "coding.write_unseen", "prompt": "Write a Python function `square(n)` that returns n squared.", "gold": null, "function": "square", "tests": "assert square(7)==49 and square(-3)==9"}
+{"id": "h7-0716", "family": "coding.write_unseen", "prompt": "Write a Python function `sum_list(nums)` that returns the sum of a list of numbers.", "gold": null, "function": "sum_list", "tests": "assert sum_list([1,2,3])==6 and sum_list([])==0"}
+{"id": "h7-0717", "family": "coding.write_unseen", "prompt": "Write a Python function `celsius_to_fahrenheit(c)` that converts Celsius to Fahrenheit.", "gold": null, "function": "celsius_to_fahrenheit", "tests": "assert celsius_to_fahrenheit(100)==212 and celsius_to_fahrenheit(0)==32"}
+{"id": "h7-0718", "family": "coding.write_unseen", "prompt": "Write a Python function `gcd(a, b)` that returns the greatest common divisor.", "gold": null, "function": "gcd", "tests": "assert gcd(12,18)==6 and gcd(7,3)==1"}
+{"id": "h7-0719", "family": "coding.write_unseen", "prompt": "Write a Python function `is_leap_year(year)` that returns True for leap years.", "gold": null, "function": "is_leap_year", "tests": "assert is_leap_year(2024) and not is_leap_year(1900) and is_leap_year(2000)"}
+{"id": "h7-0720", "family": "coding.write_unseen", "prompt": "Write a Python function `second_largest(nums)` that returns the second largest distinct number.", "gold": null, "function": "second_largest", "tests": "assert second_largest([4,9,1,9,7])==7"}
+{"id": "h7-0721", "family": "coding.write_unseen", "prompt": "Write a Python function `capitalize_words(text)` that capitalizes the first letter of every word.", "gold": null, "function": "capitalize_words", "tests": "assert capitalize_words('hello big world')=='Hello Big World'"}
+{"id": "h7-0722", "family": "coding.write_unseen", "prompt": "Write a Python function `remove_duplicates(items)` that removes duplicates but keeps the original order.", "gold": null, "function": "remove_duplicates", "tests": "assert remove_duplicates([3,1,3,2,1])==[3,1,2]"}
+{"id": "h7-0723", "family": "coding.program_output", "prompt": "What does this Python program print?\n\n```python\nprint([x**2 for x in range(17) if x % 5 == 0])\n```", "gold": "[0, 25, 100, 225]"}
+{"id": "h7-0724", "family": "coding.pattern", "prompt": "What number comes next? 18, 23, 28, 33, ?", "gold": "38"}
+{"id": "h7-0726", "family": "coding.pattern", "prompt": "What comes next in the pattern?\n🔺 🟢 🟦 🔺 🟢 🟦 🔺 🟢 🟦 🔺 ?", "gold": "🟢"}
+{"id": "h7-0727", "family": "coding.program_output", "prompt": "What does this Python program print?\n\n```python\nprint([x**2 for x in range(24) if x % 5 == 0])\n```", "gold": "[0, 25, 100, 225, 400]"}
+{"id": "h7-0728", "family": "coding.pattern", "prompt": "What number comes next? 2, 6, 10, 14, 18, ?", "gold": "22"}
+{"id": "h7-0729", "family": "coding.program_output", "prompt": "What does this Python program print?\n\n```python\ns = 'planet'\nprint(s.upper())\nprint(len(s))\n```", "gold": "PLANET\n6"}
+{"id": "h7-0730", "family": "coding.pattern", "prompt": "What number comes next? 16, 25, 34, 43, 52, 61, ?", "gold": "70"}
+{"id": "h7-0732", "family": "coding.pattern", "prompt": "What comes next in the pattern?\n❤️ 🟦 ❤️ 🟦 ❤️ 🟦 ❤️ ?", "gold": "🟦"}
+{"id": "h7-0733", "family": "coding.program_output", "prompt": "What does this Python program print?\n\n```python\nfor i in range(5):\n    print(i * 8)\n```", "gold": "0\n8\n16\n24\n32"}
+{"id": "h7-0734", "family": "coding.pattern", "prompt": "What number comes next? 7, 16, 25, 34, ?", "gold": "43"}
+{"id": "h7-0735", "family": "coding.program_output", "prompt": "What does this Python program print?\n\n```python\nx = 4\ny = 6\nprint(x + y * 8)\n```", "gold": "52"}
+{"id": "h7-0736", "family": "coding.pattern", "prompt": "What number comes next? 2, 11, 20, 29, 38, 47, ?", "gold": "56"}
+{"id": "h7-0737", "family": "coding.program_output", "prompt": "What does this Python program print?\n\n```python\nprint([x**2 for x in range(18) if x % 2 == 0])\n```", "gold": "[0, 4, 16, 36, 64, 100, 144, 196, 256]"}
+{"id": "h7-0738", "family": "coding.pattern", "prompt": "What number comes next? 32, 35, 38, 41, ?", "gold": "44"}
+{"id": "h7-0739", "family": "coding.program_output", "prompt": "What does this Python program print?\n\n```python\nprint(sum(range(39)))\n```", "gold": "741"}
+{"id": "h7-0740", "family": "coding.pattern", "prompt": "What number comes next? 13, 20, 27, 34, ?", "gold": "41"}
+{"id": "h7-0742", "family": "coding.pattern", "prompt": "What comes next in the pattern?\n❤️ 🔺 🔺 ❤️ 🔺 🔺 ❤️ 🔺 🔺 ?", "gold": "❤️"}
+{"id": "h7-0743", "family": "coding.program_output", "prompt": "What does this Python program print?\n\n```python\nx = 9\ny = 5\nprint(x + y * 4)\n```", "gold": "29"}
+{"id": "h7-0744", "family": "coding.pattern", "prompt": "What number comes next? 8, 15, 22, 29, 36, 43, ?", "gold": "50"}
+{"id": "h7-0745", "family": "coding.program_output", "prompt": "What does this Python program print?\n\n```python\nfor i in range(4):\n    print(i * 6)\n```", "gold": "0\n6\n12\n18"}
+{"id": "h7-0746", "family": "coding.pattern", "prompt": "What number comes next? 4, 6, 8, 10, ?", "gold": "12"}
+{"id": "h7-0747", "family": "coding.program_output", "prompt": "What does this Python program print?\n\n```python\nx = 8\ny = 7\nprint(x + y * 6)\n```", "gold": "50"}
+{"id": "h7-0748", "family": "coding.pattern", "prompt": "What number comes next? 20, 29, 38, 47, 56, 65, ?", "gold": "74"}
+{"id": "h7-0750", "family": "coding.pattern", "prompt": "What number comes next? 9, 12, 15, 18, 21, 24, ?", "gold": "27"}
+{"id": "h7-0751", "family": "coding.program_output", "prompt": "What does this Python program print?\n\n```python\nprint([x**2 for x in range(23) if x % 5 == 0])\n```", "gold": "[0, 25, 100, 225, 400]"}
+{"id": "h7-0752", "family": "coding.pattern", "prompt": "What comes next in the pattern?\n⭐ ❤️ 🌙 ⭐ ❤️ 🌙 ⭐ ❤️ 🌙 ⭐ ?", "gold": "❤️"}
+{"id": "h7-0753", "family": "coding.program_output", "prompt": "What does this Python program print?\n\n```python\nprint(sum(range(40)))\n```", "gold": "780"}
+{"id": "h7-0754", "family": "coding.pattern", "prompt": "What comes next in the pattern?\n🔺 🌙 🌙 🔺 🌙 🌙 🔺 🌙 🌙 🔺 ?", "gold": "🌙"}
+{"id": "h7-0755", "family": "coding.program_output", "prompt": "What does this Python program print?\n\n```python\nprint(sum(range(32)))\n```", "gold": "496"}
+{"id": "h7-0756", "family": "coding.pattern", "prompt": "What comes next in the pattern?\n🔺 🟢 🟢 🔺 🟢 🟢 🔺 🟢 ?", "gold": "🟢"}
+{"id": "h7-0757", "family": "coding.program_output", "prompt": "What does this Python program print?\n\n```python\nprint(sum(range(25)))\n```", "gold": "300"}
+{"id": "h7-0758", "family": "coding.pattern", "prompt": "What number comes next? 28, 31, 34, 37, 40, 43, ?", "gold": "46"}
+{"id": "h7-0759", "family": "coding.program_output", "prompt": "What does this Python program print?\n\n```python\nprint(sum(range(14)))\n```", "gold": "91"}
+{"id": "h7-0761", "family": "coding.program_output", "prompt": "What does this Python program print?\n\n```python\ns = 'garden'\nprint(s.upper())\nprint(len(s))\n```", "gold": "GARDEN\n6"}
+{"id": "h7-0762", "family": "coding.pattern", "prompt": "What comes next in the pattern?\n🟢 🟢 ❤️ 🟢 🟢 ❤️ 🟢 🟢 ❤️ ?", "gold": "🟢"}
+{"id": "h7-0763", "family": "coding.program_output", "prompt": "What does this Python program print?\n\n```python\nprint(sum(range(11)))\n```", "gold": "55"}
+{"id": "h7-0764", "family": "coding.pattern", "prompt": "What comes next in the pattern?\n⭐ ❤️ ❤️ ⭐ ❤️ ❤️ ⭐ ❤️ ?", "gold": "❤️"}
+{"id": "h7-0765", "family": "coding.program_output", "prompt": "What does this Python program print?\n\n```python\nprint([x**2 for x in range(20) if x % 5 == 0])\n```", "gold": "[0, 25, 100, 225]"}
+{"id": "h7-0766", "family": "coding.pattern", "prompt": "What number comes next? 39, 42, 45, 48, 51, 54, ?", "gold": "57"}
+{"id": "h7-0768", "family": "coding.pattern", "prompt": "What number comes next? 14, 17, 20, 23, 26, 29, ?", "gold": "32"}
+{"id": "h7-0769", "family": "coding.program_output", "prompt": "What does this Python program print?\n\n```python\nx = 3\ny = 3\nprint(x + y * 6)\n```", "gold": "21"}
+{"id": "h7-0770", "family": "coding.pattern", "prompt": "What number comes next? 9, 20, 31, 42, 53, ?", "gold": "64"}
+{"id": "h7-0771", "family": "coding.program_output", "prompt": "What does this Python program print?\n\n```python\ns = 'avalon'\nprint(s.upper())\nprint(len(s))\n```", "gold": "AVALON\n6"}
+{"id": "h7-0772", "family": "coding.pattern", "prompt": "What number comes next? 10, 21, 32, 43, ?", "gold": "54"}
