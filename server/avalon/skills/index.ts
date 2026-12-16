@@ -1,11 +1,12 @@
 import { solveCodeRequest, solvePattern } from "./coding.js";
 import { solveComprehension } from "./comprehension.js";
+import { solveGeography } from "./geography.js";
 import { solveEnglish } from "./english.js";
 import { solveMath } from "./math.js";
 
 export { programToRun } from "./coding.js";
 
-export type SkillAnswer = { skill: "comprehension" | "math" | "english" | "pattern" | "code"; answer: string };
+export type SkillAnswer = { skill: "comprehension" | "geography" | "math" | "english" | "pattern" | "code"; answer: string };
 
 /**
  * Deterministic, offline skills. Each returns null when the request is outside its
@@ -14,6 +15,7 @@ export type SkillAnswer = { skill: "comprehension" | "math" | "english" | "patte
  */
 export function answerWithSkills(text: string): SkillAnswer | null {
   const attempts: [SkillAnswer["skill"], (t: string) => string | null][] = [
+    ["geography", solveGeography],
     ["comprehension", solveComprehension],
     ["code", solveCodeRequest],
     ["pattern", solvePattern],
