@@ -61,16 +61,17 @@ const render = (node: React.ReactNode) => root.render(
     <QueryClientProvider client={queryClient}>{node}</QueryClientProvider>
   </trpc.Provider>
 );
-void import("./lib/supabase").then(async ({ initializeAnonymousAuth }) => {
-  await initializeAnonymousAuth();
-  if (window.location.pathname === "/ava-0.05-lab") {
-    const { default: Ava05Lab } = await import("./pages/Ava05Lab");
-    render(<Ava05Lab />);
-  } else {
-    const { default: App } = await import("./App");
-    render(<App />);
+void (async () => {
+  try {
+    if (window.location.pathname === "/ava-0.05-lab") {
+      const { default: Ava05Lab } = await import("./pages/Ava05Lab");
+      render(<Ava05Lab />);
+    } else {
+      const { default: App } = await import("./App");
+      render(<App />);
+    }
+  } catch (error) {
+    console.error("Application failed to load", error);
+    document.getElementById("root")!.textContent = "Avalon failed to load. Please reload.";
   }
-}).catch(error => {
-  console.error("Anonymous authentication failed", error);
-  document.getElementById("root")!.textContent = "Could not initialize a secure browser session. Please reload.";
-});
+})();
