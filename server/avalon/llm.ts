@@ -97,9 +97,9 @@ function simpleMathAnswer(text: string): string | null {
   }
 
   const source = text.trim()
-    .replace(/^(?:what(?:'s|s|\s+is)?|whats|calculate|compute|evaluate|solve|sum of)\s*/i, "")
+    .replace(/^(?:(?:what(?:'s|s)?|whats)\s+is|what(?:'s|s)?|whats|calculate|compute|evaluate|solve|sum of)\s*/i, "")
     .replace(/[$,]/g, "")
-    .replace(/[×]/g, "*")
+    .replace(/[x×]/gi, "*")
     .replace(/[÷]/g, "/")
     .replace(/[?=]+\s*$/, "")
     .trim();
@@ -180,9 +180,9 @@ function mathTool(text: string): ToolCall | null {
     const km = Number(conversion[1]);
     return callTool("run_python", { code: `print(${km} * 0.621371)` });
   }
-  const expression = text.match(/(?:what(?:'s| is)?|calculate|compute|sum of|total of)?\s*([-+]?\d[\d,.]*(?:\s*[+\-*/×÷^]\s*[-+]?\d[\d,.]*)+)/i);
+  const expression = text.match(/(?:what(?:'s| is)?|whats(?:\s+is)?|calculate|compute|sum of|total of)?\s*([-+]?\d[\d,.]*(?:\s*[+\-*/×÷^x]\s*[-+]?\d[\d,.]*)+)/i);
   if (!expression) return null;
-  const normalized = expression[1].replaceAll(",", "").replaceAll("×", "*").replaceAll("÷", "/").replaceAll("^", "**");
+  const normalized = expression[1].replaceAll(",", "").replace(/[x×]/gi, "*").replaceAll("÷", "/").replaceAll("^", "**");
   if (!/^[\d\s.+\-*/()]+$/.test(normalized)) return null;
   return callTool("run_python", { code: `print(${normalized})` });
 }

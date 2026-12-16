@@ -57,6 +57,11 @@ describe("Ava 0.4 beta local inference", () => {
     expect(result.content).toBe("2+2 = 4.");
     expect(result.toolCalls).toEqual([]);
   });
+  it("calculates multiplication written with x despite casual typo wording", async () => {
+    const result = await chat(options("whats is 9x9"));
+    expect(result.content).toBe("9*9 = 81.");
+    expect(result.toolCalls).toEqual([]);
+  });
   it("answers percentage arithmetic locally", async () => {
     const result = await chat(options("What is 17% of 2,340?"));
     expect(result.content).toBe("17% of 2,340 = 397.8.");
