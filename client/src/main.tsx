@@ -63,13 +63,8 @@ const render = (node: React.ReactNode) => root.render(
 );
 void (async () => {
   try {
-    if (window.location.pathname === "/ava-0.05-lab") {
-      const { default: Ava05Lab } = await import("./pages/Ava05Lab");
-      render(<Ava05Lab />);
-    } else {
-      const { default: App } = await import("./App");
-      render(<App />);
-    }
+    const { default: App } = await import("./App");
+    render(<App />);
   } catch (error) {
     console.error("Application failed to load", error);
     document.getElementById("root")!.textContent = "Avalon failed to load. Please reload.";
