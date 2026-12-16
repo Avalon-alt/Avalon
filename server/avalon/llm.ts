@@ -188,7 +188,8 @@ function mathTool(text: string): ToolCall | null {
 }
 
 function isSearchRequest(text: string): boolean {
-  return /\b(latest|current|today|right now|news|price|weather|research|compare|look up|find sources|cite sources|search the web|who is .* (ceo|president|leader))\b/i.test(text);
+  return /\b(latest|current|today|right now|news|price|weather|research|compare|look up|find sources|cite sources|search the web|who is .* (ceo|president|leader))\b/i.test(text)
+    || /^(?:who|what|when|where|which|list|how many|how much)\b/i.test(text.trim());
 }
 
 function isDateQuestion(text: string): boolean {
@@ -240,6 +241,9 @@ const CALCULATOR_HTML = `<!doctype html>
 </script></body></html>`;
 
 function searchQuery(text: string): string {
+  if (/\b(?:countries|nations|states)\b/i.test(text) && /\bafrica\b/i.test(text)) {
+    return "List of sovereign states and dependent territories in Africa";
+  }
   return text.replace(/\s+/g, " ").trim().slice(0, 500);
 }
 

@@ -152,6 +152,11 @@ describe("Ava 0.4 beta local inference", () => {
     expect(result.toolCalls[0]?.function.name).toBe("web_search");
     expect(result.toolCalls[0]?.function.arguments).toContain("today's weather");
   });
+  it("routes an ordinary unsupported factual question to live search", async () => {
+    const result = await chat(options("What countries are in Africa?"));
+    expect(result.toolCalls[0]?.function.name).toBe("web_search");
+    expect(result.toolCalls[0]?.function.arguments).toContain("List of sovereign states and dependent territories in Africa");
+  });
   it("answers today-date questions directly without searching", async () => {
     const result = await chat(options("whats today date"));
     expect(result.content).toMatch(/^Today is .+ \(UTC\)\.$/);

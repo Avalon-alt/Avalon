@@ -13,6 +13,7 @@ The product speaks in done-reports, not running commentary.
 | Backend | Express 4, tRPC 11, SSE endpoint for agent runs |
 | Database | Supabase PostgreSQL with anonymous Supabase Auth and owner-scoped RLS |
 | Model | Ava 0.4 beta: in-repository TF-IDF retrieval over the seed and imported Q&A shard; deterministic local routing and streaming |
+| Experimental model | Ava 0.05: local TypeScript inference over the checked-in character-GRU checkpoint; tool planning reuses the deterministic local adapter, not a hosted model |
 | Files | Text deliverables (md, txt, csv, json, html) stored in PostgreSQL, streamed by a bearer-authenticated download route |
 | Search | Keyless multi-source search: Wikipedia, Google News RSS, MDN and GitHub, with opportunistic DuckDuckGo |
 
@@ -190,8 +191,8 @@ These skills are breadth-limited by design: the lexicon and function library are
 
 On the held-out set, retrieval-only Ava 0.4 beta scored 24.4% (169/692); with the skills layer all suites pass. Read these numbers as coverage of Ava's supported task families, not general intelligence: the benchmark was authored alongside the solvers.
 
-## Ava 0.05 experiment (isolated)
+## Ava 0.05 public test route
 
-The experimental `/ava-0.05-lab` route calls the dedicated `avalon.ava05.generate` tRPC mutation. The server loads a compressed JSON export of the Kaggle `.pt` state dict and executes PyTorch-compatible single-layer GRU inference locally in TypeScript (embedding → reset/update/new gates → linear vocabulary logits → greedy character decoding). This path is separate from standard chat, Ava 0.4 retrieval, tools and conversation persistence; no provider or inference API is used. The UI identifies raw generations as unverified and notes the tiny random-init model's limits. It must not be described as general-purpose reasoning.
+`/ava-0.05-lab` calls `avalon.ava05.generate` using a Supabase anonymous session. The server loads a compressed JSON export of the Kaggle `.pt` state dict and executes PyTorch-compatible single-layer GRU inference locally in TypeScript (embedding → reset/update/new gates → linear vocabulary logits → greedy character decoding). Supported deterministic skills run first. Otherwise, the local deterministic tool router can use the same tools as Ava 0.4—keyless live web search and safe public-page reading, bounded Python execution, and downloadable text/HTML outputs. Search results and read pages are returned with numbered source cards. Tool planning and summaries use in-repository deterministic logic; no model or inference provider is called.
 
-In the lab request path, deterministic offline skills are attempted first for supported task families (math, comprehension, English, code, pattern). Results identify this local solver path; unmatched prompts use the experimental GRU, with raw output labeled unverified. The solver does not imply the GRU learned reliable reasoning.
+Prompts outside skill/tool coverage still reach the experimental GRU and are explicitly labeled unverified. It was randomly initialized and trained on 2,621 Q&A pairs, has no pretrained knowledge, and is not a general-purpose reasoning model. The “computer” capability means the existing bounded Python workspace and file tools, not a remote desktop or unrestricted shell. The lab is a public test surface and does not silently replace standard Ava chat.

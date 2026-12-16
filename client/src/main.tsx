@@ -42,7 +42,6 @@ const trpcClient = trpc.createClient({
       url: "/api/trpc",
       transformer: superjson,
       async headers() {
-        if (window.location.pathname === "/ava-0.05-lab") return {};
         const { getAccessToken } = await import("./lib/supabase");
         return { Authorization: `Bearer ${await getAccessToken()}` };
       },
@@ -62,15 +61,16 @@ const render = (node: React.ReactNode) => root.render(
     <QueryClientProvider client={queryClient}>{node}</QueryClientProvider>
   </trpc.Provider>
 );
-if (window.location.pathname === "/ava-0.05-lab") {
-  void import("./pages/Ava05Lab").then(({ default: Ava05Lab }) => render(<Ava05Lab />));
-} else {
-  void import("./lib/supabase").then(async ({ initializeAnonymousAuth }) => {
-    await initializeAnonymousAuth();
+void import("./lib/supabase").then(async ({ initializeAnonymousAuth }) => {
+  await initializeAnonymousAuth();
+  if (window.location.pathname === "/ava-0.05-lab") {
+    const { default: Ava05Lab } = await import("./pages/Ava05Lab");
+    render(<Ava05Lab />);
+  } else {
     const { default: App } = await import("./App");
     render(<App />);
-  }).catch(error => {
-    console.error("Anonymous authentication failed", error);
-    document.getElementById("root")!.textContent = "Could not initialize a secure anonymous session. Please reload.";
-  });
-}
+  }
+}).catch(error => {
+  console.error("Anonymous authentication failed", error);
+  document.getElementById("root")!.textContent = "Could not initialize a secure browser session. Please reload.";
+});

@@ -75,11 +75,10 @@ These remain on the spec roadmap and are not simulated.
   Avalon says so rather than inventing developments.
 - The managed database is shared between Preview and the published site.
 
-## Ava 0.05 experimental test surface
+## Ava 0.05 public test surface
 
-- `/ava-0.05-lab` exposes a separate prompt-and-generate experiment backed by the checked-in Kaggle-trained tiny character-GRU checkpoint.
-- Normal conversations continue to use Ava 0.4 beta; the experiment must not be selected implicitly or presented as production/general-purpose Ava.
-- Clearly disclose that the GRU was randomly initialized, trained on 2,621 Q&A examples, and has no pretrained knowledge or reasoning/factuality guarantee. Display raw output as unverified.
-- Inference must remain local/provider-free and bounded (prompt ≤500 characters; generation ≤400 characters).
-
-- The Ava 0.05 lab may call existing local deterministic skills for supported math, comprehension, English, coding, and pattern tasks; identify those results as solver output, separate from GRU generation.
+- `/ava-0.05-lab` is a public test route backed by the checked-in Kaggle-trained tiny character-GRU checkpoint; it remains clearly identified as experimental and does not silently replace normal Ava chat.
+- It reuses the existing provider-free local skill/tool layer: deterministic supported tasks, live web search and page reading with source cards, bounded Python execution, and downloadable text/HTML files.
+- Anonymous Supabase Auth is required before a lab run can invoke tools; keep prompt and generation bounds, tool limits, SSRF protections and honest failure reporting.
+- Clearly disclose that the GRU was randomly initialized, trained on 2,621 Q&A examples, and has no pretrained knowledge or general-purpose reasoning/factuality guarantee. Distinguish local skill/tool/retrieval results from raw GRU output.
+- Search accesses external web sources but must not call an external AI inference provider. The existing “computer” scope means the bounded Python workspace and file tools—not a remote desktop or unrestricted OS shell.
