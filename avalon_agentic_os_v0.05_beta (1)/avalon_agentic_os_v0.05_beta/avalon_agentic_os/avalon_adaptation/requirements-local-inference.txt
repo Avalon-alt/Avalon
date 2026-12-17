@@ -1,0 +1,4 @@
+# Optional local inference for the merged Avalon-derived checkpoint.
+# Install alongside avalon_agentic_os/requirements.txt, which supplies torch.
+transformers>=4.57,<5
+safetensors>=0.5,<1

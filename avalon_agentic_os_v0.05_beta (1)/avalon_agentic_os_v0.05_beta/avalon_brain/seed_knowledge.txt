@@ -1,0 +1,43 @@
+A dog is a mammal.
+A cat is a mammal.
+A whale is a mammal.
+A mammal is an animal.
+A sparrow is a bird.
+An eagle is a bird.
+A bird is an animal.
+A shark is a fish.
+A fish is an animal.
+An animal is a living thing.
+A plant is a living thing.
+A tree is a plant.
+A rose is a flower.
+A flower is a plant.
+Mammals have fur or hair.
+Birds have feathers.
+Paris is the capital of France.
+Berlin is the capital of Germany.
+Tokyo is the capital of Japan.
+Madrid is the capital of Spain.
+Rome is the capital of Italy.
+Ottawa is the capital of Canada.
+London is the capital of the United Kingdom.
+Canberra is the capital of Australia.
+Cairo is the capital of Egypt.
+Mars is a planet.
+Earth is a planet.
+Jupiter is a planet.
+Jupiter is the largest planet in the Solar System.
+The Sun is a star.
+The Earth orbits the Sun.
+The Moon orbits the Earth.
+Light travels at about 299,792 kilometers per second.
+Water boils at 100 degrees Celsius at sea level.
+Water freezes at 0 degrees Celsius.
+Water is made of hydrogen and oxygen.
+Photosynthesis is the process by which plants make food from sunlight.
+A triangle has three sides.
+A square has four sides.
+A prime number is a whole number greater than 1 that has no divisors other than 1 and itself.
+Pi is approximately 3.14159.
+Python is a programming language.
+A programming language is a set of rules for giving instructions to a computer.

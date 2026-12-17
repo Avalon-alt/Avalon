@@ -1,0 +1,34 @@
+[
+  {
+    "category": "math",
+    "prompt": "what is 15% of 80",
+    "avalon": "15% of 80 = 12",
+    "reference_model": "15% of 80 is 12.",
+    "error": null,
+    "elapsed_seconds": 0.48
+  },
+  {
+    "category": "math follow-up",
+    "prompt": "what is 6 times 7",
+    "avalon": "6 * 7 = 42",
+    "reference_model": "6 times 7 is 42.",
+    "error": null,
+    "elapsed_seconds": 0.18
+  },
+  {
+    "category": "coding template",
+    "prompt": "write a function to check if a number is prime",
+    "avalon": "Here's a Python implementation:\n\n```python\ndef is_prime(n):\n    \"\"\"Return True if n is a prime number.\"\"\"\n    if n < 2:\n        return False\n    if n % 2 == 0:\n        return n == 2\n    i = 3\n    while i * i <= n:\n        if n % i == 0:\n            return False\n        i += 2\n    return True\n```\nI ran it to check: `print(is_prime(97), is_prime(100))` → True False",
+    "reference_model": "```python\ndef is_prime(n):\n    \"\"\"\n    Check if a number is prime.\n    \n    A prime number is a natural number greater than 1 that has no positive divisors other than 1 and itself.\n    \n    Parameters:\n    n (int): The number to check.\n    \n    Returns:\n    bool: True if n is a prime number, False otherwise.\n    \"\"\"\n    if n <= 1:\n        return False\n    for i in range(2, int(n**0.5) + 1):\n        if n % i == 0:\n            return False\n    return True\n```\n\nThis function checks if a given number `n` is prime by first ensuring it is greater than 1. Then, it iterates through all numbers from 2 to the square root of `n` (inclusive) to check for any divisors. If a divisor is found, it immediately returns `False`. If no divisors are found, it returns `True`, indicating that `n` is a prime number.",
+    "error": null,
+    "elapsed_seconds": 2.86
+  },
+  {
+    "category": "basic explanation",
+    "prompt": "explain what a prime number is in one sentence",
+    "avalon": "I don't know that yet. Teach me with 'learn that <fact>', or ask me to 'research <topic>'.",
+    "reference_model": "A prime number is a natural number greater than 1 that has no positive divisors other than 1 and itself.",
+    "error": null,
+    "elapsed_seconds": 0.39
+  }
+]
