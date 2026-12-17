@@ -1,0 +1,58 @@
+services:
+  searxng:
+    image: searxng/searxng:latest
+    container_name: avalon-searxng
+    restart: unless-stopped
+    volumes:
+      - ./searxng/settings.yml:/etc/searxng/settings.yml:ro
+    networks:
+      - avalon_net
+
+  avalon-computer:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.computer
+    container_name: avalon-computer
+    restart: unless-stopped
+    shm_size: "2gb"
+    environment:
+      - SEARXNG_URL=http://searxng:8080
+      - AVALON_COMPUTER_TOKEN=${AVALON_COMPUTER_TOKEN:-change-this-internal-token}
+    ports:
+      # Watch Avalon's live virtual desktop at http://localhost:6080/vnc.html
+      - "127.0.0.1:6080:6080"
+    volumes:
+      - avalon_workspace:/workspace
+    depends_on:
+      - searxng
+    networks:
+      - avalon_net
+
+  avalon-brain:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.brain
+    container_name: avalon-brain
+    restart: unless-stopped
+    environment:
+      - AVALON_COMPUTER_URL=http://avalon-computer:8090
+      - AVALON_COMPUTER_TOKEN=${AVALON_COMPUTER_TOKEN:-change-this-internal-token}
+      - SEARXNG_URL=http://searxng:8080
+      - AVALON_CHECKPOINT=/models/latest.pt
+      - AVALON_TOKENIZER=/models/tokenizer.json
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - ../checkpoints:/models:ro
+    depends_on:
+      - avalon-computer
+    networks:
+      - avalon_net
+
+volumes:
+  avalon_workspace:
+
+networks:
+  avalon_net:
+    driver: bridge
+

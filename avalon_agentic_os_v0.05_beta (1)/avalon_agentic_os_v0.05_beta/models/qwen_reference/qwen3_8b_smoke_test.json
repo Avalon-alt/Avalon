@@ -1,0 +1,22 @@
+[
+  {
+    "task": "coding",
+    "prompt": "Write a Python function returning the first n prime numbers. Include a short self-test; keep it concise.",
+    "elapsed_seconds": 19.17,
+    "response": "[Unverified local reference-model answer — qwen3:8b]\n```python\ndef first_n_primes(n):\n    primes = []\n    candidate = 2\n    while len(primes) < n:\n        is_prime = True\n        for p in primes:\n            if p * p > candidate:\n                break\n            if candidate % p == 0:\n                is_prime = False\n                break\n        if is_prime:\n            primes.append(candidate)\n        candidate += 1\n    return primes\n\n# Self-test\nprint(first_n_primes(10))  # Expected: [2, 3, 5, 7, 11, 13, 17, 19, 23, 29]\n```\n\nStatic syntax check: passed; Avalon did not execute the code.\n\nAvalon does not execute generated code. Review and test it before use.",
+    "static_syntax_ok": true,
+    "language": "python"
+  },
+  {
+    "task": "math_reasoning",
+    "prompt": "A shop sells 18 notebooks for $4 each and applies 15% tax to the subtotal. What is the total? Give the arithmetic.",
+    "elapsed_seconds": 17.34,
+    "response": "To find the total cost:\n\n1. **Calculate the subtotal:**\n   $$\n   18 \\text{ notebooks} \\times \\$4 = \\$72\n   $$\n\n2. **Calculate the tax (15% of the subtotal):**\n   $$\n   15\\% \\times \\$72 = 0.15 \\times 72 = \\$10.80\n   $$\n\n3. **Add the tax to the subtotal:**\n   $$\n   \\$72 + \\$10.80 = \\$82.80\n   $$\n\n**Total = \\$82.80**"
+  },
+  {
+    "task": "reading_compression",
+    "prompt": "Compress this into two sentences while preserving every figure: The pilot lasted 12 weeks. It enrolled 240 users across 6 clinics. The new workflow reduced median completion time from 18 minutes to 11 minutes. Overall task completion rose from 71% to 84%. The study was observational and had no control group.",
+    "elapsed_seconds": 10.4,
+    "response": "The pilot lasted 12 weeks and enrolled 240 users across 6 clinics. The new workflow reduced median completion time from 18 minutes to 11 minutes, increasing overall task completion from 71% to 84%, with the study being observational and having no control group."
+  }
+]

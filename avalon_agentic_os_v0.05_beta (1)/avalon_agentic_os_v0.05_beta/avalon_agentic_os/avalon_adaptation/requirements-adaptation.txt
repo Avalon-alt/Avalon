@@ -1,0 +1,8 @@
+# Optional training-only environment; not required by Avalon05 request-serving runtime.
+torch>=2.2
+transformers>=4.51,<5
+peft>=0.15,<1
+accelerate>=1.0,<2
+safetensors>=0.5,<1
+datasets>=3,<5
+huggingface_hub>=0.30,<1

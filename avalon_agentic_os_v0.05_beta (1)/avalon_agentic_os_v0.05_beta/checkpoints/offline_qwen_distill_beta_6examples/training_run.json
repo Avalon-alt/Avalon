@@ -1,0 +1,42 @@
+{
+  "created_utc": "2026-12-17T10:34:16.621776+00:00",
+  "run_type": "offline teacher-generated supervised fine-tuning experiment",
+  "teacher": "Qwen3-8B Q4_K_M via local Ollama for offline target generation only",
+  "student": "Avalon Frontier custom beta architecture, initialized randomly from seed 20261217",
+  "student_parameters": 6745344,
+  "tokenizer_vocab_size": 676,
+  "max_seq_len": 640,
+  "dataset_path": "generated_training_data/qwen3_teacher_targets_unreviewed.jsonl",
+  "dataset_examples": 6,
+  "unreviewed_examples": 6,
+  "dataset_sha256": "69e73663fc9fe06afc250262a25bf15d1bfa57c042a824f926977bd9941f664b",
+  "epochs": 2,
+  "batch_size": 1,
+  "optimizer": "MuonAdamW",
+  "muon_lr": 0.0005,
+  "adam_lr": 1e-05,
+  "cpu_threads": 2,
+  "logged_epoch_mean_training_loss": [
+    6.5066,
+    6.3346
+  ],
+  "initial_eval_loss_mean_on_training_examples": 6.5568521817525225,
+  "final_eval_loss_mean_on_training_examples": 6.2445610364278155,
+  "final_eval_loss_per_example": [
+    6.358269214630127,
+    6.103003978729248,
+    6.2809367179870605,
+    6.289402484893799,
+    6.172588348388672,
+    6.263165473937988
+  ],
+  "checkpoint": "avalon_beta_sft_qwen_teacher.pt",
+  "checkpoint_sha256": "e55c38c1297392128a4ba7758d9f4b697148e5500d6e9493d4dbbceecb8a0525",
+  "checkpoint_bytes": 27039457,
+  "limitations": [
+    "Only six unreviewed teacher responses; no held-out evaluation.",
+    "This is a small random-initialized 6.7M Frontier experiment and likely overfits.",
+    "Qwen weights were not directly loaded into Frontier because the architectures are incompatible.",
+    "Do not infer broad capability gains or deploy as a capable assistant."
+  ]
+}
