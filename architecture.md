@@ -12,12 +12,12 @@ The product speaks in done-reports, not running commentary.
 | Frontend | React 19, Vite, Tailwind CSS v4, wouter, tRPC client, Streamdown for streaming Markdown |
 | Backend | Express 4, tRPC 11, SSE endpoint for agent runs |
 | Database | Supabase PostgreSQL with anonymous Supabase Auth and owner-scoped RLS |
-| Model | Ava 0.4 beta: in-repository TF-IDF retrieval over the seed and imported Q&A shard; deterministic local routing and streaming |
-| Experimental model | Ava 0.05: local TypeScript inference over the checked-in character-GRU checkpoint; tool planning reuses the deterministic local adapter, not a hosted model |
+| Default runtime | Ava 0.05 beta: provider-free TypeScript deterministic skills/tool routing plus local TF-IDF retrieval; bounded multi-part skill routing ported from the uploaded brain |
+| Experimental model | Lab-only Ava 0.05 character-GRU: local TypeScript inference over the checked-in experimental artifact; not used by normal chat |
 | Files | Text deliverables (md, txt, csv, json, html) stored in PostgreSQL, streamed by a bearer-authenticated download route |
 | Search | Keyless multi-source search: Wikipedia, Google News RSS, MDN and GitHub, with opportunistic DuckDuckGo |
 
-Ava inference is local and makes no external model/API calls. `pnpm train:ava` builds the compact TF-IDF retrieval artifact from the checked-in seed and imported 5,000-record Q&A shard; normalized duplicate pairs collapse to one example, and conflicting answers for one normalized prompt fail training. The artifact currently indexes 2,621 distinct examples. The shard keeps questions, answers, category, level, and source-record number but omits its unrelated Age field. Its source provenance and answer correctness have not been independently established. Ava is not a general-purpose generative LLM: unsupported prompts fall back transparently. Live web search and Supabase persistence remain separate, non-inference integrations. Supabase publishable/anon credentials are configured via environment, and no service-role key is used.
+Ava inference is local and makes no external model/API calls. Normal chat identifies as `ava-0.05-beta`; its retrieval component remains the legacy Ava 0.4 TF-IDF artifact, built from the checked-in seed and imported 5,000-record Q&A shard. The artifact indexes 2,621 distinct examples. Normal chat also routes deterministic skills and supported project tools, including a bounded multi-part dispatcher ported from the uploaded Python brain. The branch's Python/Docker computer stack is not run inside Vercel's Node runtime. The uploaded Frontier report describes a randomly initialized student trained for two epochs on six unreviewed teacher targets, with no held-out evaluation and no checkpoint binary; this artifact is not used by normal chat and provides no evidence of general reasoning capability. Ava 0.05 is not a general-purpose generative LLM: unsupported prompts fall back transparently. Live web search and Supabase persistence remain separate, non-inference integrations. Supabase publishable/anon credentials are configured via environment, and no service-role key is used.
 
 ## Design — Soft Terminal (confirmed blueprint)
 
@@ -113,9 +113,9 @@ to the matching card. Large source sets (more than four) collapse behind a `Sour
 Source numbering is global per assistant message and stable across tool calls, so `[3]` in the
 answer always points at the same page in the sources panel.
 
-## Ava 0.4 beta
+## Legacy Ava 0.4 beta retrieval artifact
 
-Ava 0.4 beta is a local TF-IDF retrieval model trained from 2,621 indexed examples: 33 eligible seed entries and 2,588 deduplicated entries from the user-provided shard, with 1,589 vocabulary terms. The artifact stores each example's question, answer, category and normalized term weights plus corpus inverse-document-frequency values. Runtime tokenization is Unicode-aware, case-folded and stop-word filtered. Training uses logarithmic term frequency, smoothed inverse document frequency `ln((N+1)/(df+1))+1`, and L2-normalized example vectors; queries are weighted and normalized similarly, then ranked with a vector dot product (cosine-style similarity). An answer is returned only at score ≥ 0.28, with at least two shared query terms and essentially complete coverage of the question's content words by the matched example (no unmatched content word for questions of four or fewer terms, at most 15% unmatched for longer ones), so a near-miss such as "past tense of 'drive'" can no longer return the stored answer for "past tense of 'begin'". This score is a retrieval heuristic, not a calibrated probability. Ava falls back transparently when the gates fail. Before retrieval, Ava tries the deterministic skills layer described below; simple arithmetic uses a deterministic in-process evaluator; calculator and Snake requests use explicit self-contained offline HTML templates. Python is optional best-effort tooling, not part of the model. Current-information requests may invoke live search outside model inference. There is no remote model catalog, provider inference, or independent language-model verifier. The adapter streams deterministic response chunks; streaming is transport, not generative inference.
+The legacy Ava 0.4 beta artifact is a local TF-IDF retrieval model trained from 2,621 indexed examples: 33 eligible seed entries and 2,588 deduplicated entries from the user-provided shard, with 1,589 vocabulary terms. The artifact stores each example's question, answer, category and normalized term weights plus corpus inverse-document-frequency values. Runtime tokenization is Unicode-aware, case-folded and stop-word filtered. Training uses logarithmic term frequency, smoothed inverse document frequency `ln((N+1)/(df+1))+1`, and L2-normalized example vectors; queries are weighted and normalized similarly, then ranked with a vector dot product (cosine-style similarity). An answer is returned only at score ≥ 0.28, with at least two shared query terms and essentially complete coverage of the question's content words by the matched example (no unmatched content word for questions of four or fewer terms, at most 15% unmatched for longer ones), so a near-miss such as "past tense of 'drive'" can no longer return the stored answer for "past tense of 'begin'". This score is a retrieval heuristic, not a calibrated probability. Ava falls back transparently when the gates fail. Before retrieval, Ava tries the deterministic skills layer described below; simple arithmetic uses a deterministic in-process evaluator; calculator and Snake requests use explicit self-contained offline HTML templates. Python is optional best-effort tooling, not part of the model. Current-information requests may invoke live search outside model inference. There is no remote model catalog, provider inference, or independent language-model verifier. The adapter streams deterministic response chunks; streaming is transport, not generative inference.
 
 ## Failure handling
 
@@ -142,9 +142,10 @@ Ava 0.4 beta is a local TF-IDF retrieval model trained from 2,621 indexed exampl
 
 ## Testing
 
-- Unit tests (vitest, 63 passing across 9 files): local retrieval including imported-shard and
-  numeric near-match regressions, deterministic arithmetic/date/routing, Python and file-tool
-  result handling, citations, search, Supabase scoping, and source/file handling.
+- Unit tests (vitest, 145 passing across 13 files): local retrieval including imported-shard and
+  numeric near-match regressions, Ava 0.05 identity and bounded multi-part routing, deterministic
+  arithmetic/date/routing, Python and file-tool result handling, citations, search, Supabase
+  scoping, and source/file handling.
 - Production smoke checks should exercise `/`, `/api/health`, and `/api/platform/config.js` on
   both the direct deployment URL and production alias. These do not verify authenticated chat;
   that requires a valid session and correctly configured authentication secrets.
@@ -179,7 +180,7 @@ by this additive migration; prior local browser session keys do not transfer int
 | `english.ts`, `lexicon.ts` | Hand-written lexicon (definitions, synonyms, opposites, irregular plurals and verbs) plus plural/past-tense rules, grammar-correction rules, and homophone choice from context. Ambiguous pairs (lose/loose, affect/effect, …) are only answered on a clear cue. Unknown words are not invented. |
 | `coding.ts` | Library of ~50 Python functions rewritten to the caller's function and parameter names; list requests are never answered with scalar templates; other languages are declined. "What does this program print?" is **executed in the existing Python sandbox tool** rather than guessed. Visual-pattern completion. |
 
-These skills are breadth-limited by design: the lexicon and function library are hand-written, not learned, and Ava remains a small local model, not a general-purpose LLM.
+These skills are breadth-limited by design: the lexicon and function library are hand-written, not learned, and Ava remains a provider-free deterministic system with a small retrieval component, not a general-purpose LLM. The `brain05.ts` dispatcher ports the uploaded branch's multi-part request splitting only when every part is covered by an existing deterministic skill; mixed or unsupported requests fall through without partial guesses.
 
 ## Evaluation
 
@@ -193,6 +194,6 @@ On the held-out set, retrieval-only Ava 0.4 beta scored 24.4% (169/692); with th
 
 ## Ava 0.05 public test route
 
-`/ava-0.05-lab` calls `avalon.ava05.generate` using a Supabase anonymous session. The server loads a compressed JSON export of the Kaggle `.pt` state dict and executes PyTorch-compatible single-layer GRU inference locally in TypeScript (embedding → reset/update/new gates → linear vocabulary logits → greedy character decoding). Supported deterministic skills run first. Otherwise, the local deterministic tool router can use the same tools as Ava 0.4—keyless live web search and safe public-page reading, bounded Python execution, and downloadable text/HTML outputs. Search results and read pages are returned with numbered source cards. Tool planning and summaries use in-repository deterministic logic; no model or inference provider is called.
+`/ava-0.05-lab` calls `avalon.ava05.generate` using a Supabase anonymous session. The server loads a compressed JSON export of the Kaggle `.pt` state dict and executes PyTorch-compatible single-layer GRU inference locally in TypeScript (embedding → reset/update/new gates → linear vocabulary logits → greedy character decoding). Supported deterministic skills run first. Otherwise, the local deterministic tool router can use the project's keyless live web search and safe public-page reading, bounded Python execution, and downloadable text/HTML outputs. Search results and read pages are returned with numbered source cards. Tool planning and summaries use in-repository deterministic logic; no model or inference provider is called.
 
-Prompts outside skill/tool coverage still reach the experimental GRU and are explicitly labeled unverified. It was randomly initialized and trained on 2,621 Q&A pairs, has no pretrained knowledge, and is not a general-purpose reasoning model. The “computer” capability means the existing bounded Python workspace and file tools, not a remote desktop or unrestricted shell. The lab is a public test surface and does not silently replace standard Ava chat.
+Prompts outside skill/tool coverage in this separate lab still reach the experimental GRU and are explicitly labeled unverified. It was randomly initialized and trained on 2,621 Q&A pairs, has no pretrained knowledge, and is not a general-purpose reasoning model. The “computer” capability means the existing bounded Python workspace and file tools, not a remote desktop or unrestricted shell. Normal chat uses the Ava 0.05 deterministic runtime described above; it does not call this lab GRU.

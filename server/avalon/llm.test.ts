@@ -13,10 +13,10 @@ const options = (text: string, system = "You are Avalon.") => ({
 
 afterEach(() => vi.useRealTimers());
 
-describe("Ava 0.4 beta local inference", () => {
+describe("Ava 0.05 beta local inference", () => {
   it("loads the checked-in retrieval artifact", () => {
-    expect(AVA_MODEL_ID).toBe("ava-0.4-beta");
-    expect(AVA_MODEL_NAME).toContain("Ava 0.4 beta");
+    expect(AVA_MODEL_ID).toBe("ava-0.05-beta");
+    expect(AVA_MODEL_NAME).toContain("Ava 0.05 beta");
     expect(AVA_TRAINING_EXAMPLES).toBe(2621);
   });
   it("runs a program in the sandbox instead of recalling a stored output", async () => {
@@ -55,6 +55,11 @@ describe("Ava 0.4 beta local inference", () => {
   it("answers common arithmetic locally without requiring Python", async () => {
     const result = await chat(options("whats 2+2"));
     expect(result.content).toBe("2+2 = 4.");
+    expect(result.toolCalls).toEqual([]);
+  });
+  it("routes multiple supported tasks through the Ava 0.05 deterministic brain", async () => {
+    const result = await chat(options("What is 2+2? What is 3+3?"));
+    expect(result.content).toBe("• 2 + 2 = 4.\n• 3 + 3 = 6.");
     expect(result.toolCalls).toEqual([]);
   });
   it("calculates multiplication written with x despite casual typo wording", async () => {
@@ -164,7 +169,8 @@ describe("Ava 0.4 beta local inference", () => {
   });
   it("answers version questions locally instead of searching unrelated news", async () => {
     const result = await chat(options("what version is this?"));
-    expect(result.content).toContain("Ava 0.4 beta");
+    expect(result.content).toContain("Ava 0.05 beta");
+    expect(result.content).toContain("not used for normal chat");
     expect(result.toolCalls).toEqual([]);
   });
   it("answers today-date questions directly without searching", async () => {

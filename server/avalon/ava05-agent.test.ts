@@ -45,4 +45,14 @@ describe("Ava 0.05 provider-free tool mode", () => {
     expect(result.text).toContain("mainland France is in Europe");
     expect(result.activity).toEqual([]);
   });
+
+  it("recognizes the new normal-chat abstention and keeps raw GRU output lab-only", async () => {
+    const result = await runAva05WithTools("an unsupported topic", {
+      complete: async () => ({
+        content: "I’m Ava 0.05 beta, Avalon’s provider-free deterministic brain. I don’t have enough matching information to answer that reliably yet.",
+        toolCalls: [],
+      }),
+    });
+    expect(result.source).toBe("experimental GRU");
+  });
 });

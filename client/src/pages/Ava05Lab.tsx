@@ -35,7 +35,7 @@ export default function Ava05Lab() {
   const generate = trpc.avalon.ava05.generate.useMutation({ onSuccess: value => setResult(value) });
 
   return <main className="min-h-screen bg-paper px-5 py-10 text-graphite"><div className="mx-auto max-w-3xl space-y-6">
-    <Link href="/" className="text-sm text-pine underline">← Back to Ava 0.4</Link>
+    <Link href="/" className="text-sm text-pine underline">← Back to Ava 0.05 chat</Link>
     <header><p className="eyebrow">Public model test</p><h1 className="mt-2 text-3xl font-semibold">Ava 0.05</h1></header>
     <aside className="rounded-xl border border-amber-400 bg-amber-50 p-4 text-sm">
       <strong>Experimental model—not general-purpose Ava.</strong>
@@ -54,6 +54,6 @@ export default function Ava05Lab() {
       {result.sources.length > 0 && <section className="rounded-xl border bg-white p-4"><h2 className="eyebrow">Sources</h2><ol className="mt-3 space-y-3">{result.sources.map(source => <li key={source.idx} className="border-t pt-3 first:border-0 first:pt-0"><a className="font-medium text-pine underline" href={source.url} target="_blank" rel="noreferrer">[{source.idx}] {source.title}</a><p className="mt-1 text-xs text-muted-foreground">{source.domain}{source.cited ? " · cited" : " · reference"}</p>{source.snippet && <p className="mt-1 text-sm">{source.snippet}</p>}</li>)}</ol></section>}
       {result.files.length > 0 && <section className="rounded-xl border bg-white p-4"><h2 className="eyebrow">Files</h2><ul className="mt-2 space-y-2">{result.files.map(file => <li key={file.filename} className="flex items-center justify-between gap-3"><span>{file.filename} · {Math.ceil(file.size / 1024)} KB</span><button type="button" onClick={() => download(file)} className="rounded border px-3 py-1 text-sm text-pine">Download</button></li>)}</ul></section>}
     </section>}
-    <p className="text-xs text-muted-foreground">Provider-free inference; supported outputs come from local rules/tools. The GRU remains experimental. Normal Ava chat is unchanged.</p>
+    <p className="text-xs text-muted-foreground">Provider-free inference; supported outputs come from local rules/tools. This lab's GRU remains experimental and is not used in normal Ava 0.05 chat, which uses the deterministic brain and local retrieval component.</p>
   </div></main>;
 }

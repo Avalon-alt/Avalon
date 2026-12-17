@@ -6,9 +6,12 @@ product record; implementation details live in `architecture.md`.
 ## Product
 
 Avalon is a quiet, agentic AI you work with through a calm web chat. It picks its own thinking
-depth, searches the live web and cites every source, computes in a Python workspace, and delivers
-downloadable files — then closes each job with a short done-report instead of a running
-commentary. Ava 0.4 beta uses local retrieval over checked-in examples; it is not a general-purpose generative model. Citation reachability can be checked, but claims and arithmetic are not independently verified by a second model.
+depth, searches the live web and cites every source, computes in a bounded Python workspace, and
+delivers downloadable files — then closes each job with a short done-report instead of running
+commentary. The default product runtime is Ava 0.05 beta: a provider-free deterministic brain
+composed of offline skills, bounded tools and a local TF-IDF retrieval component over checked-in
+examples. It is not a general-purpose generative reasoning model. Citation reachability can be
+checked, but claims and arithmetic are not independently verified by a second model.
 
 ## Behaviors (from the spec)
 
@@ -48,7 +51,7 @@ commentary. Ava 0.4 beta uses local retrieval over checked-in examples; it is no
   stopped; the composer supports Enter to send and Shift+Enter for a new line.
 - **Readable receipts** — citation chips jump to numbered source cards; cards show the publisher
   domain, date-bearing snippets and reachability; more than four sources collapse behind a
-  summary. File chips show name and size and download with the session key.
+  summary. File chips show name and size and download with the current authenticated session.
 
 ## Pages and routes
 
@@ -66,7 +69,8 @@ These remain on the spec roadmap and are not simulated.
 
 ## Platform constraints
 
-- Anonymous browser session keys scope conversations; there is no account system in Phase 1.
+- Anonymous Supabase Auth users scope conversations; there is no user-facing account system in
+  Phase 1.
 - One agent run per conversation at a time.
 - Text deliverables only; binary outputs are deferred.
 - The Python runner has wall-clock and memory limits but no OS-level network isolation; it is
@@ -75,7 +79,17 @@ These remain on the spec roadmap and are not simulated.
   Avalon says so rather than inventing developments.
 - The managed database is shared between Preview and the published site.
 
-## Ava 0.05 public test surface
+## Ava 0.05 runtime and experimental test surface
+
+- Normal chat identifies as `ava-0.05-beta` and uses the website's bounded TypeScript-native
+  deterministic skills/tool routing plus its existing 2,621-example TF-IDF retrieval artifact.
+  The uploaded Python brain's supported multi-part skill routing is ported into this normal path.
+- The Python/Docker computer stack from the uploaded branch is not executed inside Vercel's Node
+  runtime; only compatible, bounded deterministic behavior is integrated. Existing authentication,
+  tool grants, execution limits, SSRF protection and provider-free inference remain in force.
+- The branch's Frontier neural-training report is experimental: it describes a small random-init
+  student trained for two epochs on six unreviewed teacher outputs, without held-out evaluation or
+  an included checkpoint. It is not used by normal chat and is not evidence of general reasoning.
 
 - `/ava-0.05-lab` is a public test route backed by the checked-in Kaggle-trained tiny character-GRU checkpoint; it remains clearly identified as experimental and does not silently replace normal Ava chat.
 - It reuses the existing provider-free local skill/tool layer: deterministic supported tasks, live web search and page reading with source cards, bounded Python execution, and downloadable text/HTML files.

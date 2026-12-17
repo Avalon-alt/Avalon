@@ -32,8 +32,10 @@ type Ava05Dependencies = {
   execute: (name: string, args: string, context: ToolContext) => Promise<ToolOutcome>;
 };
 
-function isAva04Fallback(text: string): boolean {
-  return /^I’m Ava 0\.4 beta, an early local retrieval model/i.test(text)
+function isAva05Fallback(text: string): boolean {
+  return /^I’m Ava 0\.05 beta, Avalon’s provider-free deterministic brain/i.test(text)
+    || /^I'm Ava 0\.05 beta, Avalon's provider-free deterministic brain/i.test(text)
+    || /^I’m Ava 0\.4 beta, an early local retrieval model/i.test(text)
     || /^I'm Ava 0\.4 beta, an early local retrieval model/i.test(text);
 }
 
@@ -83,7 +85,7 @@ export async function runAva05WithTools(prompt: string, dependencies: Partial<Av
         const text = result.content.trim() || "The local tools completed, but no summary was produced.";
         return { text, source: "local tools", sources: sourceView(text, sources), files: files.map(({ filename, mime, size, content }) => ({ filename, mime, size, content })), activity };
       }
-      if (result.content.trim() && !isAva04Fallback(result.content.trim())) {
+      if (result.content.trim() && !isAva05Fallback(result.content.trim())) {
         return { text: result.content.trim(), source: "local deterministic answer", ...EMPTY };
       }
       const generated = generateAva05(clean);

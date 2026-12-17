@@ -1,6 +1,8 @@
 import modelData from "../../data/models/ava-0.4-beta.model.json" with { type: "json" };
 import { SNAKE_GAME_HTML } from "./game-templates.js";
 import { answerWithSkills, programToRun } from "./skills/index.js";
+import { answerMultipleSkillParts } from "./brain05.js";
+import { AVA_MODEL_ID as ACTIVE_AVA_MODEL_ID } from "./config.js";
 
 import { LLMError, type ChatMessage, type ChatResult, type RequestOptions, type ToolCall, type ToolDef } from "./llmTypes.js";
 
@@ -24,8 +26,9 @@ type AvaArtifact = {
 };
 
 const artifact = modelData as unknown as AvaArtifact;
-export const AVA_MODEL_NAME = artifact.name;
-export const AVA_MODEL_ID = artifact.modelId;
+export const AVA_MODEL_NAME = "Ava 0.05 beta — deterministic skills with local retrieval";
+export const AVA_MODEL_ID = ACTIVE_AVA_MODEL_ID;
+export const AVA_RETRIEVAL_MODEL_ID = artifact.modelId;
 export const AVA_TRAINING_EXAMPLES = artifact.trainingExamples;
 
 const TOKEN_RE = /[\p{L}\p{N}']+/gu;
@@ -197,7 +200,7 @@ function isSearchRequest(text: string): boolean {
 
 function versionQuestionReply(text: string): string | null {
   if (/\b(?:what|which)\s+(?:version|model)\s+(?:is\s+)?(?:this|avalon|ava)\b|\bwhat\s+version\s+are\s+you\b/i.test(text)) {
-    return "This is Ava 0.4 beta, Avalon’s local TF-IDF retrieval model. It can use deterministic skills and supported tools, but it is not a general-purpose generative model.";
+    return "This is Ava 0.05 beta: Avalon’s provider-free deterministic brain, with offline skills, bounded local tools, and a TF-IDF retrieval component trained on 2,621 examples. The experimental Frontier neural-training artifact is not used for normal chat, and this is not a general-purpose generative reasoning model.";
   }
   return null;
 }
@@ -340,7 +343,7 @@ function complete(options: RequestOptions): ChatResult {
     return {
       content: JSON.stringify({
         verdict: "revise",
-        issues: [{ kind: "completeness", detail: "Ava 0.4 beta has no independent language-model verifier; this answer was not independently checked." }],
+        issues: [{ kind: "completeness", detail: "Ava 0.05 beta has no independent language-model verifier; this answer was not independently checked." }],
         revised_answer: null,
       }),
       toolCalls: [],
@@ -401,6 +404,11 @@ function complete(options: RequestOptions): ChatResult {
   const program = options.toolChoice !== "none" && allowedTool(options, "run_python") ? programToRun(userText) : null;
   if (program) return { content: "", toolCalls: [callTool("run_python", { code: program })] };
 
+  // Ported from the uploaded Ava 0.05 brain: independently solve short, bounded
+  // multi-part requests with the existing deterministic skill modules.
+  const multipleSkillAnswers = answerMultipleSkillParts(userText);
+  if (multipleSkillAnswers) return { content: multipleSkillAnswers, toolCalls: [] };
+
   // Deterministic offline skills (exact math, reading comprehension, English, Python library).
   const skill = answerWithSkills(userText);
   if (skill) return { content: skill.answer, toolCalls: [] };
@@ -419,12 +427,12 @@ function complete(options: RequestOptions): ChatResult {
   const match = retrieve(userText);
   if (match && match.score >= 0.28) return { content: match.example.answer, toolCalls: [] };
   return {
-    content: `I’m Ava 0.4 beta, an early local retrieval model trained on Avalon’s ${artifact.trainingExamples.toLocaleString()} distinct question-and-answer examples. I don’t have enough matching training data to answer that reliably yet. I can work out arithmetic, algebra, statistics, calculus basics and unit conversions exactly; answer short reading-comprehension questions; handle common grammar and word questions; write and run common Python functions; or look up current information when you ask for a search.`,
+    content: `I’m Ava 0.05 beta, Avalon’s provider-free deterministic brain. I use offline skills and bounded tools, with a local TF-IDF retrieval component trained on ${artifact.trainingExamples.toLocaleString()} distinct question-and-answer examples. I don’t have enough matching training data or a supported local skill to answer that reliably yet. I am not a general-purpose generative reasoning model; the experimental Frontier neural-training artifact is not used in normal chat.`,
     toolCalls: [],
   };
 }
 
-/** Offline completion using the locally trained Ava 0.4 beta retrieval artifact. */
+/** Offline completion using Ava 0.05's deterministic brain and its local retrieval component. */
 export async function chat(options: RequestOptions): Promise<ChatResult> {
   const result = complete(options);
   return {

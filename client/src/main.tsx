@@ -5,6 +5,8 @@ import { httpBatchLink, TRPCClientError } from "@trpc/client";
 import { createRoot } from "react-dom/client";
 import superjson from "superjson";
 import { startLogin } from "./const";
+import { getAccessToken } from "./lib/supabase";
+import App from "./App";
 import "./index.css";
 
 const queryClient = new QueryClient();
@@ -42,7 +44,6 @@ const trpcClient = trpc.createClient({
       url: "/api/trpc",
       transformer: superjson,
       async headers() {
-        const { getAccessToken } = await import("./lib/supabase");
         return { Authorization: `Bearer ${await getAccessToken()}` };
       },
       fetch(input, init) {
@@ -61,12 +62,4 @@ const render = (node: React.ReactNode) => root.render(
     <QueryClientProvider client={queryClient}>{node}</QueryClientProvider>
   </trpc.Provider>
 );
-void (async () => {
-  try {
-    const { default: App } = await import("./App");
-    render(<App />);
-  } catch (error) {
-    console.error("Application failed to load", error);
-    document.getElementById("root")!.textContent = "Avalon failed to load. Please reload.";
-  }
-})();
+render(<App />);

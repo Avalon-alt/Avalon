@@ -79,7 +79,7 @@ export async function verifyDraft(args: {
   const failedSources = args.sources
     .filter(source => reachability.get(source.idx) === false)
     .map(source => ({ idx: source.idx, url: source.url }));
-  const issues = ["Ava 0.4 beta does not include an independent claim verifier; this answer was not independently checked."];
+  const issues = ["Ava 0.05 beta does not include an independent claim verifier; this answer was not independently checked."];
   for (const source of failedSources) issues.push(`Source [${source.idx}] did not respond when re-checked.`);
   return {
     status: failedSources.length > 0 ? "flagged" : "skipped",

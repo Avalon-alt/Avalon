@@ -1,8 +1,8 @@
 export type ModelRole = "agent" | "router" | "title";
 export type Effort = "none" | "minimal" | "low" | "medium" | "high";
 
-/** Avalon’s in-repository, offline-trained retrieval model. */
-export const AVA_MODEL_ID = "ava-0.4-beta";
+/** Product/runtime identity; the retrieval artifact remains a legacy component of this brain. */
+export const AVA_MODEL_ID = "ava-0.05-beta";
 
 export const LIMITS = {
   maxSteps: { instant: 4, extended: 16 } as const,
