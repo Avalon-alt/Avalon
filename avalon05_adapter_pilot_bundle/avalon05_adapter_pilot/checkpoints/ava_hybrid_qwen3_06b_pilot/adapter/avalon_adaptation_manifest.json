@@ -1,0 +1,46 @@
+{
+  "artifact_type": "avalon_adapted_local_checkpoint",
+  "base_model": "Qwen/Qwen3-0.6B-Base",
+  "base_model_path": "models/avalon_offline_training/qwen3-0.6b-base",
+  "base_weights_sha256": "cd2a512003e2f9f3cd3c32a9c3573f820bb28c940f73c57b1ddaa983d9223eba",
+  "base_license": "Apache-2.0",
+  "base_use": "offline training and research only; not used as a hosted or request-time provider",
+  "student_use": "user-authorized local Avalon05 request responder for this pilot; not approved for production",
+  "architecture_relation": "Qwen3 decoder-only transformer; separate from Avalon Frontier MLA+MoE implementation",
+  "dataset_path": "generated_training_data/ava_hybrid_sft/smoltalk_sample.jsonl",
+  "dataset_sha256": "197b85949c74b189d2bf3d233bde911c6b05e645b6d799876c20320d153aed3b",
+  "merged_weights_sha256": "0de3e90766a359e09133642ad86890333671513da4383ed0fa2d27619a89498d",
+  "merged_weights_dtype": "float32",
+  "dataset_examples": {
+    "train_records": 288,
+    "validation_records": 32,
+    "train_turns": 322,
+    "validation_turns": 33
+  },
+  "dataset_notice": "SmolTalk Apache-2.0 subsets; sample contents have not all been manually reviewed.",
+  "epochs": 1.0,
+  "max_seq_len": 384,
+  "learning_rate": 0.0001,
+  "lora_rank": 8,
+  "seed": 20261217,
+  "baseline_validation_loss": 1.2197085618972778,
+  "final_validation_loss": 1.0423640012741089,
+  "train_metrics": {
+    "train_runtime": 4075.2255,
+    "train_samples_per_second": 0.079,
+    "train_steps_per_second": 0.01,
+    "total_flos": 256230983467008.0,
+    "train_loss": 1.1910333255442178,
+    "epoch": 1.0
+  },
+  "final_metrics": {
+    "final_loss": 1.0423640012741089,
+    "final_model_preparation_time": 0.0308,
+    "final_runtime": 108.1586,
+    "final_samples_per_second": 0.305,
+    "final_steps_per_second": 0.305,
+    "epoch": 1.0
+  },
+  "runtime_routing_changed": true,
+  "held_out_benchmark_evaluation": false
+}
