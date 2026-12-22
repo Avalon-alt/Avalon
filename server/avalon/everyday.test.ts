@@ -1,0 +1,33 @@
+import { describe, expect, it } from "vitest";
+import { answerWithSkills } from "./skills/index.js";
+import { solveEveryday } from "./skills/everyday.js";
+
+const ask = (text: string) => answerWithSkills(text)?.answer ?? null;
+
+describe("everyday skills", () => {
+  it.each([
+    ["15% tip on $48.50", "Tip: $7.28. Total: $55.78."],
+    ["What is the area of a circle with radius 5?", "The area is about 78.54 square units."],
+    ["A train travels 120 miles in 2 hours. What is its speed?", "60 miles per hour."],
+    ["how many r's in strawberry", '"strawberry" contains 3 "r".'],
+    ["Sort these: pear, apple, mango", "apple, mango, pear"],
+    ["Sort these numbers: 10, 2, 33", "2, 10, 33"],
+    ["how many ounces in a pound", "There are 16 ounces in a pound."],
+  ])("%s", (question, expected) => {
+    expect(ask(question)).toBe(expected);
+  });
+
+  it("explains a known concept", () => {
+    expect(ask("Explain gravity simply")).toContain("attraction between things that have mass");
+  });
+
+  it.each([
+    "What is the capital of France?",
+    "Explain gravity on Mars compared with Earth",
+    "What is constructor?",
+    "Sort these: New York, Boston",
+    "how many ounces in a gallon of gold",
+  ])("leaves %s alone", question => {
+    expect(solveEveryday(question)).toBeNull();
+  });
+});
