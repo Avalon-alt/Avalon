@@ -19,6 +19,10 @@ describe("everyday skills", () => {
     expect(ask(question)).toBe(expected);
   });
 
+  it.each(["name all of pie", "what is pi", "digits of pi", "what are all the digits of pi"])("gives digits for %s", question => {
+    expect(ask(question)).toContain("3.14159265358979323846");
+  });
+
   it("explains a known concept", () => {
     expect(ask("Explain gravity simply")).toContain("attraction between things that have mass");
   });
@@ -27,6 +31,7 @@ describe("everyday skills", () => {
     "What is the capital of France?",
     "Explain gravity on Mars compared with Earth",
     "What is constructor?",
+    "what is pie",
     "If I have 3 apples and buy 5 oranges, how many apples do I have?",
     "I have 2 apples and eat 5, how many do I have left?",
     "Sort these: New York, Boston",

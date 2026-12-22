@@ -449,7 +449,7 @@ function complete(options: RequestOptions): ChatResult {
   const match = retrieve(userText);
   if (match && match.score >= 0.28) return { content: match.example.answer, toolCalls: [] };
   return {
-    content: `I’m Ava 0.05 beta, Avalon’s provider-free deterministic brain. I use offline skills and bounded tools, with a local TF-IDF retrieval component trained on ${artifact.trainingExamples.toLocaleString()} distinct question-and-answer examples. I don’t have enough matching training data or a supported local skill to answer that reliably yet. I am not a general-purpose generative reasoning model; the experimental Frontier neural-training artifact is not used in normal chat.`,
+    content: "I’m Ava 0.05 beta, Avalon’s provider-free deterministic brain. I don’t have enough matching training data or a supported skill to answer that reliably yet. Try a math question, a unit conversion, or ask “what can you do”.",
     toolCalls: [],
   };
 }

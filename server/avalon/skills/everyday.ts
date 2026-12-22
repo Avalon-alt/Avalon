@@ -27,6 +27,9 @@ const UNIT_FACTS: Record<string, string> = {
   "cups in a gallon": "There are 16 cups in a US gallon.",
 };
 
+// pi to 100 decimal places.
+const PI_100 = "3.1415926535897932384626433832795028841971693993751058209749445923078164062862089986280348253421170679";
+
 const NUM = String.raw`(\d+(?:\.\d+)?)`;
 const round = (value: number) => String(Number(value.toFixed(2)));
 
@@ -36,6 +39,12 @@ export function solveEveryday(raw: string): string | null {
 
   if (/^what can you do$/.test(lower)) {
     return "I can do exact arithmetic and some algebra and calculus, answer supported reading and English questions, solve some simple coding tasks, explain a few basic concepts, and search the web with sources when search is available. I can't hold an open-ended conversation or reason about anything outside those skills.";
+  }
+
+  const pi = lower.match(/^(?:(?:what is|what are|what's|name|say|tell me|list|give me|recite|show me) )?((?:all of |all the |all |the )?(?:(?:digits|numbers) (?:of|in) )?)(pi|pie)$/);
+  // "pie" only counts when the wording cannot mean the food.
+  if (pi && (pi[2] === "pi" || /digits|numbers|all of/.test(pi[1]))) {
+    return `Pi's digits never end or repeat, so nobody can list all of them. To 100 decimal places it is ${PI_100}`;
   }
 
   const concept = lower.match(/^(?:what is|what's|define|explain) (?:an? )?([a-z ]+?)(?: simply| in simple terms)?$/)?.[1];
