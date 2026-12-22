@@ -21,9 +21,15 @@ function cap(value: string): string {
 
 /**
  * Run Python in a throwaway directory with a wall clock and an address-space limit.
- * Standard library only.
+ *
+ * This is NOT a sandbox: the code has the server's network access and user id, so it can
+ * reach other processes' environment. Chat users can supply code, so it is off unless
+ * AVALON_ENABLE_PYTHON=true. Only enable it where the whole server is disposable.
  */
 export async function runPython(code: string): Promise<PythonResult> {
+  if (process.env.AVALON_ENABLE_PYTHON !== "true") {
+    throw new Error("Running Python is turned off on this server.");
+  }
   if (code.length > MAX_CODE_CHARS) {
     throw new Error("The code is too long (20,000 character limit).");
   }

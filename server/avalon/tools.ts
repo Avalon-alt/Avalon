@@ -71,7 +71,7 @@ export const TOOL_DEFS: ToolDef[] = [
     function: {
       name: "run_python",
       description:
-        "Best-effort Python 3 execution (standard library only, no network, 20 second limit). Python may not be installed in every deployment. Returns stdout, stderr and exit code; report failures honestly and never invent a result.",
+        "Best-effort Python 3 execution (20 second limit). Turned off unless the server operator enables it. Returns stdout, stderr and exit code; report failures honestly and never invent a result.",
       parameters: {
         type: "object",
         properties: {

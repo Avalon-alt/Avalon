@@ -1,7 +1,18 @@
-import { describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { formatPythonResult, runPython } from "./python.js";
 
+describe("runPython when not enabled", () => {
+  it("refuses to run code", async () => {
+    vi.stubEnv("AVALON_ENABLE_PYTHON", "");
+    await expect(runPython("print(1)")).rejects.toThrow("turned off");
+    vi.unstubAllEnvs();
+  });
+});
+
 describe("runPython", () => {
+  beforeAll(() => { vi.stubEnv("AVALON_ENABLE_PYTHON", "true"); });
+  afterAll(() => { vi.unstubAllEnvs(); });
+
   it("executes stdlib Python and returns printed output", async () => {
     const result = await runPython("print(round(0.17 * 2340, 2))");
     expect(result.exitCode).toBe(0);

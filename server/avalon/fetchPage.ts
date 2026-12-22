@@ -79,6 +79,21 @@ export async function assertPublicUrl(raw: string): Promise<URL> {
   return url;
 }
 
+const MAX_REDIRECTS = 5;
+
+/** fetch() that checks every redirect target before requesting it. */
+export async function safeFetch(rawUrl: string, init: RequestInit = {}): Promise<{ response: Response; url: string }> {
+  let url = await assertPublicUrl(rawUrl);
+  for (let hop = 0; hop <= MAX_REDIRECTS; hop++) {
+    const response = await fetch(url.toString(), { ...init, redirect: "manual" });
+    const location = response.headers.get("location");
+    if (response.status < 300 || response.status >= 400 || !location) return { response, url: url.toString() };
+    await response.body?.cancel().catch(() => undefined);
+    url = await assertPublicUrl(new URL(location, url).toString());
+  }
+  throw new Error("The page redirected too many times.");
+}
+
 function decodeBody(buffer: Buffer, contentType: string): string {
   const match = contentType.match(/charset=([\w-]+)/i);
   try {
@@ -167,24 +182,18 @@ function extractLinks(html: string, baseUrl: string): Array<{ text: string; url:
 
 /** Fetch a public page and return readable text, capped for the model context. */
 export async function fetchPage(rawUrl: string): Promise<PageContent> {
-  const url = await assertPublicUrl(rawUrl);
-
-  const response = await fetch(url.toString(), {
+  const { response, url } = await safeFetch(rawUrl, {
     headers: {
       "user-agent": USER_AGENT,
       accept: "text/html,application/xhtml+xml,text/plain;q=0.9,*/*;q=0.5",
       "accept-language": "en-US,en;q=0.8",
     },
-    redirect: "follow",
     signal: AbortSignal.timeout(TIMEOUT_MS),
   });
 
   if (!response.ok) {
     throw new Error(`The page returned HTTP ${response.status}.`);
   }
-  // Re-check the final URL after redirects so a public host cannot bounce us to a private one.
-  await assertPublicUrl(response.url);
-
   const contentType = response.headers.get("content-type") ?? "text/html";
   const isText =
     contentType.includes("text/html") ||
@@ -199,15 +208,15 @@ export async function fetchPage(rawUrl: string): Promise<PageContent> {
   const html = decodeBody(buffer, contentType);
 
   const { title, text } = contentType.includes("text/html") || contentType.includes("xhtml")
-    ? extractReadableText(html, url.toString())
-    : { title: url.toString(), text: html };
+    ? extractReadableText(html, url)
+    : { title: url, text: html };
 
   const truncated = bytesTruncated || text.length > MAX_CHARS;
   return {
-    title: title || url.toString(),
-    url: response.url || url.toString(),
+    title: title || url,
+    url,
     text: text.slice(0, MAX_CHARS),
     truncated,
-    links: extractLinks(html, response.url || url.toString()),
+    links: extractLinks(html, url),
   };
 }

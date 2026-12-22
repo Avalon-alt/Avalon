@@ -28,6 +28,9 @@ type Item = {
   abstain?: boolean;
 };
 
+// The benchmark runs its own prompts locally, including "what does this program print".
+process.env.AVALON_ENABLE_PYTHON = "true";
+
 const args = process.argv.slice(2);
 const flag = (name: string) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };
 const showFailures = Number(flag("--failures") ?? 0);

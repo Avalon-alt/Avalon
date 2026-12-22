@@ -1,4 +1,5 @@
 import type { CollectedSource } from "./citations.js";
+import { safeFetch } from "./fetchPage.js";
 import type { VerificationStatus } from "../../shared/avalon.js";
 
 export type VerifierOutcome = {
@@ -13,9 +14,8 @@ const USER_AGENT =
 
 async function urlResponds(url: string): Promise<boolean> {
   const attempt = async (method: "HEAD" | "GET"): Promise<boolean> => {
-    const response = await fetch(url, {
+    const { response } = await safeFetch(url, {
       method,
-      redirect: "follow",
       signal: AbortSignal.timeout(7000),
       headers: {
         "user-agent": USER_AGENT,
