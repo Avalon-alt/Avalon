@@ -4,9 +4,13 @@ import os from "node:os";
 import path from "node:path";
 import type { Server } from "node:http";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { serveStatic } from "./vite.js";
+import { serveStatic as serveVercel } from "./static.js";
+import { serveStatic as serveNode } from "./vite.js";
 
-describe("production static asset fallback", () => {
+describe.each([
+  ["Node server (vite.ts)", serveNode],
+  ["Vercel entry (static.ts)", serveVercel],
+])("production static asset fallback: %s", (_name, serveStatic) => {
   let staticRoot: string;
   let server: Server;
   let origin: string;
