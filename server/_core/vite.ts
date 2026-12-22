@@ -48,11 +48,12 @@ export async function setupVite(app: Express, server: Server) {
   });
 }
 
-export function serveStatic(app: Express) {
+export function serveStatic(app: Express, staticRoot?: string) {
   const distPath =
-    process.env.NODE_ENV === "development"
+    staticRoot ??
+    (process.env.NODE_ENV === "development"
       ? path.resolve(import.meta.dirname, "../..", "dist", "public")
-      : path.resolve(import.meta.dirname, "public");
+      : path.resolve(import.meta.dirname, "public"));
   if (!fs.existsSync(distPath)) {
     console.error(
       `Could not find the build directory: ${distPath}, make sure to build the client first`
@@ -60,6 +61,11 @@ export function serveStatic(app: Express) {
   }
 
   app.use(express.static(distPath));
+
+  // Never let the SPA fallback turn a missing JavaScript/CSS asset into HTTP 200 HTML.
+  app.use("/assets", (_req, res) => {
+    res.status(404).type("text/plain").send("Asset not found");
+  });
 
   // the app's not-found page keeps a real 404 status for crawlers
   app.get("/404", (_req, res) => {
