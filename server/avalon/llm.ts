@@ -190,6 +190,25 @@ function mathTool(text: string): ToolCall | null {
   return callTool("run_python", { code: `print(${normalized})` });
 }
 
+function cashChangeAnswer(text: string): string | null {
+  if (!/\bchange\b/i.test(text)) return null;
+  const amount = String.raw`\$?([\d,]+(?:\.\d{1,2})?)`;
+  const match = text.match(new RegExp(
+    String.raw`(?:costs?|price(?:\s+is)?|at)\s+${amount}[\s\S]{0,100}?\b(?:buy|bought|purchase|purchased)\s+(\d+)\b[\s\S]{0,100}?\b(?:pay|paid)\s+(?:with\s+)?(?:a\s+)?${amount}`,
+    "i",
+  ));
+  if (!match) return null;
+
+  const cents = (value: string) => Math.round(Number(value.replaceAll(",", "")) * 100);
+  const unitPrice = cents(match[1]);
+  const quantity = Number(match[2]);
+  const paid = cents(match[3]);
+  const change = paid - unitPrice * quantity;
+  if (!Number.isSafeInteger(change) || quantity < 1 || quantity > 10000 || change < 0) return null;
+  const dollars = (value: number) => `$${(value / 100).toFixed(2)}`;
+  return `${dollars(paid)} - (${quantity} × ${dollars(unitPrice)}) = ${dollars(change)} in change.`;
+}
+
 function isSearchRequest(text: string): boolean {
   const query = text.trim();
   if (/\b(latest|current|today|right now|news|price|weather|research|compare|look up|find sources|cite sources|search the web)\b/i.test(query)) return true;
@@ -415,6 +434,9 @@ function complete(options: RequestOptions): ChatResult {
 
   const simpleMath = simpleMathAnswer(userText);
   if (simpleMath) return { content: simpleMath, toolCalls: [] };
+
+  const cashChange = cashChangeAnswer(userText);
+  if (cashChange) return { content: cashChange, toolCalls: [] };
 
   if (options.toolChoice !== "none") {
     const calculation = allowedTool(options, "run_python") ? mathTool(userText) : null;

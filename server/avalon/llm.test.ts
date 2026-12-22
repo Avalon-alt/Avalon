@@ -57,6 +57,11 @@ describe("Ava 0.05 beta local inference", () => {
     expect(result.content).toBe("2+2 = 4.");
     expect(result.toolCalls).toEqual([]);
   });
+  it("solves a simple cash-change word problem locally instead of routing it to search", async () => {
+    const result = await chat(options("A book costs $12. I buy 3 books and pay with a $50 bill. How much change should I get? Show the arithmetic."));
+    expect(result.content).toBe("$50.00 - (3 × $12.00) = $14.00 in change.");
+    expect(result.toolCalls).toEqual([]);
+  });
   it("routes multiple supported tasks through the Ava 0.05 deterministic brain", async () => {
     const result = await chat(options("What is 2+2? What is 3+3?"));
     expect(result.content).toBe("• 2 + 2 = 4.\n• 3 + 3 = 6.");
