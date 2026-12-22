@@ -64,6 +64,13 @@ export function solveEveryday(raw: string): string | null {
     return `${round(Number(speed[1]) / Number(speed[3]))} ${speed[2] === "miles" ? "miles" : "km"} per hour.`;
   }
 
+  const count = lower.match(/^(?:if )?i have (\d{1,9}) ([a-z]+) and (?:i )?(buy|get|find|eat|lose|give away|sell) (\d{1,9})(?: more)?(?: ([a-z]+))?[.,]? how many(?: [a-z]+)? do i (?:have(?: now| left)?)$/);
+  if (count && (!count[5] || count[5] === count[2])) {
+    const gained = ["buy", "get", "find"].includes(count[3]);
+    const total = Number(count[1]) + (gained ? 1 : -1) * Number(count[4]);
+    if (total >= 0) return `You have ${total} ${total === 1 ? count[2].replace(/s$/, "") : count[2]}.`;
+  }
+
   const letter = lower.match(/^how many (?:letter )?([a-z])(?:'s|s)? (?:are )?(?:there )?in (?:the word )?"?([a-z]+)"?$/);
   if (letter) {
     const count = letter[2].split(letter[1]).length - 1;

@@ -1,5 +1,4 @@
-import { useEffect, useRef, useState } from "react";
-import { Streamdown } from "streamdown";
+import { lazy, Suspense, useEffect, useState } from "react";
 import type { MessageView } from "@shared/avalon";
 import { DEPTH_LABELS } from "@shared/avalon";
 import { linkifyCitations } from "@shared/citations";
@@ -10,6 +9,15 @@ import { ActivityLog } from "./ActivityLog";
 import { FileList } from "./FileList";
 import { SourcesList } from "./SourcesList";
 import { VerifierBadge } from "./VerifierBadge";
+
+// If the chunk cannot be fetched (offline, or replaced by a newer deploy), show the raw text.
+const Markdown = lazy(() =>
+  import("./Markdown").catch(() => ({ default: ({ content }: { content: string }) => <PlainText content={content} /> })),
+);
+
+function PlainText({ content }: { content: string }) {
+  return <p className="whitespace-pre-wrap">{content}</p>;
+}
 
 type AssistantMessageProps = {
   message: MessageView | LiveAssistant;
@@ -30,19 +38,8 @@ export function AssistantMessage({ message, live = false }: AssistantMessageProp
   const startedAt = new Date(message.createdAt).getTime();
   const running = message.status === "running";
   const elapsed = useElapsed(startedAt, running);
-  const bodyRef = useRef<HTMLDivElement>(null);
   const statusLabel = "statusLabel" in message ? message.statusLabel : null;
   const routeSource = "routeSource" in message ? message.routeSource : null;
-
-  useEffect(() => {
-    const root = bodyRef.current;
-    if (!root) return;
-    const links = root.querySelectorAll<HTMLAnchorElement>('a[href^="http"]');
-    links.forEach(link => {
-      link.target = "_blank";
-      link.rel = "noreferrer";
-    });
-  }, [message.content]);
 
   const handleBodyClick = (event: React.MouseEvent<HTMLDivElement>) => {
     const anchor = (event.target as HTMLElement).closest<HTMLAnchorElement>('a[href^="#source-"]');
@@ -102,8 +99,10 @@ export function AssistantMessage({ message, live = false }: AssistantMessageProp
       ) : null}
 
       {!empty ? (
-        <div ref={bodyRef} className="avalon-prose" onClick={handleBodyClick}>
-          <Streamdown>{content}</Streamdown>
+        <div className="avalon-prose" onClick={handleBodyClick}>
+          <Suspense fallback={<PlainText content={content} />}>
+            <Markdown content={content} />
+          </Suspense>
         </div>
       ) : null}
 
