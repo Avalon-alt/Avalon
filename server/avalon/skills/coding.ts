@@ -55,13 +55,69 @@ const LIBRARY: Entry[] = [
   E("area_of_circle", "r", "import math\n\n\ndef area_of_circle(r):\n    return math.pi * r ** 2", /area of (?:a )?circle/i, ["circle_area"]),
   E("bubble_sort", "nums", "def bubble_sort(nums):\n    nums = list(nums)\n    for i in range(len(nums)):\n        for j in range(len(nums) - i - 1):\n            if nums[j] > nums[j + 1]:\n                nums[j], nums[j + 1] = nums[j + 1], nums[j]\n    return nums", /bubble sort/i),
   E("is_power_of_two", "n", "def is_power_of_two(n):\n    return n > 0 and n & (n - 1) == 0", /power of (?:2|two)/i),
+  E("merge_sort", "nums", "def merge_sort(nums):\n    if len(nums) <= 1:\n        return list(nums)\n    mid = len(nums) // 2\n    left, right = merge_sort(nums[:mid]), merge_sort(nums[mid:])\n    out, i, j = [], 0, 0\n    while i < len(left) and j < len(right):\n        if left[i] <= right[j]:\n            out.append(left[i])\n            i += 1\n        else:\n            out.append(right[j])\n            j += 1\n    return out + left[i:] + right[j:]", /merge ?sort/i),
+  E("quick_sort", "nums", "def quick_sort(nums):\n    if len(nums) <= 1:\n        return list(nums)\n    pivot = nums[len(nums) // 2]\n    less = [n for n in nums if n < pivot]\n    same = [n for n in nums if n == pivot]\n    more = [n for n in nums if n > pivot]\n    return quick_sort(less) + same + quick_sort(more)", /quick ?sort/i),
+  E("insertion_sort", "nums", "def insertion_sort(nums):\n    nums = list(nums)\n    for i in range(1, len(nums)):\n        value, j = nums[i], i - 1\n        while j >= 0 and nums[j] > value:\n            nums[j + 1] = nums[j]\n            j -= 1\n        nums[j + 1] = value\n    return nums", /insertion sort/i),
+  E("selection_sort", "nums", "def selection_sort(nums):\n    nums = list(nums)\n    for i in range(len(nums)):\n        low = min(range(i, len(nums)), key=nums.__getitem__)\n        nums[i], nums[low] = nums[low], nums[i]\n    return nums", /selection sort/i),
+  E("linear_search", "arr, x", "def linear_search(arr, x):\n    for i, value in enumerate(arr):\n        if value == x:\n            return i\n    return -1", /linear search/i),
+  E("primes_up_to", "n", "def primes_up_to(n):\n    if n < 2:\n        return []\n    sieve = [True] * (n + 1)\n    sieve[0] = sieve[1] = False\n    for i in range(2, int(n ** 0.5) + 1):\n        if sieve[i]:\n            for multiple in range(i * i, n + 1, i):\n                sieve[multiple] = False\n    return [i for i, prime in enumerate(sieve) if prime]", /(?:all (?:the )?)?prime numbers (?:up to|below|under|less than)|primes (?:up to|below|under|less than)|sieve of eratosthenes/i),
+  E("sum_even", "nums", "def sum_even(nums):\n    return sum(n for n in nums if n % 2 == 0)", /sum (?:of )?(?:all )?(?:the )?even(?: numbers)?/i),
+  E("reverse_words", "text", "def reverse_words(text):\n    return ' '.join(reversed(text.split()))", /revers\w+ (?:the )?(?:order of (?:the )?)?words/i),
+  E("longest_word", "text", "def longest_word(text):\n    return max(text.split(), key=len, default='')", /longest word/i),
+  E("most_common", "items", "def most_common(items):\n    counts = {}\n    for x in items:\n        counts[x] = counts.get(x, 0) + 1\n    return max(counts, key=counts.get) if counts else None", /most (?:common|frequent) (?:element|item|value|number)/i),
+  E("first_unique_char", "s", "def first_unique_char(s):\n    counts = {}\n    for ch in s:\n        counts[ch] = counts.get(ch, 0) + 1\n    return next((ch for ch in s if counts[ch] == 1), None)", /first (?:unique|non[- ]repeating) char(?:acter)?/i),
+  E("missing_number", "nums", "def missing_number(nums):\n    n = len(nums)\n    return n * (n + 1) // 2 - sum(nums)", /missing number/i),
+  E("rotate_list", "items, k", "def rotate_list(items, k):\n    if not items:\n        return []\n    k %= len(items)\n    return items[-k:] + items[:-k] if k else list(items)", /rotat\w+ (?:a |an |the )?(?:list|array)/i),
+  E("intersection", "a, b", "def intersection(a, b):\n    other = set(b)\n    return [x for x in dict.fromkeys(a) if x in other]", /intersection|common elements/i),
+  E("chunk", "items, size", "def chunk(items, size):\n    return [items[i:i + size] for i in range(0, len(items), size)]", /(?:split|break|divide)\w* (?:a |an |the )?(?:list|array) into (?:chunks|groups)|\bchunk\w* (?:a |an |the )?(?:list|array)/i),
+  E("caesar_cipher", "text, shift", "def caesar_cipher(text, shift):\n    out = []\n    for ch in text:\n        if 'a' <= ch <= 'z':\n            out.append(chr((ord(ch) - ord('a') + shift) % 26 + ord('a')))\n        elif 'A' <= ch <= 'Z':\n            out.append(chr((ord(ch) - ord('A') + shift) % 26 + ord('A')))\n        else:\n            out.append(ch)\n    return ''.join(out)", /caesar/i),
+  E("int_to_roman", "n", "def int_to_roman(n):\n    table = [(1000, 'M'), (900, 'CM'), (500, 'D'), (400, 'CD'), (100, 'C'), (90, 'XC'), (50, 'L'), (40, 'XL'), (10, 'X'), (9, 'IX'), (5, 'V'), (4, 'IV'), (1, 'I')]\n    out = ''\n    for value, symbol in table:\n        while n >= value:\n            out += symbol\n            n -= value\n    return out", /(?:integer|number) to (?:a )?roman/i),
+  E("roman_to_int", "s", "def roman_to_int(s):\n    values = {'I': 1, 'V': 5, 'X': 10, 'L': 50, 'C': 100, 'D': 500, 'M': 1000}\n    total = 0\n    for i, ch in enumerate(s):\n        smaller = i + 1 < len(s) and values[ch] < values[s[i + 1]]\n        total += -values[ch] if smaller else values[ch]\n    return total", /roman (?:numeral )?to (?:an )?(?:integer|number)/i),
 ];
 
+/** JavaScript versions, keyed by the Python entry's name so both languages share the matching. */
+const JAVASCRIPT: Record<string, string> = {
+  add: "function add(a, b) {\n  return a + b;\n}",
+  subtract: "function subtract(a, b) {\n  return a - b;\n}",
+  multiply: "function multiply(a, b) {\n  return a * b;\n}",
+  divide: "function divide(a, b) {\n  if (b === 0) throw new Error(\"division by zero\");\n  return a / b;\n}",
+  is_even: "function isEven(n) {\n  return n % 2 === 0;\n}",
+  is_odd: "function isOdd(n) {\n  return Math.abs(n % 2) === 1;\n}",
+  factorial: "function factorial(n) {\n  let result = 1;\n  for (let i = 2; i <= n; i++) result *= i;\n  return result;\n}",
+  fibonacci: "function fibonacci(n) {\n  let a = 0;\n  let b = 1;\n  for (let i = 0; i < n; i++) [a, b] = [b, a + b];\n  return a;\n}",
+  is_prime: "function isPrime(n) {\n  if (n < 2) return false;\n  for (let i = 2; i * i <= n; i++) {\n    if (n % i === 0) return false;\n  }\n  return true;\n}",
+  reverse_string: "function reverseString(s) {\n  return [...s].reverse().join(\"\");\n}",
+  is_palindrome: "function isPalindrome(s) {\n  const lower = s.toLowerCase();\n  return lower === [...lower].reverse().join(\"\");\n}",
+  count_vowels: "function countVowels(s) {\n  return (s.match(/[aeiou]/gi) ?? []).length;\n}",
+  largest: "function largest(nums) {\n  return nums.reduce((best, n) => (n > best ? n : best));\n}",
+  smallest: "function smallest(nums) {\n  return nums.reduce((best, n) => (n < best ? n : best));\n}",
+  second_largest: "function secondLargest(nums) {\n  const distinct = [...new Set(nums)].sort((a, b) => a - b);\n  return distinct[distinct.length - 2];\n}",
+  sum_list: "function sumList(nums) {\n  return nums.reduce((total, n) => total + n, 0);\n}",
+  average: "function average(nums) {\n  return nums.reduce((total, n) => total + n, 0) / nums.length;\n}",
+  flatten: "function flatten(items) {\n  return items.flat(Infinity);\n}",
+  fizzbuzz: "function fizzbuzz(n) {\n  const out = [];\n  for (let i = 1; i <= n; i++) {\n    if (i % 15 === 0) out.push(\"FizzBuzz\");\n    else if (i % 3 === 0) out.push(\"Fizz\");\n    else if (i % 5 === 0) out.push(\"Buzz\");\n    else out.push(String(i));\n  }\n  return out;\n}",
+  binary_search: "function binarySearch(arr, x) {\n  let lo = 0;\n  let hi = arr.length - 1;\n  while (lo <= hi) {\n    const mid = Math.floor((lo + hi) / 2);\n    if (arr[mid] === x) return mid;\n    if (arr[mid] < x) lo = mid + 1;\n    else hi = mid - 1;\n  }\n  return -1;\n}",
+  two_sum: "function twoSum(nums, target) {\n  const seen = new Map();\n  for (let i = 0; i < nums.length; i++) {\n    if (seen.has(target - nums[i])) return [seen.get(target - nums[i]), i];\n    seen.set(nums[i], i);\n  }\n  return null;\n}",
+  remove_duplicates: "function removeDuplicates(items) {\n  return [...new Set(items)];\n}",
+  merge_sort: "function mergeSort(nums) {\n  if (nums.length <= 1) return [...nums];\n  const mid = Math.floor(nums.length / 2);\n  const left = mergeSort(nums.slice(0, mid));\n  const right = mergeSort(nums.slice(mid));\n  const out = [];\n  let i = 0;\n  let j = 0;\n  while (i < left.length && j < right.length) {\n    out.push(left[i] <= right[j] ? left[i++] : right[j++]);\n  }\n  return out.concat(left.slice(i), right.slice(j));\n}",
+  quick_sort: "function quickSort(nums) {\n  if (nums.length <= 1) return [...nums];\n  const pivot = nums[Math.floor(nums.length / 2)];\n  return [\n    ...quickSort(nums.filter(n => n < pivot)),\n    ...nums.filter(n => n === pivot),\n    ...quickSort(nums.filter(n => n > pivot)),\n  ];\n}",
+  bubble_sort: "function bubbleSort(input) {\n  const nums = [...input];\n  for (let i = 0; i < nums.length; i++) {\n    for (let j = 0; j < nums.length - i - 1; j++) {\n      if (nums[j] > nums[j + 1]) [nums[j], nums[j + 1]] = [nums[j + 1], nums[j]];\n    }\n  }\n  return nums;\n}",
+  reverse_words: "function reverseWords(text) {\n  return text.trim().split(/\\s+/).reverse().join(\" \");\n}",
+  are_anagrams: "function areAnagrams(a, b) {\n  const key = s => [...s.toLowerCase().replace(/ /g, \"\")].sort().join(\"\");\n  return key(a) === key(b);\n}",
+  chunk: "function chunk(items, size) {\n  const out = [];\n  for (let i = 0; i < items.length; i += size) out.push(items.slice(i, i + size));\n  return out;\n}",
+};
+
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9_]/g, "");
-const OTHER_LANG = /\b(?:javascript|typescript|java\b|c\+\+|c#|rust|go\b|golang|ruby|php|swift|kotlin|bash|sql)\b/i;
+const JS_REQUEST = /\b(?:javascript|js)\b/i;
+const OTHER_LANG = /\b(?:typescript|java\b|c\+\+|c#|rust|go\b|golang|ruby|php|swift|kotlin|bash|sql)\b/i;
 
 export function solveCodeRequest(text: string): string | null {
-  if (!/\b(?:write|create|implement|make|give me|code)\b[^.]*\b(?:function|def)\b|\bdef\b/i.test(text) || OTHER_LANG.test(text)) return null;
+  const asksFunction = /\b(?:write|create|implement|make|give me|code)\b[^.]*\b(?:function|def)\b|\bdef\b/i.test(text);
+  // "Code for ..." and "a program to ..." are looser wording, so only short requests count:
+  // a long one is probably a bigger program that a single function would not answer.
+  const asksProgram = /\b(?:write|create|give me|show me)\b[^.]*\b(?:code|program|script)\b/i.test(text) && text.trim().split(/\s+/).length <= 14;
+  if (!(asksFunction || asksProgram) || OTHER_LANG.test(text)) return null;
+  const javascript = JS_REQUEST.test(text);
   const sig = text.match(/`(\w+)\s*\(([^)]*)\)`/) ?? text.match(/`(\w+)`/);
   const userName = sig?.[1];
   const userParams = sig?.[2]?.split(",").map(s => s.trim().split(/[=:]/)[0].trim()).filter(Boolean) ?? [];
@@ -85,7 +141,16 @@ export function solveCodeRequest(text: string): string | null {
   if (!entry) return null;
   // Scalar templates must not answer a request about a list: that's a different function, so abstain.
   const SCALAR = new Set(["add", "subtract", "multiply", "divide", "is_even", "is_odd", "square", "cube", "power", "absolute_value", "factorial", "fibonacci", "is_prime", "to_binary"]);
-  if (SCALAR.has(entry.name) && /\b(?:list|array|nums|numbers|items|elements|each|every|all)\b/i.test(description.replace(/\b(?:a|the) (?:number|integer)\b/gi, ""))) return null;
+  if (SCALAR.has(entry.name) && /\b(?:list|array|nums|numbers|items|elements|each|every|all)\b/i.test(description.replace(/\b(?:a|the|two) (?:numbers?|integers?)\b/gi, ""))) return null;
+
+  if (javascript) {
+    const source = JAVASCRIPT[entry.name];
+    if (!source) return null;
+    const ownName = source.match(/^function (\w+)/)![1];
+    // Honour a requested function name; parameters keep their names.
+    const renamed = userName ? source.replace(new RegExp(`\\b${ownName}\\b`, "g"), userName) : source;
+    return `\`\`\`javascript\n${renamed}\n\`\`\``;
+  }
 
   let code = entry.code;
   if (userParams.length === entry.params.length) {
