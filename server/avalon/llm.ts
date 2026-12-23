@@ -238,6 +238,22 @@ function isDateQuestion(text: string): boolean {
     || /\bwhat\s+day\s+is\s+it(?:\s+today)?\b/.test(query);
 }
 
+/** Anchored, so "what time is it in Tokyo" is not answered with the user's own time. */
+function isTimeQuestion(text: string): boolean {
+  return /^(?:(?:what(?: is|'s|s) the (?:current )?time|what time is it|current time|time)(?: right)?(?: now)?)[?.! ]*$/i
+    .test(text.trim().replace(/[’]/g, "'").replace(/\s+/g, " "));
+}
+
+const JOKE_REQUEST = /^(?:(?:can you |please )?(?:tell|give) me (?:a|another|one more) joke|another joke|say something funny)(?: please)?[?.! ]*$/i;
+const JOKES = [
+  "Why did the math book look worried? It had too many problems.",
+  "I told my computer I needed a break, so it showed me a page with a missing link.",
+  "Why was six afraid of seven? Because seven ate nine.",
+  "What did zero say to eight? Nice belt.",
+  "Why did the programmer go broke? They used up all their cache.",
+  "Why don't scientists trust atoms? They make up everything.",
+];
+
 function greetingReply(text: string): string | null {
   const query = text.toLocaleLowerCase().replace(/[^\p{L}\p{N}\s]/gu, " ").replace(/\s+/g, " ").trim();
   if (/^(?:hi|hello|hey|yo|sup|hiya|good morning|good afternoon|good evening)(?: avalon)?$/.test(query)) {
@@ -352,7 +368,7 @@ function titleFor(text: string): string {
 }
 
 function depthFor(text: string): "instant" | "extended" {
-  if (isDateQuestion(text)) return "instant";
+  if (isDateQuestion(text) || isTimeQuestion(text)) return "instant";
   return /\b(build|create|make|generate|research|compare|analy[sz]e|write|draft|report|spreadsheet|budget|summari[sz]e|plan|find|look up|search|collect|review|fix|debug|code|chart|file|download|current|today|news|price|cite|sources)\b/i.test(text) || text.length > 320
     ? "extended"
     : "instant";
@@ -384,7 +400,14 @@ function complete(options: RequestOptions): ChatResult {
   const ageReply = ageQuestionReply(userText);
   if (ageReply) return { content: ageReply, toolCalls: [] };
 
-  if (isDateQuestion(userText)) {
+  if (JOKE_REQUEST.test(userText.trim())) {
+    // Move on one joke for each request already in this chat, so "another joke" is a new one.
+    const earlier = options.messages.filter(message => message.role === "user" && JOKE_REQUEST.test((message.content ?? "").trim())).length - 1;
+    return { content: JOKES[Math.max(0, earlier) % JOKES.length], toolCalls: [] };
+  }
+
+  const asksTime = isTimeQuestion(userText);
+  if (asksTime || isDateQuestion(userText)) {
     let timeZone = "UTC";
     if (options.timeZone) {
       try {
@@ -393,6 +416,10 @@ function complete(options: RequestOptions): ChatResult {
       } catch {
         // Ignore invalid client-supplied zones and keep the explicit UTC fallback.
       }
+    }
+    if (asksTime) {
+      const time = new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit", timeZone, timeZoneName: "short" }).format(new Date());
+      return { content: `It's ${time}.`, toolCalls: [] };
     }
     const date = new Intl.DateTimeFormat("en-US", {
       weekday: "long", month: "long", day: "numeric", year: "numeric", timeZone,

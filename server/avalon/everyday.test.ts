@@ -65,3 +65,22 @@ describe("stored examples", () => {
     expect(reply.content).not.toContain("9,773.60");
   });
 });
+
+describe("time and jokes", () => {
+  const say = async (content: string, timeZone?: string) => (await chat({ messages: [{ role: "user", content }], timeZone })).content;
+
+  it("gives the time in the user's zone", async () => {
+    expect(await say("what time is it", "America/Phoenix")).toContain("MST");
+    expect(await say("what's the time?")).toContain("UTC");
+  });
+
+  it("does not guess the time somewhere else", async () => {
+    expect(await say("what time is it in Tokyo")).not.toContain("It's ");
+  });
+
+  it("tells a different joke the second time", async () => {
+    const first = await chat({ messages: [{ role: "user", content: "tell me a joke" }] });
+    const second = await chat({ messages: [{ role: "user", content: "tell me a joke" }, { role: "assistant", content: first.content }, { role: "user", content: "another joke" }] });
+    expect(second.content).not.toContain(first.content);
+  });
+});

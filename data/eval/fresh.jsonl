@@ -40,6 +40,6 @@
 {"id": "f-039", "family": "fresh.abstain", "prompt": "Write a haiku about the sea.", "gold": null, "abstain": true}
 {"id": "f-040", "family": "fresh.abstain", "prompt": "What causes rainbows?", "gold": null, "abstain": true}
 {"id": "f-041", "family": "fresh.abstain", "prompt": "Is it going to rain tomorrow?", "gold": null, "abstain": true}
-{"id": "f-042", "family": "fresh.abstain", "prompt": "Tell me a joke.", "gold": null, "abstain": true}
+{"id": "f-042", "family": "fresh.abstain", "prompt": "What did I eat for breakfast?", "gold": null, "abstain": true}
 {"id": "f-043", "family": "fresh.abstain", "prompt": "What is the meaning of life?", "gold": null, "abstain": true}
 {"id": "f-044", "family": "fresh.abstain", "prompt": "How do I make pancakes?", "gold": null, "abstain": true}
