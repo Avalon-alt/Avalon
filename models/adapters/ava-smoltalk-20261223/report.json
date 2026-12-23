@@ -1,0 +1,32 @@
+{
+  "base_model": "Qwen/Qwen3-0.6B-Base",
+  "train_turns": 8105,
+  "valid_turns": 621,
+  "models": {
+    "base": {
+      "val_loss": 1.2086842578330863,
+      "passed": 4,
+      "total": 728
+    },
+    "pilot_adapter": {
+      "val_loss": 1.1334772845908874,
+      "passed": 384,
+      "total": 728
+    },
+    "new_adapter": {
+      "val_loss": 1.0692008673322955,
+      "passed": 430,
+      "total": 728
+    }
+  },
+  "train": {
+    "train_runtime": 1800.9616,
+    "train_samples_per_second": 3.32,
+    "train_steps_per_second": 0.208,
+    "total_flos": 1.1155510492397568e+16,
+    "train_loss": 1.0755014368557037,
+    "epoch": 0.7382186035035776,
+    "steps": 374,
+    "epochs_completed": 0.7382186035035776
+  }
+}
