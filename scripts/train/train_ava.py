@@ -71,7 +71,7 @@ def sample_rows(n_magpie, n_constraints, n_valid):
     return train, valid
 
 
-def encode(rows, tokenizer):
+def encode(rows, tokenizer, max_len):
     def ids(messages, prompt):
         text = tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=prompt, enable_thinking=False)
         return tokenizer(text, add_special_tokens=False)["input_ids"]
@@ -86,7 +86,7 @@ def encode(rows, tokenizer):
             while common < min(len(prefix), len(full)) and prefix[common] == full[common]:
                 common += 1
             # Skip turns that would be cut off, so the model never learns truncated answers.
-            if 1 < common < len(full) <= MAX_LEN:
+            if 1 < common < len(full) <= max_len:
                 out.append({"input_ids": full, "labels": [-100] * common + full[common:]})
     return out
 
@@ -126,8 +126,9 @@ def main():
     if tokenizer.pad_token_id is None:
         tokenizer.pad_token = tokenizer.eos_token
     pad = tokenizer.pad_token_id
-    train_rows, valid_rows = sample_rows(*((24, 8, 8) if args.smoke else (4000, 1000, 400) if cuda else (2400, 600, 160)))
-    train, valid = encode(train_rows, tokenizer), encode(valid_rows, tokenizer)
+    train_rows, valid_rows = sample_rows(*((24, 8, 8) if args.smoke else (4000, 1000, 400) if cuda else (1800, 400, 100)))
+    max_len = MAX_LEN if cuda else 768  # shorter turns keep CPU steps affordable
+    train, valid = encode(train_rows, tokenizer, max_len), encode(valid_rows, tokenizer, max_len)
     print(f"turns: {len(train)} train, {len(valid)} validation", flush=True)
 
     def collate(batch):
@@ -204,6 +205,9 @@ def main():
         def on_step_end(self, _args, state, control, **k):
             if time.time() - self.start > args.train_minutes * 60:
                 control.should_training_stop = True
+            # Keep a usable copy in case the job is cut off before it finishes.
+            if state.global_step % 20 == 0:
+                model.save_pretrained(args.out / "adapter", safe_serialization=True)
 
     trainer = Trainer(
         model=model,
