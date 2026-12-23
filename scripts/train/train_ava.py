@@ -212,7 +212,7 @@ def main():
     trainer = Trainer(
         model=model,
         args=TrainingArguments(output_dir="/tmp/trainer", num_train_epochs=1, per_device_train_batch_size=4 if cuda else 1,
-                               gradient_accumulation_steps=4 if cuda else 8, learning_rate=1e-4, warmup_steps=20, weight_decay=0.01,
+                               gradient_accumulation_steps=4, learning_rate=1e-4, warmup_steps=20, weight_decay=0.01,
                                fp16=cuda, use_cpu=not cuda, logging_steps=25, save_strategy="no", report_to="none", seed=SEED),
         train_dataset=train,
         data_collator=collate,
