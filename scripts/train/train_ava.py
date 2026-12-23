@@ -128,6 +128,8 @@ def main():
     if tokenizer.pad_token_id is None:
         tokenizer.pad_token = tokenizer.eos_token
     pad = tokenizer.pad_token_id
+    # Chat turns end with <|im_end|>, but this base tokenizer's default stop is <|endoftext|>.
+    stop = [tokenizer.convert_tokens_to_ids("<|im_end|>"), tokenizer.eos_token_id]
     train_rows, valid_rows = sample_rows(*((24, 8, 8) if args.smoke else (4000, 1000, 400) if cuda else (1800, 400, 100)))
     max_len = MAX_LEN if cuda else 768  # shorter turns keep CPU steps affordable
     train, valid = encode(train_rows, tokenizer, max_len), encode(valid_rows, tokenizer, max_len)
@@ -173,7 +175,7 @@ def main():
             texts = [tokenizer.apply_chat_template([{"role": "user", "content": x["prompt"]}], tokenize=False, add_generation_prompt=True, enable_thinking=False) for x in chunk]
             inputs = tokenizer(texts, return_tensors="pt", padding=True, add_special_tokens=False).to(device)
             with torch.no_grad(), amp():
-                output = model.generate(**inputs, max_new_tokens=96, do_sample=False, pad_token_id=pad)
+                output = model.generate(**inputs, max_new_tokens=96, do_sample=False, pad_token_id=pad, eos_token_id=stop)
             for item, sequence in zip(chunk, output):
                 reply = tokenizer.decode(sequence[inputs["input_ids"].shape[1] :], skip_special_tokens=True)
                 ok = re.search(rf"(?<![\w.]){re.escape(norm(item['gold']))}(?!\w|\.\d)", norm(reply))

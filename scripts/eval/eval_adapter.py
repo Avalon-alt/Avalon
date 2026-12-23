@@ -73,7 +73,7 @@ def main():
             text = tokenizer.apply_chat_template([{"role": "user", "content": item["prompt"]}], tokenize=False, add_generation_prompt=True, enable_thinking=False)
             inputs = tokenizer(text, return_tensors="pt", add_special_tokens=False).to(device)
             with torch.no_grad():
-                output = model.generate(**inputs, max_new_tokens=128, do_sample=False)
+                output = model.generate(**inputs, max_new_tokens=128, do_sample=False, eos_token_id=[tokenizer.convert_tokens_to_ids("<|im_end|>"), tokenizer.eos_token_id])
             reply = tokenizer.decode(output[0][inputs["input_ids"].shape[1]:], skip_special_tokens=True)
             found = re.search(rf"(?<![\w.]){re.escape(norm(item['gold']))}(?!\w|\.\d)", norm(reply))
             results.append({"id": item["id"], "ok": bool(found), "reply": reply})
