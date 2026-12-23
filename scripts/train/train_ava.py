@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""One-off GPU LoRA run on filtered SmolTalk (Apache-2.0 subsets), with before/after comparison.
+"""One-off LoRA run (CPU or GPU) on filtered SmolTalk (Apache-2.0 subsets), with before/after comparison.
 
-Run inside a GPU container that has a clone of this repo:
-  python scripts/train/train_ava_gpu.py --out /vol/run1 [--smoke]
+Run inside a container that has a clone of this repo:
+  python scripts/train/train_ava.py --out /vol/run1 [--smoke]
 
 Compares base, the previous pilot adapter and the new adapter on (1) held-out
 SmolTalk loss and (2) the repo's eval prompts (lenient "gold appears" scoring).
@@ -10,7 +10,9 @@ Nothing here changes the production runtime.
 """
 import argparse
 import hashlib
+import contextlib
 import json
+import os
 import random
 import re
 import sys
@@ -92,6 +94,7 @@ def main():
     parser.add_argument("--out", required=True, type=Path)
     parser.add_argument("--smoke", action="store_true")
     parser.add_argument("--train-minutes", type=float, default=25)
+    parser.add_argument("--eval-items", type=int, default=0)
     args = parser.parse_args()
 
     import torch
@@ -99,6 +102,12 @@ def main():
     from peft import LoraConfig, PeftModel, TaskType, get_peft_model
     from transformers import AutoModelForCausalLM, AutoTokenizer, Trainer, TrainerCallback, TrainingArguments, set_seed
 
+    cuda = torch.cuda.is_available()
+    device = "cuda" if cuda else "cpu"
+    amp = (lambda: torch.autocast("cuda", dtype=torch.float16)) if cuda else contextlib.nullcontext
+    if not cuda:
+        # Containers can report the host's core count, which oversubscribes threads.
+        torch.set_num_threads(int(os.environ.get("TORCH_THREADS", "8")))
     set_seed(SEED)
     random.seed(SEED)
     args.out.mkdir(parents=True, exist_ok=True)
@@ -115,7 +124,7 @@ def main():
     if tokenizer.pad_token_id is None:
         tokenizer.pad_token = tokenizer.eos_token
     pad = tokenizer.pad_token_id
-    train_rows, valid_rows = sample_rows(*((24, 8, 8) if args.smoke else (4000, 1000, 400)))
+    train_rows, valid_rows = sample_rows(*((24, 8, 8) if args.smoke else (4000, 1000, 400) if cuda else (2400, 600, 160)))
     train, valid = encode(train_rows, tokenizer), encode(valid_rows, tokenizer)
     print(f"turns: {len(train)} train, {len(valid)} validation", flush=True)
 
@@ -129,22 +138,23 @@ def main():
         }
 
     def load_base():
-        return AutoModelForCausalLM.from_pretrained(base_dir, dtype=torch.float32).to("cuda")
+        return AutoModelForCausalLM.from_pretrained(base_dir, dtype=torch.float32).to(device)
 
     def val_loss(model):
         model.eval()
         total = count = 0
         for i in range(0, len(valid), 8):
-            batch = {k: v.to("cuda") for k, v in collate(valid[i : i + 8]).items()}
+            batch = {k: v.to(device) for k, v in collate(valid[i : i + 8]).items()}
             tokens = int((batch["labels"][:, 1:] != -100).sum())
-            with torch.no_grad(), torch.autocast("cuda", dtype=torch.float16):
+            with torch.no_grad(), amp():
                 total += float(model(**batch, use_cache=False).loss) * tokens
             count += tokens
         return total / count
 
     items = load_items()
-    if args.smoke:
-        items = items[:: len(items) // 16]
+    limit = 16 if args.smoke else args.eval_items
+    if limit:
+        items = items[:: max(1, len(items) // limit)][:limit]
 
     def answers(model):
         model.eval()
@@ -153,8 +163,8 @@ def main():
         for i in range(0, len(items), 32):
             chunk = items[i : i + 32]
             texts = [tokenizer.apply_chat_template([{"role": "user", "content": x["prompt"]}], tokenize=False, add_generation_prompt=True, enable_thinking=False) for x in chunk]
-            inputs = tokenizer(texts, return_tensors="pt", padding=True, add_special_tokens=False).to("cuda")
-            with torch.no_grad(), torch.autocast("cuda", dtype=torch.float16):
+            inputs = tokenizer(texts, return_tensors="pt", padding=True, add_special_tokens=False).to(device)
+            with torch.no_grad(), amp():
                 output = model.generate(**inputs, max_new_tokens=96, do_sample=False, pad_token_id=pad)
             for item, sequence in zip(chunk, output):
                 reply = tokenizer.decode(sequence[inputs["input_ids"].shape[1] :], skip_special_tokens=True)
@@ -177,7 +187,8 @@ def main():
     old = PeftModel.from_pretrained(model, OLD_ADAPTER)
     record("pilot_adapter", old)
     del old, model
-    torch.cuda.empty_cache()
+    if cuda:
+        torch.cuda.empty_cache()
 
     model = load_base()
     model.config.use_cache = False
@@ -194,9 +205,9 @@ def main():
 
     trainer = Trainer(
         model=model,
-        args=TrainingArguments(output_dir="/tmp/trainer", num_train_epochs=1, per_device_train_batch_size=4,
-                               gradient_accumulation_steps=4, learning_rate=1e-4, warmup_ratio=0.03, weight_decay=0.01,
-                               fp16=True, logging_steps=25, save_strategy="no", report_to="none", seed=SEED),
+        args=TrainingArguments(output_dir="/tmp/trainer", num_train_epochs=1, per_device_train_batch_size=4 if cuda else 1,
+                               gradient_accumulation_steps=4 if cuda else 8, learning_rate=1e-4, warmup_steps=20, weight_decay=0.01,
+                               fp16=cuda, use_cpu=not cuda, logging_steps=25, save_strategy="no", report_to="none", seed=SEED),
         train_dataset=train,
         data_collator=collate,
         callbacks=[Deadline()],
