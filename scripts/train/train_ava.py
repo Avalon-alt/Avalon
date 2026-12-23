@@ -22,6 +22,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts/eval"))
 from eval_adapter import ADAPTER as OLD_ADAPTER, load_items, norm  # noqa: E402
+# eval_adapter forces offline mode on import; this script has to download the base and data.
+os.environ.pop("HF_HUB_OFFLINE", None)
 
 SEED = 20261223
 BASE = "Qwen/Qwen3-0.6B-Base"
