@@ -38,6 +38,9 @@ function tokens(text: string): string[] {
   return text.toLocaleLowerCase().match(TOKEN_RE)?.filter(token => token.length > 1 && !QUERY_STOPWORDS.has(token)) ?? [];
 }
 
+/** The numbers in a question, in order. "6,500" and "6500" count as the same number. */
+const numbersIn = (text: string) => (text.replace(/(\d),(?=\d{3})/g, "$1").match(/\d+(?:\.\d+)?/g) ?? []).map(Number).join(" ");
+
 function retrieve(query: string): { example: AvaExample; score: number } | null {
   const terms = [...new Set(tokens(query))];
   if (terms.length < 2) return null;
@@ -53,7 +56,10 @@ function retrieve(query: string): { example: AvaExample; score: number } | null 
   for (const [token, value] of vector) vector.set(token, value / norm);
 
   let best: { example: AvaExample; score: number; overlap: number } | null = null;
+  const numbers = numbersIn(query);
   for (const example of artifact.examples) {
+    // A stored answer to a sum with other numbers is simply wrong, however alike the wording.
+    if (numbersIn(example.query) !== numbers) continue;
     let score = 0;
     for (const [token, weight] of vector) score += weight * (example.weights[token] ?? 0);
     const exampleTerms = new Set(tokens(example.query));
