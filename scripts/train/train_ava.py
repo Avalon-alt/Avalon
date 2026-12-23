@@ -99,6 +99,8 @@ def main():
     parser.add_argument("--eval-items", type=int, default=0)
     args = parser.parse_args()
 
+    # Reduces fragmentation on small GPUs; must be set before torch is imported.
+    os.environ.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")
     import torch
     from huggingface_hub import snapshot_download
     from peft import LoraConfig, PeftModel, TaskType, get_peft_model
@@ -146,8 +148,11 @@ def main():
     def val_loss(model):
         model.eval()
         total = count = 0
-        for i in range(0, len(valid), 8):
-            batch = {k: v.to(device) for k, v in collate(valid[i : i + 8]).items()}
+        if cuda:
+            torch.cuda.empty_cache()
+        # The loss holds batch x length x vocabulary floats, so keep batches small.
+        for i in range(0, len(valid), 2):
+            batch = {k: v.to(device) for k, v in collate(valid[i : i + 2]).items()}
             tokens = int((batch["labels"][:, 1:] != -100).sum())
             with torch.no_grad(), amp():
                 total += float(model(**batch, use_cache=False).loss) * tokens
@@ -163,8 +168,8 @@ def main():
         model.eval()
         tokenizer.padding_side = "left"
         results = []
-        for i in range(0, len(items), 32):
-            chunk = items[i : i + 32]
+        for i in range(0, len(items), 16):
+            chunk = items[i : i + 16]
             texts = [tokenizer.apply_chat_template([{"role": "user", "content": x["prompt"]}], tokenize=False, add_generation_prompt=True, enable_thinking=False) for x in chunk]
             inputs = tokenizer(texts, return_tensors="pt", padding=True, add_special_tokens=False).to(device)
             with torch.no_grad(), amp():
@@ -211,8 +216,8 @@ def main():
 
     trainer = Trainer(
         model=model,
-        args=TrainingArguments(output_dir="/tmp/trainer", num_train_epochs=1, per_device_train_batch_size=4 if cuda else 1,
-                               gradient_accumulation_steps=4, learning_rate=1e-4, warmup_steps=20, weight_decay=0.01,
+        args=TrainingArguments(output_dir="/tmp/trainer", num_train_epochs=1, per_device_train_batch_size=2 if cuda else 1,
+                               gradient_accumulation_steps=8 if cuda else 4, learning_rate=1e-4, warmup_steps=20, weight_decay=0.01,
                                fp16=cuda, use_cpu=not cuda, logging_steps=25, save_strategy="no", report_to="none", seed=SEED),
         train_dataset=train,
         data_collator=collate,
