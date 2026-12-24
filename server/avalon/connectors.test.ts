@@ -19,7 +19,7 @@ describe("connector routing", () => {
   it.each([
     ["What's the weather in Indianapolis, IN?", 'get_weather {"place":"Indianapolis, IN"}'],
     ["define serendipity", 'define_word {"word":"serendipity"}'],
-    ["what does photosynthesis mean?", 'define_word {"word":"photosynthesis"}'],
+    ["what does defenestration mean?", 'define_word {"word":"defenestration"}'],
     ["show me the github repo Avalon-alt/Avalon", 'github_repo {"repo":"Avalon-alt/Avalon"}'],
     ["search the web for solar panel prices", 'web_search {"query":"solar panel prices"'],
     ["search for octopus facts", 'web_search {"query":"octopus facts"'],
