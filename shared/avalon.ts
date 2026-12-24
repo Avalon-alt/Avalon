@@ -100,6 +100,9 @@ export const TOOL_LABELS: Record<string, string> = {
   read_url: "Read a page",
   run_python: "Ran Python",
   write_file: "Wrote a file",
+  get_weather: "Checked the weather",
+  define_word: "Looked up a word",
+  github_repo: "Looked at GitHub",
 };
 
 export const DEPTH_LABELS: Record<Depth, string> = {

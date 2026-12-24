@@ -220,6 +220,7 @@ function cashChangeAnswer(text: string): string | null {
 
 function isSearchRequest(text: string): boolean {
   const query = text.trim();
+  if (/^(?:please |can you |could you )?(?:search|google|find (?:information|sources))\b/i.test(query)) return true;
   if (/\b(latest|current|today|right now|news|price|weather|research|compare|look up|find sources|cite sources|search the web)\b/i.test(query)) return true;
   if (/\b(?:who|what|when|where|which|list|how many|how much)\b/i.test(query) && query.split(/\s+/).length >= 4
       && !/\b(?:version|model|are you|your name|yourself)\b/i.test(query)) return true;
@@ -305,11 +306,26 @@ function requestedGame(text: string) {
   return GAMES.find(game => game.match.test(text)) ?? null;
 }
 
+/** Requests a connector can answer directly. */
+function connectorCall(text: string): [string, Record<string, string>] | null {
+  const clean = text.trim().replace(/[’]/g, "'").replace(/[?.! ]+$/, "");
+  const place = clean.match(/^(?:what(?:'s| is) the |how(?:'s| is) the |check the |get the )?(?:weather|forecast)(?: like)? (?:in|for|at) ([\p{L} .',-]{2,60}?)(?: today| right now| now)?$/iu)?.[1];
+  if (place) return ["get_weather", { place }];
+  const word = clean.match(/^(?:define|what(?:'s| is) the (?:definition|meaning) of|what does) (?:the word )?["']?([a-z][a-z'-]{1,39}?)["']?(?: mean)?$/i);
+  if (word && (!/^what does/i.test(clean) || / mean$/i.test(clean))) return ["define_word", { word: word[1] }];
+  const repo = clean.match(/\b(?:github|repo(?:sitory)?)\b[^\n]{0,30}?\b([\w-]{1,39}\/[\w.-]{1,100})$/i)?.[1];
+  if (repo) return ["github_repo", { repo }];
+  return null;
+}
+
 function searchQuery(text: string): string {
   if (/\b(?:countries|nations|states)\b/i.test(text) && /\bafrica\b/i.test(text)) {
     return "List of sovereign states and dependent territories in Africa";
   }
-  return text.replace(/\s+/g, " ").trim().slice(0, 500);
+  const clean = text.replace(/\s+/g, " ").trim();
+  // Search for the subject, not the instruction to search.
+  const subject = clean.replace(/^(?:please |can you |could you )?(?:search(?: the web| online)?(?: for| up| about)?|look up|google|research|find (?:sources|information) (?:on|for|about))\s+/i, "");
+  return (subject || clean).slice(0, 500);
 }
 
 function summarizePage(userText: string, raw: string): string {
@@ -363,13 +379,17 @@ function summarizeToolResult(userText: string, result: Extract<ChatMessage, { ro
     if (filename) return `I created ${filename} and attached it below.`;
     return `I couldn't create the file${raw ? `: ${raw.replace(/^Error:\s*/i, "")}` : "."}`;
   }
+  if (["get_weather", "define_word", "github_repo"].includes(result.name ?? "")) return raw.replace(/^Error:\s*/, "");
   if (result.name === "read_url") {
     if (raw.startsWith("Error:")) return `I couldn’t read the page: ${raw.slice(6).trim()} The source card below has the search result.`;
     return summarizePage(userText, raw);
   }
   if (result.name === "web_search") {
-    const sourceLines = raw.split("\n").filter(line => /^\[\d+\]\s/.test(line) || /^\s{4}\S/.test(line));
-    if (sourceLines.length) return `The live search returned these leads for “${userText.slice(0, 120)}”:\n\n${sourceLines.slice(0, 15).join("\n")}\n\nThese are search-result snippets, not independently verified page contents.`;
+    const found = [...raw.matchAll(/^\[(\d+)\] (.+)\n {4}\S+\n {4}(.*)$/gm)].slice(0, 4);
+    if (found.length) {
+      const list = found.map(([, index, title, snippet]) => `- **${title}**${snippet ? `: ${snippet.slice(0, 220)}` : ""} [${index}]`).join("\n");
+      return `Here's what the search turned up:\n\n${list}\n\nThese are previews from the search results; I haven't checked the full pages.`;
+    }
     return raw || "The search returned no usable results.";
   }
   return raw || "The local tool returned no text.";
@@ -456,7 +476,9 @@ function completeUnstyled(options: RequestOptions): ChatResult {
   const toolReply = lastTool(options.messages);
   if (toolReply) {
     if (toolReply.name === "web_search" && allowedTool(options, "read_url")) {
-      const firstUrl = toolReply.content.match(/(?:^|\n)\s*(https?:\/\/[^\s]+)/)?.[1];
+      // Google News links are redirect pages with no article text, so skip them.
+      const firstUrl = [...toolReply.content.matchAll(/(?:^|\n)\s*(https?:\/\/[^\s]+)/g)]
+        .map(found => found[1]).find(url => !url.startsWith("https://news.google.com/"));
       if (firstUrl) return { content: "", toolCalls: [callTool("read_url", { url: firstUrl })] };
     }
     return { content: summarizeToolResult(userText, toolReply), toolCalls: [] };
@@ -511,6 +533,11 @@ function completeUnstyled(options: RequestOptions): ChatResult {
 
   const cashChange = cashChangeAnswer(userText);
   if (cashChange) return { content: cashChange, toolCalls: [] };
+
+  const connector = connectorCall(userText);
+  if (connector && allowedTool(options, connector[0])) {
+    return { content: "", toolCalls: [callTool(...connector)] };
+  }
 
   if (options.toolChoice !== "none") {
     const calculation = allowedTool(options, "run_python") ? mathTool(userText) : null;

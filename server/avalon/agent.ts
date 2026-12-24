@@ -45,6 +45,9 @@ const TOOL_STATUS: Record<string, { state: RunStatus; label: string }> = {
   read_url: { state: "reading", label: "Reading a page" },
   run_python: { state: "computing", label: "Running Python" },
   write_file: { state: "writing", label: "Writing a file" },
+  get_weather: { state: "searching", label: "Checking the weather" },
+  define_word: { state: "searching", label: "Checking the dictionary" },
+  github_repo: { state: "reading", label: "Looking at GitHub" },
 };
 
 function parseArgs(raw: string): Record<string, unknown> {

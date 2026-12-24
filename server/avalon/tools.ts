@@ -4,6 +4,7 @@ import { SourceRegistry, domainOf } from "./citations.js";
 import { fetchPage } from "./fetchPage.js";
 import { formatPythonResult, runPython } from "./python.js";
 import { searchWeb } from "./search.js";
+import { define, githubRepo, weather } from "./connectors.js";
 import type { ToolDef } from "./llm.js";
 
 export type DraftFile = {
@@ -97,7 +98,37 @@ export const TOOL_DEFS: ToolDef[] = [
       },
     },
   },
+  {
+    type: "function",
+    function: {
+      name: "get_weather",
+      description: "Current weather and today's forecast for a city.",
+      parameters: { type: "object", properties: { place: { type: "string" } }, required: ["place"] },
+    },
+  },
+  {
+    type: "function",
+    function: {
+      name: "define_word",
+      description: "Dictionary meanings of one English word.",
+      parameters: { type: "object", properties: { word: { type: "string" } }, required: ["word"] },
+    },
+  },
+  {
+    type: "function",
+    function: {
+      name: "github_repo",
+      description: "Facts about a public GitHub repository, given as owner/name.",
+      parameters: { type: "object", properties: { repo: { type: "string" } }, required: ["repo"] },
+    },
+  },
 ];
+
+const CONNECTORS = {
+  get_weather: { run: weather, argument: "place" },
+  define_word: { run: define, argument: "word" },
+  github_repo: { run: githubRepo, argument: "repo" },
+} as const;
 
 const MIME_BY_EXTENSION: Record<string, string> = {
   md: "text/markdown",
@@ -141,6 +172,13 @@ export async function executeTool(
   const args = parseArguments(rawArguments);
 
   try {
+    if (Object.hasOwn(CONNECTORS, name)) {
+      const connector = CONNECTORS[name as keyof typeof CONNECTORS];
+      const value = stringArg(args, connector.argument).trim().slice(0, 140);
+      const answer = await connector.run(value);
+      const source = context.sources.add({ title: answer.title, url: answer.url, snippet: answer.text.slice(0, 240) });
+      return { ok: true, content: `${answer.text}${source ? ` [${source.idx}]` : ""}`, summary: "Done", detail: value };
+    }
     switch (name) {
       case "web_search": {
         const query = stringArg(args, "query").trim();
