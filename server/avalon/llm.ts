@@ -1,5 +1,8 @@
 import modelData from "../../data/models/ava-0.4-beta.model.json" with { type: "json" };
 import { SNAKE_GAME_HTML } from "./game-templates.js";
+import { GAMES, GAME_LIST } from "./more-games.js";
+import { solveDebug } from "./skills/debug.js";
+import { inStyle, solveExtras, solveGameBasics, solvePrompt, styleRequest, STYLE_REPLY } from "./skills/assist.js";
 import { answerWithSkills, programToRun } from "./skills/index.js";
 import { answerMultipleSkillParts } from "./brain05.js";
 import { AVA_MODEL_ID as ACTIVE_AVA_MODEL_ID } from "./config.js";
@@ -294,6 +297,14 @@ const CALCULATOR_HTML = `<!doctype html>
 (()=>{const display=document.getElementById('display');let value='0',stored=null,operator=null,replace=true;const show=()=>display.textContent=value;const compute=(a,b,op)=>op==='+'?a+b:op==='-'?a-b:op==='*'?a*b: b===0?NaN:a/b;function press(button){const digit=button.dataset.digit,op=button.dataset.op,action=button.dataset.action;if(digit!==undefined){if(replace){value=digit==='.'?'0.':digit;replace=false}else if(digit!=='.'||!value.includes('.'))value=value==='0'&&digit!=='.'?digit:value+digit;show();return}if(action==='clear'){value='0';stored=null;operator=null;replace=true}else if(action==='clear-entry'){value='0';replace=true}else if(action==='sign'){if(value!=='0')value=String(-Number(value))}else if(action==='percent'){value=String(Number(value)/100)}else if(action==='equals'&&operator){const result=compute(stored,Number(value),operator);value=Number.isFinite(result)?String(Number(result.toPrecision(12))):'Error';stored=null;operator=null;replace=true}else if(op){if(operator&&!replace){const result=compute(stored,Number(value),operator);value=Number.isFinite(result)?String(Number(result.toPrecision(12))):'Error'}stored=Number(value);operator=op;replace=true}show()}document.querySelector('.keys').addEventListener('click',e=>{const b=e.target.closest('button');if(b)press(b)});document.addEventListener('keydown',e=>{if(/^\d$/.test(e.key)||e.key==='.')press({dataset:{digit:e.key}});else if(['+','-','*','/'].includes(e.key))press({dataset:{op:e.key}});else if(e.key==='Enter'||e.key==='=')press({dataset:{action:'equals'}});else if(e.key==='Escape')press({dataset:{action:'clear'}});else if(e.key==='Backspace')press({dataset:{action:'clear-entry'}})});})();
 </script></body></html>`;
 
+/** A request to make one of the built-in games, not just a mention of it. */
+function requestedGame(text: string) {
+  if (!/^(?:can you |please )?(?:build|create|make|generate|code|give me an?)\b/i.test(text.trim()) || text.length > 120) return null;
+  // Only HTML games exist, so don't hand one to someone asking for another language or a prompt.
+  if (/\b(?:python|java|c\+\+|c#|lua|rust|swift|kotlin|unity|godot|scratch|prompt)(?![\w+#])/i.test(text)) return null;
+  return GAMES.find(game => game.match.test(text)) ?? null;
+}
+
 function searchQuery(text: string): string {
   if (/\b(?:countries|nations|states)\b/i.test(text) && /\bafrica\b/i.test(text)) {
     return "List of sovereign states and dependent territories in Africa";
@@ -346,6 +357,9 @@ function summarizeToolResult(userText: string, result: Extract<ChatMessage, { ro
     if (filename && isCalculatorBuildRequest(userText) && filename.toLowerCase().endsWith(".html")) {
       return `I created ${filename} and attached it below. It is a self-contained four-function calculator that works offline in a browser.`;
     }
+    if (filename && GAMES.some(game => game.filename === filename.toLowerCase())) {
+      return `I created ${filename} and attached it below. Open it in a browser to play; it works offline.`;
+    }
     if (filename) return `I created ${filename} and attached it below.`;
     return `I couldn't create the file${raw ? `: ${raw.replace(/^Error:\s*/i, "")}` : "."}`;
   }
@@ -375,6 +389,16 @@ function depthFor(text: string): "instant" | "extended" {
 }
 
 function complete(options: RequestOptions): ChatResult {
+  const result = completeUnstyled(options);
+  // Only the chat persona takes a tone; titles, routing and checks must stay exact.
+  const internal = options.messages.some(message => message.role === "system" && !message.content.startsWith("You are Avalon,"));
+  const asked = options.messages.filter(message => message.role === "user").map(message => message.content ?? "");
+  // Tone applies to chat replies only, and not to the reply that sets it.
+  if (internal || options.responseFormat || !result.content || styleRequest(asked[asked.length - 1] ?? "")) return result;
+  return { ...result, content: inStyle(result.content, asked) };
+}
+
+function completeUnstyled(options: RequestOptions): ChatResult {
   if (options.signal?.aborted) throw new DOMException("Aborted", "AbortError");
   const system = (options.messages.find(message => message.role === "system")?.content ?? "").toLowerCase();
   const userText = lastUser(options.messages);
@@ -452,6 +476,20 @@ function complete(options: RequestOptions): ChatResult {
     return { content: "I can do arithmetic, but file creation isn't available in this run, so I couldn't build a downloadable calculator.", toolCalls: [] };
   }
 
+  const game = requestedGame(userText);
+  if (game) {
+    if (allowedTool(options, "write_file")) {
+      return { content: "", toolCalls: [callTool("write_file", { filename: game.filename, content: game.html })] };
+    }
+    return { content: `I can make a ${game.name} game, but file creation isn't available in this run, so I couldn't attach it.`, toolCalls: [] };
+  }
+  if (/^(?:can you )?(?:build|create|make) (?:me )?a (?:video )?game[?.! ]*$/i.test(userText.trim())) return { content: GAME_LIST, toolCalls: [] };
+
+  const style = styleRequest(userText);
+  if (style) return { content: STYLE_REPLY[style], toolCalls: [] };
+  const assisted = solveDebug(userText) ?? solvePrompt(userText);
+  if (assisted) return { content: assisted, toolCalls: [] };
+
   // "What does this Python program print?": run it in the sandbox rather than guessing.
   const program = options.toolChoice !== "none" && allowedTool(options, "run_python") ? programToRun(userText) : null;
   if (program) return { content: "", toolCalls: [callTool("run_python", { code: program })] };
@@ -464,6 +502,9 @@ function complete(options: RequestOptions): ChatResult {
   // Deterministic offline skills (exact math, reading comprehension, English, Python library).
   const skill = answerWithSkills(userText);
   if (skill) return { content: skill.answer, toolCalls: [] };
+
+  const extra = solveGameBasics(userText) ?? solveExtras(userText);
+  if (extra) return { content: extra, toolCalls: [] };
 
   const simpleMath = simpleMathAnswer(userText);
   if (simpleMath) return { content: simpleMath, toolCalls: [] };
