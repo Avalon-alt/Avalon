@@ -139,7 +139,7 @@ export function solveEveryday(raw: string): string | null {
   const lower = text.toLowerCase();
 
   if (/^what can you do$/.test(lower)) {
-    return "I can do exact arithmetic and some algebra and calculus, answer supported reading and English questions, write common functions in Python and JavaScript, explain a few basic concepts, and search the web with sources when search is available. I can't hold an open-ended conversation or reason about anything outside those skills.";
+    return "I can do exact arithmetic and some algebra and calculus, answer supported reading and English questions, write common functions in Python and JavaScript, spot common bugs, make a few small HTML games, draft prompts, explain a few basic concepts, and search the web with sources when search is available. I can't hold an open-ended conversation or reason about anything outside those skills.";
   }
 
   if (/^(?:who|what) are you$|^what(?: is|'s) your name$/.test(lower)) {
