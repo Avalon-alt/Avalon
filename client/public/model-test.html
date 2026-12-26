@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Avalon browser model test</title>
+<style>
+  body{margin:0 auto;max-width:760px;padding:16px;background:#10141c;color:#e8ecf4;font:16px/1.5 system-ui,sans-serif}
+  select,textarea,button{font:inherit;width:100%;box-sizing:border-box;margin:6px 0;padding:10px;border-radius:8px;border:1px solid #38445a;background:#1a2130;color:inherit}
+  button{background:#4f46e5;cursor:pointer}button:disabled{opacity:.5;cursor:default}
+  pre{white-space:pre-wrap;background:#1a2130;padding:12px;border-radius:8px;max-height:320px;overflow:auto}
+  iframe{width:100%;height:520px;border:1px solid #38445a;border-radius:8px;background:#fff}
+</style>
+</head>
+<body>
+<h1>Browser model test</h1>
+<p>This runs a language model on your own device. The first load downloads the model, so use Wi-Fi. Nothing you type is sent to an AI service.</p>
+<label>Model
+  <select id="model">
+    <option value="0.8B">Qwen3.5 0.8B (smallest download)</option>
+    <option value="2B">Qwen3.5 2B (about 1.6 GB)</option>
+    <option value="4B" selected>Qwen3.5 4B (about 3 GB, best in our test)</option>
+  </select>
+</label>
+<textarea id="ask" rows="4">Write one complete HTML file for a game where I move a ship left and right to dodge falling red rocks, with 3 lives and a score. Use a canvas and plain JavaScript. No external files. Reply with only the HTML in a ```html code block.</textarea>
+<button id="go">Load model and generate</button>
+<p id="status" role="status"></p>
+<pre id="out"></pre>
+<div id="game"></div>
+<script type="module">
+const $ = id => document.getElementById(id);
+const say = text => { $("status").textContent = text; };
+let loaded = null;
+
+async function load(size) {
+  if (loaded?.size === size) return loaded;
+  const adapter = await navigator.gpu?.requestAdapter();
+  if (!adapter) throw new Error("This browser can't use the graphics chip (WebGPU). Try a recent Chrome or Edge on a computer.");
+  const { AutoProcessor, Qwen3_5ForConditionalGeneration, TextStreamer } = await import("https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2");
+  await loaded?.model.dispose();
+  loaded = null;
+  const id = `onnx-community/Qwen3.5-${size}-ONNX-OPT`;
+  const dtype = adapter.features.has("shader-f16") ? "q4f16" : "q4";
+  const files = {};
+  const progress_callback = p => {
+    if (p.status !== "progress") return;
+    files[p.file] = [p.loaded, p.total];
+    const [done, total] = Object.values(files).reduce((sum, f) => [sum[0] + f[0], sum[1] + f[1]], [0, 0]);
+    say(`Downloading: ${(done / 1e9).toFixed(2)} of ${(total / 1e9).toFixed(2)} GB so far`);
+  };
+  const processor = await AutoProcessor.from_pretrained(id);
+  const model = await Qwen3_5ForConditionalGeneration.from_pretrained(id, {
+    device: "webgpu", progress_callback,
+    dtype: { embed_tokens: dtype, vision_encoder: dtype, decoder_model_merged: dtype },
+  });
+  loaded = { size, processor, model, TextStreamer };
+  return loaded;
+}
+
+function showGame(text) {
+  const html = text.match(/```(?:html)?\s*\n([\s\S]*?)(?:```|$)/i)?.[1];
+  if (!html || !/<\w+/.test(html)) return;
+  const frame = document.createElement("iframe");
+  // Scripts only: generated code can't touch this site, its cookies or its storage.
+  frame.sandbox = "allow-scripts";
+  frame.srcdoc = html;
+  frame.title = "Generated game";
+  $("game").replaceChildren(frame);
+}
+
+$("go").onclick = async () => {
+  $("go").disabled = true;
+  $("out").textContent = "";
+  $("game").replaceChildren();
+  try {
+    say("Getting ready…");
+    const started = performance.now();
+    const { processor, model, TextStreamer } = await load($("model").value);
+    const loadSeconds = (performance.now() - started) / 1000;
+    say("Writing… keep this tab open.");
+    const messages = [{ role: "user", content: [{ type: "text", text: $("ask").value }] }];
+    const prompt = processor.apply_chat_template(messages, { add_generation_prompt: true, enable_thinking: false });
+    const inputs = await processor(prompt);
+    let text = "", tokens = 0, first = 0;
+    const streamer = new TextStreamer(processor.tokenizer, {
+      skip_prompt: true, skip_special_tokens: true,
+      callback_function: piece => { text += piece; $("out").textContent = text; $("out").scrollTop = $("out").scrollHeight; },
+      token_callback_function: () => { tokens++; first ||= performance.now(); },
+    });
+    await model.generate({ ...inputs, max_new_tokens: 4000, do_sample: false, streamer });
+    const seconds = (performance.now() - first) / 1000;
+    say(`Done. Load: ${loadSeconds.toFixed(0)} s. Writing: ${seconds.toFixed(0)} s for ${tokens} tokens (${(tokens / seconds).toFixed(1)} per second).`);
+    showGame(text);
+  } catch (error) {
+    say(`It didn't work: ${String(error?.message ?? error).slice(0, 300)}`);
+  } finally {
+    $("go").disabled = false;
+  }
+};
+</script>
+</body>
+</html>
