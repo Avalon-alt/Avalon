@@ -25,6 +25,7 @@
 </label>
 <textarea id="ask" rows="4">Write one complete HTML file for a game where I move a ship left and right to dodge falling red rocks, with 3 lives and a score. Use a canvas and plain JavaScript. No external files. Reply with only the HTML in a ```html code block.</textarea>
 <button id="go">Load model and generate</button>
+<button id="stop" disabled>Stop</button>
 <p id="status" role="status"></p>
 <pre id="out"></pre>
 <div id="game"></div>
@@ -37,7 +38,7 @@ async function load(size) {
   if (loaded?.size === size) return loaded;
   const adapter = await navigator.gpu?.requestAdapter();
   if (!adapter) throw new Error("This browser can't use the graphics chip (WebGPU). Try a recent Chrome or Edge on a computer.");
-  const { AutoProcessor, Qwen3_5ForConditionalGeneration, TextStreamer } = await import("https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2");
+  const { AutoProcessor, Qwen3_5ForConditionalGeneration, TextStreamer, InterruptableStoppingCriteria } = await import("https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2");
   await loaded?.model.dispose();
   loaded = null;
   const id = `onnx-community/Qwen3.5-${size}-ONNX-OPT`;
@@ -54,8 +55,15 @@ async function load(size) {
     device: "webgpu", progress_callback,
     dtype: { embed_tokens: dtype, vision_encoder: dtype, decoder_model_merged: dtype },
   });
-  loaded = { size, processor, model, TextStreamer };
+  loaded = { size, processor, model, TextStreamer, stopper: new InterruptableStoppingCriteria() };
+  $("stop").onclick = () => loaded.stopper.interrupt();
   return loaded;
+}
+
+// True when the last stretch of output has already appeared three times over.
+function repeating(text) {
+  const tail = text.slice(-160);
+  return tail.length === 160 && text.slice(-4000).split(tail).length > 3;
 }
 
 function showGame(text) {
@@ -76,26 +84,35 @@ $("go").onclick = async () => {
   try {
     say("Getting ready…");
     const started = performance.now();
-    const { processor, model, TextStreamer } = await load($("model").value);
+    const { processor, model, TextStreamer, stopper } = await load($("model").value);
     const loadSeconds = (performance.now() - started) / 1000;
     say("Writing… keep this tab open.");
     const messages = [{ role: "user", content: [{ type: "text", text: $("ask").value }] }];
     const prompt = processor.apply_chat_template(messages, { add_generation_prompt: true, enable_thinking: false });
     const inputs = await processor(prompt);
-    let text = "", tokens = 0, first = 0;
+    let text = "", tokens = 0, first = 0, looped = false;
+    stopper.reset();
+    $("stop").disabled = false;
     const streamer = new TextStreamer(processor.tokenizer, {
       skip_prompt: true, skip_special_tokens: true,
       callback_function: piece => { text += piece; $("out").textContent = text; $("out").scrollTop = $("out").scrollHeight; },
-      token_callback_function: () => { tokens++; first ||= performance.now(); },
+      token_callback_function: () => {
+        tokens++; first ||= performance.now();
+        if (tokens % 25) return;
+        const speed = tokens / ((performance.now() - first) / 1000 || 1);
+        say(`Writing… ${tokens} tokens, ${speed.toFixed(1)} per second. Keep this tab open.`);
+        if (repeating(text)) { looped = true; stopper.interrupt(); }
+      },
     });
-    await model.generate({ ...inputs, max_new_tokens: 4000, do_sample: false, streamer });
+    await model.generate({ ...inputs, max_new_tokens: 4000, do_sample: true, temperature: 0.3, top_p: 0.9, streamer, stopping_criteria: stopper });
     const seconds = (performance.now() - first) / 1000;
-    say(`Done. Load: ${loadSeconds.toFixed(0)} s. Writing: ${seconds.toFixed(0)} s for ${tokens} tokens (${(tokens / seconds).toFixed(1)} per second).`);
+    say(`Done. Load: ${loadSeconds.toFixed(0)} s. Writing: ${seconds.toFixed(0)} s for ${tokens} tokens (${(tokens / seconds).toFixed(1)} per second).${looped ? " Stopped early because the model was repeating itself." : ""}`);
     showGame(text);
   } catch (error) {
     say(`It didn't work: ${String(error?.message ?? error).slice(0, 300)}`);
   } finally {
     $("go").disabled = false;
+    $("stop").disabled = true;
   }
 };
 </script>
